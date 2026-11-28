@@ -1,5 +1,10 @@
 import { error, redirect } from '@sveltejs/kit';
-import { parseBigCourseFilter, parseStudyYear, studyYearChoices } from '#lib/bigCourses.ts';
+import {
+	parseBigCourseFilter,
+	parseBigCourseTerm,
+	parseStudyYear,
+	studyYearChoices
+} from '#lib/bigCourses.ts';
 import { studyYearOf } from '#lib/controlling.ts';
 import { graphql } from '#lib/gql/__generated__/index.ts';
 import { backendRequest } from '#lib/server/backend.ts';
@@ -11,8 +16,8 @@ import type { PageServerLoad } from './$types';
  *
  * Whose rows come back is the backend's decision (`bigCourseOverview`): the dean's office and the
  * leads of a subject group or a programme read every professor's, already during the planning;
- * everybody else, and every plain token, their own. The study year travels in the URL, so a view
- * is a thing somebody sends to a colleague.
+ * everybody else, and every plain token, their own. The study year and the basis (the whole year
+ * or one semester) travel in the URL, so a view is a thing somebody sends to a colleague.
  */
 const ChoicesDocument = graphql(`
 	query BigCourseChoices {
@@ -31,10 +36,13 @@ const ChoicesDocument = graphql(`
 `);
 
 const OverviewDocument = graphql(`
-	query BigCourseOverview($studyYear: Int!) {
-		bigCourseOverview(studyYear: $studyYear) {
+	query BigCourseOverview($studyYear: Int!, $term: Term) {
+		bigCourseOverview(studyYear: $studyYear, term: $term) {
 			studyYear
+			term
 			provisional
+			winterPlanned
+			summerPlanned
 			rows {
 				professor {
 					personId
@@ -77,6 +85,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	}
 
 	const studyYear = parseStudyYear(url.searchParams.get('studienjahr'));
+	const term = parseBigCourseTerm(url.searchParams);
 	// Arriving without a year lands on the planning semester's, and the address says so.
 	if (studyYear === null) {
 		const planning = choices.planningSemester ? studyYearOf(choices.planningSemester.code) : null;
@@ -102,7 +111,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	let refusal: string | null = null;
 	if (studyYear !== null) {
 		try {
-			overview = (await backendRequest(OverviewDocument, { studyYear })).bigCourseOverview;
+			overview = (await backendRequest(OverviewDocument, { studyYear, term })).bigCourseOverview;
 		} catch (err) {
 			// A year out of the backend's reach costs the table, not the page with its selector.
 			refusal = toRefusal(err).message;
@@ -111,6 +120,7 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	return {
 		studyYear,
+		term,
 		years,
 		filter: parseBigCourseFilter(url.searchParams),
 		subjectGroups: choices.subjectGroups,

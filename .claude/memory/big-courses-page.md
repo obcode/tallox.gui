@@ -25,3 +25,11 @@ kam als Teil 1.
 - Status als Badge mit Wort (nie nur Farbe); „nicht erfüllt“ sortiert zuerst.
 - E2E: `tests/big-courses.spec.ts` mit eigenem Datensatz (E2L, Studienjahr 2031, Zwei hält 20 SWS
   eines einzügigen Pflichtfachs im Winter → Mittel 10, Soll 1, erfüllt, vorläufig).
+
+**Nachgeschärft am 2026-11-28 (Issue 68 im Tracker):** Umschalter „Grundlage“ (`?semester=WS|SS`,
+leer = ganzes Studienjahr) → `bigCourseOverview(term:)`. Im Einzelsemester eine SWS-Spalte
+(„SWS (WiSe)“, sortiert über `averageHours`, das dann die Semester-SWS sind) statt WiSe/SoSe/Mittel.
+Ist im ganzen Studienjahr nur eines der Semester geplant (`winterPlanned`/`summerPlanned`),
+schlägt `suggestedTerm` das andere vor — als GET-Formular mit den übrigen Filtern, weil ein
+`href` mit Query an `svelte/no-navigation-without-resolve` scheitert. Seminare und Nicht-FK07
+filtert das Backend; die Seite sagt es nur im Einleitungstext und in `help.ts`.

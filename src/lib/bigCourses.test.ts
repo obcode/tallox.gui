@@ -3,11 +3,13 @@ import {
 	BIG_COURSE_SORT_KEYS,
 	filterBigCourses,
 	parseBigCourseFilter,
+	parseBigCourseTerm,
 	parseStudyYear,
 	rowKey,
 	statusBadge,
 	statusCounts,
 	studyYearChoices,
+	suggestedTerm,
 	targetLabel,
 	type BigCourseRowInput
 } from './bigCourses';
@@ -110,5 +112,25 @@ describe('the study year', () => {
 		expect(parseStudyYear('26')).toBeNull();
 		expect(parseStudyYear('2026; DROP')).toBeNull();
 		expect(parseStudyYear(null)).toBeNull();
+	});
+});
+
+describe('the basis of the overview', () => {
+	it('reads one semester from the URL, anything else as the whole study year', () => {
+		expect(parseBigCourseTerm(new URLSearchParams('semester=WS'))).toBe('WS');
+		expect(parseBigCourseTerm(new URLSearchParams('semester=SS'))).toBe('SS');
+		expect(parseBigCourseTerm(new URLSearchParams('semester=ws'))).toBeNull();
+		expect(parseBigCourseTerm(new URLSearchParams(''))).toBeNull();
+	});
+
+	it('suggests the planned semester when the other one has nothing yet', () => {
+		expect(suggestedTerm({ term: null, winterPlanned: false, summerPlanned: true })).toBe('SS');
+		expect(suggestedTerm({ term: null, winterPlanned: true, summerPlanned: false })).toBe('WS');
+	});
+
+	it('suggests nothing when both or neither are planned, or a semester is already chosen', () => {
+		expect(suggestedTerm({ term: null, winterPlanned: true, summerPlanned: true })).toBeNull();
+		expect(suggestedTerm({ term: null, winterPlanned: false, summerPlanned: false })).toBeNull();
+		expect(suggestedTerm({ term: 'SS', winterPlanned: false, summerPlanned: true })).toBeNull();
 	});
 });
