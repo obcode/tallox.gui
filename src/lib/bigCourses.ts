@@ -1,4 +1,4 @@
-import type { BigCourseReason, BigCourseStatus } from '#lib/gql/__generated__/graphql.ts';
+import type { BigCourseReason, BigCourseStatus, Term } from '#lib/gql/__generated__/graphql.ts';
 import { studyYearOf } from '#lib/controlling.ts';
 
 /**
@@ -129,6 +129,32 @@ export function studyYearChoices(codes: readonly string[]): number[] {
 		if (year !== null) years.add(year);
 	}
 	return [...years].sort((a, b) => b - a);
+}
+
+/** The basis in the URL: `WS` or `SS` for one semester, null for the whole study year. */
+export function parseBigCourseTerm(params: URLSearchParams): Term | null {
+	const value = params.get('semester');
+	return value === 'WS' || value === 'SS' ? value : null;
+}
+
+export const TERM_LABELS: Record<Term, string> = {
+	WS: 'nur Wintersemester',
+	SS: 'nur Sommersemester'
+};
+
+/**
+ * The term to suggest when the whole study year is shown but one of its semesters has nothing
+ * planned yet: the average would halve everybody's hours. Null when there is nothing to suggest.
+ */
+export function suggestedTerm(overview: {
+	term?: Term | null;
+	winterPlanned: boolean;
+	summerPlanned: boolean;
+}): Term | null {
+	if (overview.term) return null;
+	if (!overview.winterPlanned && overview.summerPlanned) return 'SS';
+	if (overview.winterPlanned && !overview.summerPlanned) return 'WS';
+	return null;
 }
 
 /** The study year in the URL, or null when it is missing or not a year. */

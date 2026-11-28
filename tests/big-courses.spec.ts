@@ -10,6 +10,7 @@ import { runSql } from './psql';
  * compulsory module of E2L in 2031-WS with a single cohort: a 4-hour lecture and eight 2-hour
  * laboratory groups, 20 hours. Nothing in 2032-SS, so 10 hours on average: a target of one big
  * course, met by this one. Neither semester is in the assignment, so the overview is provisional.
+ * With the winter alone as the basis, the same 20 hours ask for two, and one is not enough.
  */
 const BIG = {
 	programme: { id: '0e2e0000-0000-4000-8000-0000000000c4', code: 'E2L' },
@@ -93,6 +94,32 @@ test.describe('the big-course overview', () => {
 		await expect(cells.nth(8)).toContainText(BIG.programme.code);
 
 		await checkA11y(page);
+	});
+
+	test('suggests the planned semester alone, with one SWS column and the same thresholds', async ({
+		asPersona
+	}) => {
+		const page = await asPersona(PERSONAS.fuenf);
+		await gotoRendered(page, PATH);
+
+		// The summer has nothing planned, so the study year halves the winter's hours.
+		const hint = page.getByTestId('term-suggestion');
+		await expect(hint).toContainText('Sommersemester ist noch nicht in Tallox geplant');
+		await hint.getByRole('button', { name: 'Nur das Wintersemester zeigen' }).click();
+		await expect(page).toHaveURL(/semester=WS/);
+		await expect(page).toHaveURL(/studienjahr=2031/);
+		await expect(page.getByTestId('term-suggestion')).toHaveCount(0);
+		await expect(page.getByRole('combobox', { name: 'Grundlage' })).toHaveValue('WS');
+
+		const row = page.getByRole('row').filter({ hasText: PERSONAS.zwei.name });
+		const cells = row.getByRole('cell');
+		// Person, groups, SWS of the winter, target, actual, status, courses: 20 hours ask for two.
+		await expect(cells.nth(2)).toHaveText('20');
+		await expect(cells.nth(3)).toHaveText('2');
+		await expect(cells.nth(4)).toHaveText('1');
+		await expect(cells.nth(5)).toHaveText('nicht erfüllt');
+		await expect(page.getByRole('columnheader', { name: /SWS \(WiSe\)/ })).toBeVisible();
+		await expect(page.getByRole('columnheader', { name: 'SoSe' })).toHaveCount(0);
 	});
 
 	test('filters by status', async ({ asPersona }) => {
