@@ -59,7 +59,13 @@ export const PERSONAS = {
 	 * states nothing. GUI-only like Zehn — the backend asserts the rule with its own cast
 	 * (`bootstrap/observer_test.go`); what this one exercises is the bar and the import page.
 	 */
-	observer: { mail: 'gast.zwoelf@example.org', name: 'Gast Zwölf' }
+	observer: { mail: 'gast.zwoelf@example.org', name: 'Gast Zwölf' },
+	/**
+	 * The timetabling office and nothing else: reads every assignment, before publication too, and
+	 * ticks off what it has entered into the ZPA. GUI-only like Zwölf — the backend asserts the rule
+	 * with its own cast (`bootstrap/timetable_test.go`); what this one exercises is the page.
+	 */
+	timetabler: { mail: 'stundenplan.dreizehn@example.org', name: 'Stundenplan Dreizehn' }
 } as const;
 
 export type Persona = (typeof PERSONAS)[keyof typeof PERSONAS];

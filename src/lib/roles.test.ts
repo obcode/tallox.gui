@@ -107,11 +107,14 @@ describe('a partner faculty', () => {
 });
 
 describe('an onlooker', () => {
-	// A partner faculty or an observer, held alone: neither states anything about itself.
+	// A partner faculty, an observer or the timetabling office, held alone: none states anything
+	// about itself.
 	it('is a partner or an observer holding nothing else', () => {
 		expect(isOnlooker(['PARTNER_READER'])).toBe(true);
 		expect(isOnlooker(['OBSERVER'])).toBe(true);
 		expect(isOnlooker(['OBSERVER', 'LECTURER'])).toBe(false);
+		expect(isOnlooker(['TIMETABLER'])).toBe(true);
+		expect(isOnlooker(['TIMETABLER', 'DEANS_OFFICE'])).toBe(false);
 		expect(isOnlooker(['PARTNER_READER', 'OBSERVER'])).toBe(false);
 		expect(isOnlooker(['LECTURER'])).toBe(false);
 		expect(isOnlooker([])).toBe(false);

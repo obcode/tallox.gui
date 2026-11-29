@@ -49,20 +49,22 @@ export type ChartPhase = {
 
 /**
  * Top to bottom: everybody, then the leads who work with what everybody entered, then the dean's
- * office that switches the phases. The order of `ALL_ROLES`, with the lecturer read as everybody.
+ * office that switches the phases, and last the timetabling office that takes the result over. The order of `ALL_ROLES`, with the lecturer read as everybody.
  */
 export const CHART_LANES: readonly ChartLane[] = [
 	'EVERYBODY',
 	'SUBJECT_GROUP_LEAD',
 	'PROGRAMME_LEAD',
-	'DEANS_OFFICE'
+	'DEANS_OFFICE',
+	'TIMETABLER'
 ];
 
 export const LANE_LABELS: Record<ChartLane, string> = {
 	EVERYBODY: 'Alle',
 	SUBJECT_GROUP_LEAD: ROLE_LABELS.SUBJECT_GROUP_LEAD,
 	PROGRAMME_LEAD: ROLE_LABELS.PROGRAMME_LEAD,
-	DEANS_OFFICE: ROLE_LABELS.DEANS_OFFICE
+	DEANS_OFFICE: ROLE_LABELS.DEANS_OFFICE,
+	TIMETABLER: ROLE_LABELS.TIMETABLER
 };
 
 export const CHART_COLUMNS: readonly ChartColumn[] = ['KICKOFF', ...PHASE_ORDER];

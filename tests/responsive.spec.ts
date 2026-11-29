@@ -1,5 +1,13 @@
 import { PERSONAS, test, expect, gotoRendered, openDropdown, type Persona } from './fixtures';
-import { ASSIGNMENTS, CATALOGUE, COMPETENCES, DEMAND, PROGRAMME_VIEW, WISHES } from './seed';
+import {
+	ASSIGNMENTS,
+	CATALOGUE,
+	COMPETENCES,
+	DEMAND,
+	PROGRAMME_VIEW,
+	TIMETABLE,
+	WISHES
+} from './seed';
 
 /**
  * Tablet-first, as laid down in CLAUDE.md: fully usable from 768px, clean at 375px.
@@ -196,6 +204,7 @@ const EVERY_PAGE: readonly { who: Persona; path: string }[] = [
 	{ who: PERSONAS.fuenf, path: '/semester' },
 	{ who: PERSONAS.fuenf, path: `/wuensche/kollegium?semester=${WISHES.semester}` },
 	{ who: PERSONAS.fuenf, path: '/zuteilung/uebersicht' },
+	{ who: PERSONAS.timetabler, path: `/zuteilung/stundenplanung?semester=${TIMETABLE.semester}` },
 	{ who: PERSONAS.fuenf, path: '/zuteilung/vormerkungen' },
 	{ who: PERSONAS.fuenf, path: '/zuteilung/lehrpersonen' },
 	{ who: PERSONAS.eins, path: `/wuensche/vormerkungen?programme=${WISHES.programme}` },

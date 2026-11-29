@@ -1,0 +1,205 @@
+import { describe, expect, it } from 'vitest';
+import {
+	NOBODY_YET,
+	hiddenRowsKey,
+	parseHiddenRows,
+	parseTimetableOrder,
+	teachersText,
+	timetableGroups,
+	timetableOrderParam,
+	timetableRows,
+	transferCounts,
+	visibleGroups,
+	type TimetableInstance
+} from '#lib/timetable.ts';
+
+const programme = { code: 'IF', title: 'Informatik' };
+
+function instance(over: Partial<TimetableInstance> & { id: string }): TimetableInstance {
+	return {
+		track: '',
+		programmeSemester: 1,
+		topic: null,
+		delivery: 'WEEKLY',
+		cie: false,
+		taughtInEnglish: false,
+		programme,
+		module: { id: 'm-swe', name: 'Softwareentwicklung I' },
+		parts: [],
+		...over
+	};
+}
+
+const ifa = instance({
+	id: 'ifa',
+	track: 'A',
+	parts: [
+		{ id: 'ifa-v', kind: 'LECTURE', teachingHours: 2 },
+		{ id: 'ifa-p1', kind: 'LAB', teachingHours: 2 },
+		{ id: 'ifa-p2', kind: 'LAB', teachingHours: 2 }
+	]
+});
+const ifb = instance({
+	id: 'ifb',
+	track: 'B',
+	delivery: 'BLOCK',
+	cie: true,
+	parts: [{ id: 'ifb-p1', kind: 'LAB', teachingHours: 2 }],
+	borrowedParts: [{ part: { id: 'ifa-v', kind: 'LECTURE', teachingHours: 2 }, fromTrack: 'A' }]
+});
+const math = instance({
+	id: 'ma',
+	programme: { code: 'DC', title: 'Data Science' },
+	module: { id: 'm-ma', name: 'Mathematik I' },
+	parts: [{ id: 'ma-v', kind: 'LECTURE', teachingHours: 4, taughtBy: 'FK 04' }]
+});
+const seminar = instance({
+	id: 'sem',
+	module: { id: 'm-sem', name: 'Seminar' },
+	topic: 'Verteilte Systeme',
+	parts: [{ id: 'sem-s', kind: 'SEMINAR', teachingHours: 2 }]
+});
+
+const assignments = [
+	{ part: { id: 'ifa-v' }, assignee: { name: 'Prof. Eins' } },
+	{ part: { id: 'ifa-p1' }, assignee: { name: 'Prof. Zwei' } },
+	{ part: { id: 'ifa-p2' }, assignee: { name: 'Prof. Eins' } },
+	{ part: { id: 'ifb-p1' }, assignee: { name: 'Prof. Drei' } }
+];
+
+describe('timetableRows', () => {
+	const rows = timetableRows([ifa, ifb, math, seminar], assignments, [
+		{
+			courseInstanceId: 'ifa',
+			transferredAt: '2026-11-29T10:00:00Z',
+			transferredBy: 'Vier',
+			changedSince: false,
+			changes: []
+		},
+		{
+			courseInstanceId: 'ifb',
+			transferredAt: '2026-11-29T10:00:00Z',
+			changedSince: true,
+			changes: ['ASSIGNEES', 'DELIVERY', 'SOMETHING_NEW']
+		}
+	]);
+	const [a, b, m, s] = rows;
+
+	it('labels the cohort and lists every part with who holds it', () => {
+		expect(a.cohort).toBe('IF1A');
+		expect(a.parts.map((p) => [p.label, p.holder])).toEqual([
+			['Vorlesung 2 SWS', 'Prof. Eins'],
+			['Praktikum 2 SWS', 'Prof. Zwei'],
+			['Praktikum 2 SWS', 'Prof. Eins']
+		]);
+		expect(a.teachers).toEqual(['Prof. Eins', 'Prof. Zwei']);
+	});
+
+	it('shows a lecture held with the sibling cohort in that cohort too', () => {
+		expect(b.parts.map((p) => [p.label, p.holder, p.heldWith])).toEqual([
+			['Praktikum 2 SWS', 'Prof. Drei', null],
+			['Vorlesung 2 SWS', 'Prof. Eins', 'gemeinsam mit IF1A']
+		]);
+		expect(b.teachers).toEqual(['Prof. Drei', 'Prof. Eins']);
+		expect(b.block).toBe(true);
+		expect(b.cie).toBe(true);
+	});
+
+	it('names another faculty as the holder, but not as a teacher', () => {
+		expect(m.parts[0]).toMatchObject({ holder: 'FK 04', elsewhere: true });
+		expect(m.teachers).toEqual([]);
+	});
+
+	it('lists a seminar under its own title', () => {
+		expect(s.course).toBe('Verteilte Systeme');
+		expect(s.moduleName).toBe('Seminar');
+		expect(a.moduleName).toBeNull();
+	});
+
+	it('derives the state of the tick, and names what changed in words', () => {
+		expect(a.state).toBe('transferred');
+		expect(a.transferredBy).toBe('Vier');
+		expect(a.changes).toEqual([]);
+		expect(b.state).toBe('changed');
+		expect(b.changes).toEqual(['Lehrende', 'Block oder wöchentlich', 'SOMETHING_NEW']);
+		expect(m.state).toBe('open');
+		expect(transferCounts(rows)).toEqual({ open: 2, transferred: 1, changed: 1 });
+	});
+
+	it('puts the people on the clipboard one per line', () => {
+		expect(teachersText(a)).toBe('Prof. Eins\nProf. Zwei');
+	});
+});
+
+describe('timetableGroups', () => {
+	const rows = timetableRows([ifb, math, ifa, seminar], assignments, []);
+
+	it('groups by course, every cohort a row of its own', () => {
+		const groups = timetableGroups(rows, 'course');
+		expect(groups.map((g) => g.heading)).toEqual([
+			'Mathematik I',
+			'Softwareentwicklung I',
+			'Verteilte Systeme'
+		]);
+		expect(groups[1].rows.map((r) => r.cohort)).toEqual(['IF1A', 'IF1B']);
+	});
+
+	it('groups by programme', () => {
+		const groups = timetableGroups(rows, 'programme');
+		expect(groups.map((g) => g.heading)).toEqual(['DC · Data Science', 'IF · Informatik']);
+		expect(groups[1].rows.map((r) => `${r.course} ${r.cohort}`)).toEqual([
+			'Softwareentwicklung I IF1A',
+			'Softwareentwicklung I IF1B',
+			'Verteilte Systeme IF1'
+		]);
+	});
+
+	it('groups by teacher, a row under each of its people, nobody last', () => {
+		const groups = timetableGroups(rows, 'teacher');
+		expect(groups.map((g) => [g.heading, g.rows.map((r) => r.cohort)])).toEqual([
+			['Prof. Drei', ['IF1B']],
+			['Prof. Eins', ['IF1A', 'IF1B']],
+			['Prof. Zwei', ['IF1A']],
+			[NOBODY_YET, ['DC1', 'IF1']]
+		]);
+	});
+});
+
+describe('visibleGroups', () => {
+	const rows = timetableRows([ifa, ifb], assignments, [
+		{ courseInstanceId: 'ifa', transferredAt: 'x', changedSince: false, changes: [] },
+		{ courseInstanceId: 'ifb', transferredAt: 'x', changedSince: true, changes: ['HOURS'] }
+	]);
+	const groups = timetableGroups(rows, 'course');
+
+	it('hides what holds, never what changed', () => {
+		const shown = visibleGroups(groups, { hideTransferred: true, hidden: new Set() });
+		expect(shown[0].rows.map((r) => r.cohort)).toEqual(['IF1B']);
+	});
+
+	it('hides single rows, and drops a group with nothing left', () => {
+		expect(
+			visibleGroups(groups, { hideTransferred: false, hidden: new Set(['ifa', 'ifb']) })
+		).toEqual([]);
+	});
+});
+
+describe('the address and the browser', () => {
+	it('reads and writes the order', () => {
+		expect(parseTimetableOrder(null)).toBe('course');
+		expect(parseTimetableOrder('studiengang')).toBe('programme');
+		expect(parseTimetableOrder('lehrende')).toBe('teacher');
+		expect(parseTimetableOrder('quatsch')).toBe('course');
+		expect(timetableOrderParam('course')).toBe('');
+		expect(timetableOrderParam('teacher')).toBe('lehrende');
+		expect(timetableOrderParam('programme')).toBe('studiengang');
+	});
+
+	it('keeps hidden rows per semester and survives garbage', () => {
+		expect(hiddenRowsKey('2026-WS')).toContain('2026-WS');
+		expect(parseHiddenRows(null)).toEqual([]);
+		expect(parseHiddenRows('{')).toEqual([]);
+		expect(parseHiddenRows('{"a":1}')).toEqual([]);
+		expect(parseHiddenRows('["a", 2, "b"]')).toEqual(['a', 'b']);
+	});
+});

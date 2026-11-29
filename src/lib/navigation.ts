@@ -89,8 +89,8 @@ export type NavItem = {
 	 */
 	roles?: readonly Role[];
 	/**
-	 * Only for members of the faculty: hidden from an account that is a partner faculty or an
-	 * observer and nothing else. For the pages where somebody states something about themselves —
+	 * Only for members of the faculty: hidden from an account that is a partner faculty, an
+	 * observer or the timetabling office and nothing else. For the pages where somebody states something about themselves —
 	 * both read the planning and state nothing, and the backend refuses it (PARTNER_READS_ONLY,
 	 * OBSERVER_READS_ONLY).
 	 */
@@ -226,6 +226,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
 				href: '/zuteilung/vormerkungen',
 				hint: 'Wer sich welche Module für kommende Semester vorgemerkt hat',
 				roles: ASSIGNING
+			},
+			{
+				// The timetabling office's page, and the dean's office reads along. Before the overview, so
+				// that the timetabling office lands here from the bar.
+				emoji: '🗓️',
+				label: 'Stundenplanung',
+				href: '/zuteilung/stundenplanung',
+				hint: 'Alle Veranstaltungen mit ihren Lehrenden zum Übertragen ins ZPA, mit Haken „ins ZPA übernommen“',
+				roles: ['TIMETABLER', 'DEANS_OFFICE']
 			},
 			{
 				emoji: '👀',
