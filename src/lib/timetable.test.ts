@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	NOBODY_YET,
+	hasOpenNote,
 	hiddenRowsKey,
 	parseHiddenRows,
 	parseTimetableOrder,
@@ -181,6 +182,35 @@ describe('visibleGroups', () => {
 		expect(
 			visibleGroups(groups, { hideTransferred: false, hidden: new Set(['ifa', 'ifb']) })
 		).toEqual([]);
+	});
+});
+
+describe('notes', () => {
+	const rows = timetableRows(
+		[ifa, ifb, math],
+		assignments,
+		[],
+		[
+			{ courseInstanceId: 'ifa', body: 'Raum klären', done: false, updatedAt: 'x' },
+			{ courseInstanceId: 'ifb', body: 'Blocktermine', done: true, updatedAt: 'x' }
+		]
+	);
+	const groups = timetableGroups(rows, 'programme');
+
+	it('puts each note on its row, and none where there is none', () => {
+		const byId = new Map(rows.map((r) => [r.instanceId, r]));
+		expect(byId.get('ifa')?.note?.body).toBe('Raum klären');
+		expect(byId.get('ma')?.note).toBeNull();
+		expect(rows.filter(hasOpenNote).map((r) => r.instanceId)).toEqual(['ifa']);
+	});
+
+	it('shows only rows with an open note when asked', () => {
+		const shown = visibleGroups(groups, {
+			hideTransferred: false,
+			hidden: new Set(),
+			onlyOpenNotes: true
+		});
+		expect(shown.flatMap((g) => g.rows.map((r) => r.instanceId))).toEqual(['ifa']);
 	});
 });
 

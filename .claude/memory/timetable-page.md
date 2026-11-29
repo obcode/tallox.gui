@@ -32,4 +32,10 @@ liegt die Seite bei der Zuteilung, aus der sie liest.
 E2E: `tests/timetable.spec.ts` mit eigenem Datensatz (`TIMETABLE`, Semester 2034-SS, Studiengang
 E2Q) und Persona `timetabler` (Stundenplan Dreizehn).
 
-Offen (Schritt 2/3): Anmerkungen/Todos je Zeile, Mail bei Änderung.
+Schritt 2/3 (2026-11-29): Spalte „Anmerkung“ je Zeile (Text + „erledigt“, eine Anmerkung je
+Plangruppe fürs ganze Team, Bearbeiten in einem `<details>` nur mit Rolle TIMETABLER, leer speichern
+entfernt), Filter „Nur offene Anmerkungen“ und Zähler. Die Abo-Art `TIMETABLE_CHANGED` („Veranstaltung
+geändert seit Übernahme ins ZPA“) bietet `notificationKindsFor` nur Stundenplanung und Dekanat an; die
+Stundenplanung allein bekommt nur diese eine Art angeboten. E2E im DevContainer: Playwright erwartet
+eine neuere Chromium-Revision als installiert — `PLAYWRIGHT_BROWSERS_PATH` auf ein Verzeichnis mit
+Symlinks auf die vorhandene Revision zeigen lassen.

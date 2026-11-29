@@ -34,6 +34,13 @@ const TimetableDocument = graphql(`
 				changedSince
 				changes
 			}
+			notes {
+				courseInstanceId
+				body
+				done
+				updatedAt
+				updatedBy
+			}
 		}
 		courseInstances(semester: $semester) @include(if: $withSemester) {
 			id
@@ -105,6 +112,24 @@ const ClearDocument = graphql(`
 	}
 `);
 
+const NoteDocument = graphql(`
+	mutation SetTimetableNote(
+		$semester: String!
+		$courseInstance: ID!
+		$body: String!
+		$done: Boolean!
+	) {
+		setTimetableNote(
+			semester: $semester
+			courseInstance: $courseInstance
+			body: $body
+			done: $done
+		) {
+			courseInstanceId
+		}
+	}
+`);
+
 export const load: PageServerLoad = async ({ url }) => {
 	const semester = url.searchParams.get('semester') ?? '';
 	const order = parseTimetableOrder(url.searchParams.get('sortierung'));
@@ -146,7 +171,26 @@ async function toggle(request: Request, transferred: boolean) {
 	return { id: courseInstance, error: null };
 }
 
+/** The note of one row: an empty text removes it — the backend decides that, too. */
+async function note(request: Request) {
+	const form = await request.formData();
+	const semester = String(form.get('semester') ?? '');
+	const courseInstance = String(form.get('courseInstance') ?? '');
+	const body = String(form.get('body') ?? '');
+	const done = form.get('done') === 'on';
+	if (semester === '' || courseInstance === '') {
+		return fail(400, { id: courseInstance, error: 'Diese Veranstaltung gibt es nicht.' });
+	}
+	try {
+		await backendRequest(NoteDocument, { semester, courseInstance, body, done });
+	} catch (err) {
+		return fail(400, { id: courseInstance, error: toRefusal(err).message });
+	}
+	return { id: courseInstance, error: null };
+}
+
 export const actions: Actions = {
 	mark: async ({ request }) => toggle(request, true),
-	clear: async ({ request }) => toggle(request, false)
+	clear: async ({ request }) => toggle(request, false),
+	note: async ({ request }) => note(request)
 };

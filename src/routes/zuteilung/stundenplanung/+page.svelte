@@ -8,6 +8,7 @@
 	import { semesterName } from '#lib/semester.ts';
 	import { formatMoment } from '#lib/tokens.ts';
 	import {
+		hasOpenNote,
 		hiddenRowsKey,
 		parseHiddenRows,
 		teachersText,
@@ -25,12 +26,19 @@
 	const mayMark = $derived((data.session?.effectiveRoles ?? []).includes('TIMETABLER'));
 
 	const rows = $derived(
-		timetableRows(data.instances, data.assignments, data.timetable?.transfers ?? [])
+		timetableRows(
+			data.instances,
+			data.assignments,
+			data.timetable?.transfers ?? [],
+			data.timetable?.notes ?? []
+		)
 	);
+	const openNotes = $derived(rows.filter(hasOpenNote).length);
 	const counts = $derived(transferCounts(rows));
 	const groups = $derived(timetableGroups(rows, data.selected.order));
 
 	let hideTransferred = $state(false);
+	let onlyOpenNotes = $state(false);
 	const hidden = new SvelteSet<string>();
 	let loadedFor = '';
 
@@ -60,7 +68,7 @@
 		storeHidden();
 	}
 
-	const shown = $derived(visibleGroups(groups, { hideTransferred, hidden }));
+	const shown = $derived(visibleGroups(groups, { hideTransferred, hidden, onlyOpenNotes }));
 	const semesterTabs = $derived([...data.semesters].reverse());
 
 	const saving = new SvelteSet<string>();
@@ -89,7 +97,10 @@
 			Alle Veranstaltungen eines Semesters mit ihren Plangruppen, Teilen und Lehrenden, zum
 			Übertragen ins ZPA. Tallox überträgt nichts selbst: Jedes Feld lässt sich mit 📋 kopieren, und
 			der Haken „ins ZPA übernommen“ hält fest, was schon drüben ist. Ändert sich danach etwas,
-			steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat.
+			steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu jeder Zeile gibt es
+			eine Anmerkung für Eure eigenen Todos, und unter
+			<a class="link" href={resolve('/konto/benachrichtigungen')}>Benachrichtigungen</a> lässt sich eine
+			Mail abonnieren, sobald sich etwas Übernommenes ändert.
 		</p>
 	</div>
 
@@ -157,11 +168,16 @@
 		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
 			<p class="text-base-content/80">
 				{rows.length} Plangruppen · {counts.transferred} übernommen · {counts.changed} geändert seit Übernahme
-				· {counts.open} offen
+				· {counts.open} offen{#if openNotes > 0}
+					· {openNotes} offene Anmerkungen{/if}
 			</p>
 			<label class="flex items-center gap-2">
 				<input type="checkbox" class="checkbox checkbox-sm" bind:checked={hideTransferred} />
 				Übernommene ausblenden
+			</label>
+			<label class="flex items-center gap-2">
+				<input type="checkbox" class="checkbox checkbox-sm" bind:checked={onlyOpenNotes} />
+				Nur offene Anmerkungen
 			</label>
 			{#if hidden.size > 0}
 				<button type="button" class="btn btn-ghost btn-xs" onclick={showAll}>
@@ -191,6 +207,7 @@
 								<th>Teile und Lehrende</th>
 								<th>Format</th>
 								<th>ZPA</th>
+								<th>Anmerkung</th>
 								<th><span class="sr-only">Ausblenden</span></th>
 							</tr>
 						</thead>
@@ -308,6 +325,69 @@
 												<span class="badge badge-error badge-sm">nicht gespeichert</span>
 												{refusalFor(row.instanceId)}
 											</p>
+										{/if}
+									</td>
+									<td class="align-top" data-testid="timetable-note">
+										{#if row.note}
+											<p
+												class="text-sm whitespace-pre-line {row.note.done
+													? 'line-through opacity-70'
+													: ''}"
+											>
+												{row.note.body}
+											</p>
+											<p class="text-base-content/80 text-xs">
+												{#if row.note.done}<span class="badge badge-success badge-sm">erledigt</span
+													>{/if}
+												{formatMoment(row.note.updatedAt)}{row.note.updatedBy
+													? ` · ${row.note.updatedBy}`
+													: ''}
+											</p>
+										{:else if !mayMark}
+											<span class="text-base-content/80 text-sm">–</span>
+										{/if}
+										{#if mayMark}
+											<details class="mt-1">
+												<summary class="link text-xs">
+													{row.note ? 'Anmerkung bearbeiten' : 'Anmerkung schreiben'}
+												</summary>
+												<form
+													method="POST"
+													action="?/note"
+													class="mt-1 flex flex-col gap-1"
+													use:enhance={save(`note:${row.instanceId}`)}
+												>
+													<input type="hidden" name="semester" value={data.selected.semester} />
+													<input type="hidden" name="courseInstance" value={row.instanceId} />
+													<textarea
+														name="body"
+														rows="2"
+														maxlength="2000"
+														class="textarea textarea-bordered textarea-sm w-full min-w-48"
+														aria-label={`Anmerkung zu ${row.course} ${row.cohort}`}
+														>{row.note?.body ?? ''}</textarea
+													>
+													<label class="flex items-center gap-2 text-xs">
+														<input
+															type="checkbox"
+															name="done"
+															class="checkbox checkbox-xs"
+															checked={row.note?.done ?? false}
+														/>
+														erledigt
+													</label>
+													<button
+														type="submit"
+														class="btn btn-xs btn-outline self-start"
+														disabled={saving.has(`note:${row.instanceId}`)}
+													>
+														Speichern
+													</button>
+													<p class="text-base-content/80 text-xs">
+														Leer speichern entfernt die Anmerkung.
+													</p>
+												</form>
+											</details>
 										{/if}
 									</td>
 									<td class="align-top" data-label="">

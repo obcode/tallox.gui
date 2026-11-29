@@ -18,8 +18,9 @@ const URL = `/zuteilung/stundenplanung?semester=${TIMETABLE.semester}`;
 async function reset() {
 	await runSql(timetableStatements().join('\n'), 'resetting the timetable fixture');
 	await runSql(
-		`DELETE FROM timetable_transfer WHERE course_instance_id = '${TIMETABLE.instance}';`,
-		'clearing the timetable mark'
+		`DELETE FROM timetable_transfer WHERE course_instance_id = '${TIMETABLE.instance}';
+		 DELETE FROM timetable_note WHERE course_instance_id = '${TIMETABLE.instance}';`,
+		'clearing the timetable mark and note'
 	);
 }
 
@@ -90,6 +91,33 @@ test.describe('the timetabling view', () => {
 		await expect(row(page)).not.toContainText('geändert seit Übernahme');
 	});
 
+	test('keeps a note per cohort, ticked off as done', async ({ asPersona }) => {
+		const page = await asPersona(PERSONAS.timetabler);
+		await gotoRendered(page, URL);
+
+		await row(page).getByText('Anmerkung schreiben').click();
+		await row(page)
+			.getByRole('textbox', { name: new RegExp(`Anmerkung zu .* ${TIMETABLE.cohort}`) })
+			.fill('Raum klären');
+		await row(page).getByRole('button', { name: 'Speichern' }).click();
+		await expect(row(page).getByTestId('timetable-note')).toContainText('Raum klären');
+		await expect(page.getByText('1 offene Anmerkungen')).toBeVisible();
+
+		await page.getByLabel('Nur offene Anmerkungen').check();
+		await expect(page.locator('[data-testid="timetable-row"]')).toHaveCount(1);
+		await page.getByLabel('Nur offene Anmerkungen').uncheck();
+
+		// The editor may still be open from saving; open it only if it is not.
+		const editor = row(page).locator('details');
+		if ((await editor.getAttribute('open')) === null) {
+			await row(page).getByText('Anmerkung bearbeiten').click();
+		}
+		await row(page).getByLabel('erledigt').check();
+		await row(page).getByRole('button', { name: 'Speichern' }).click();
+		await expect(row(page).getByTestId('timetable-note')).toContainText('erledigt');
+		await expect(page.getByText('1 offene Anmerkungen')).toHaveCount(0);
+	});
+
 	test('hides a row in this browser and shows it again', async ({ asPersona }) => {
 		const page = await asPersona(PERSONAS.timetabler);
 		await gotoRendered(page, URL);
@@ -110,6 +138,8 @@ test.describe('the timetabling view', () => {
 
 		await expect(row(page)).toBeVisible();
 		await expect(tick(page)).toHaveCount(0);
+		await expect(row(page).getByTestId('timetable-note')).toContainText('Raum klären');
+		await expect(row(page).getByText('Anmerkung bearbeiten')).toHaveCount(0);
 	});
 
 	test('a lecturer is refused', async ({ asPersona }) => {

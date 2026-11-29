@@ -233,7 +233,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 				emoji: '🗓️',
 				label: 'Stundenplanung',
 				href: '/zuteilung/stundenplanung',
-				hint: 'Alle Veranstaltungen mit ihren Lehrenden zum Übertragen ins ZPA, mit Haken „ins ZPA übernommen“',
+				hint: 'Alle Veranstaltungen mit ihren Lehrenden zum Übertragen ins ZPA, mit Haken „ins ZPA übernommen“ und Anmerkungen',
 				roles: ['TIMETABLER', 'DEANS_OFFICE']
 			},
 			{
