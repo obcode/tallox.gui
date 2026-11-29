@@ -95,10 +95,10 @@
 		<h1 class="text-2xl font-semibold">Stundenplanung</h1>
 		<p class="text-base-content/80 max-w-3xl text-sm">
 			Alle Veranstaltungen eines Semesters mit ihren Plangruppen, Teilen und Lehrenden, zum
-			Übertragen ins ZPA. Tallox überträgt nichts selbst: Jedes Feld lässt sich mit 📋 kopieren, und
-			der Haken „ins ZPA übernommen“ hält fest, was schon drüben ist. Ändert sich danach etwas,
-			steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu jeder Zeile gibt es
-			eine Anmerkung für Eure eigenen Todos, und unter
+			Übertragen ins ZPA. Tallox überträgt nichts selbst: Jedes Feld lässt sich mit dem Knopf
+			daneben kopieren, und der Haken „ins ZPA übernommen“ hält fest, was schon drüben ist. Ändert
+			sich danach etwas, steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu
+			jeder Zeile gibt es eine Anmerkung für Eure eigenen Todos, und unter
 			<a class="link" href={resolve('/konto/benachrichtigungen')}>Benachrichtigungen</a> lässt sich eine
 			Mail abonnieren, sobald sich etwas Übernommenes ändert.
 		</p>

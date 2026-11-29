@@ -61,9 +61,13 @@ test.describe('the timetabling view', () => {
 		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 		await gotoRendered(page, URL);
 
-		await row(page)
-			.getByRole('button', { name: `„${PERSONAS.eins.name}“ in die Zwischenablage kopieren` })
-			.click();
+		const copy = row(page).getByRole('button', {
+			name: `„${PERSONAS.eins.name}“ in die Zwischenablage kopieren`
+		});
+		// The usual copy mark (two sheets), not the clipboard emoji, which read as "notes".
+		await expect(copy.locator('svg')).toBeVisible();
+		await expect(copy).not.toContainText('📋');
+		await copy.click();
 		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(PERSONAS.eins.name);
 	});
 
