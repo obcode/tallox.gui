@@ -6,6 +6,7 @@ import {
 	isModuleBell,
 	kindLabel,
 	NOTIFICATION_KINDS,
+	notificationKindsFor,
 	targetLabel,
 	targetSetsFor,
 	targetsFor
@@ -85,5 +86,17 @@ describe('audiences', () => {
 			audienceLabel({ kind: 'SUBJECT_GROUP', subjectGroup: { id: 'g', name: 'Mathematik' } })
 		).toBe('an die Fachgruppe Mathematik');
 		expect(audienceLabel({ kind: 'ALL_ACCOUNTS' })).toBe('an alle mit einem Tallox-Konto');
+	});
+});
+
+describe('notificationKindsFor', () => {
+	it('offers the timetable change only to who reads the timetabling view', () => {
+		expect(notificationKindsFor(['LECTURER'])).not.toContain('TIMETABLE_CHANGED');
+		expect(notificationKindsFor(['DEANS_OFFICE'])).toContain('TIMETABLE_CHANGED');
+		expect(notificationKindsFor(['LECTURER', 'TIMETABLER'])).toContain('MODULE_OFFERED');
+	});
+
+	it('offers the timetabling office held alone only that one', () => {
+		expect(notificationKindsFor(['TIMETABLER'])).toEqual(['TIMETABLE_CHANGED']);
 	});
 });

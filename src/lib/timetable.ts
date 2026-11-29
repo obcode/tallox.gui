@@ -57,6 +57,18 @@ export type TimetableMark = {
 	changes: readonly string[];
 };
 
+/**
+ * The timetabling office's note on a cohort: a text for itself and whether it is done. One per
+ * cohort, shared by the whole office; the dean's office reads it.
+ */
+export type TimetableNote = {
+	courseInstanceId: string;
+	body: string;
+	done: boolean;
+	updatedAt: string;
+	updatedBy?: string | null;
+};
+
 /** What has changed since a cohort was ticked, in the words of the GUI. */
 export const CHANGE_LABELS: Record<string, string> = {
 	TRACK: 'Zug',
@@ -111,6 +123,8 @@ export type TimetableRow = {
 	changes: string[];
 	transferredAt: string | null;
 	transferredBy: string | null;
+	/** The office's note, or null when there is none. */
+	note: TimetableNote | null;
 };
 
 function partLabel(kind: InstancePartKind, hours: number | null | undefined): string {
@@ -123,10 +137,12 @@ function partLabel(kind: InstancePartKind, hours: number | null | undefined): st
 export function timetableRows(
 	instances: readonly TimetableInstance[],
 	assignments: readonly TimetableAssignment[],
-	marks: readonly TimetableMark[]
+	marks: readonly TimetableMark[],
+	notes: readonly TimetableNote[] = []
 ): TimetableRow[] {
 	const holder = new Map(assignments.map((a) => [a.part.id, a.assignee.name]));
 	const markOf = new Map(marks.map((m) => [m.courseInstanceId, m]));
+	const noteOf = new Map(notes.map((n) => [n.courseInstanceId, n]));
 
 	return instances.map((instance) => {
 		const code = instance.programme.code;
@@ -175,7 +191,8 @@ export function timetableRows(
 			state: !mark ? 'open' : mark.changedSince ? 'changed' : 'transferred',
 			changes: mark?.changedSince ? mark.changes.map((c) => CHANGE_LABELS[c] ?? c) : [],
 			transferredAt: mark?.transferredAt ?? null,
-			transferredBy: mark?.transferredBy ?? null
+			transferredBy: mark?.transferredBy ?? null,
+			note: noteOf.get(instance.id) ?? null
 		};
 	});
 }
@@ -251,6 +268,8 @@ export type TimetableFilter = {
 	hideTransferred: boolean;
 	/** Rows the reader hid one by one. */
 	hidden: ReadonlySet<string>;
+	/** Show only rows whose note is not done yet. */
+	onlyOpenNotes?: boolean;
 };
 
 /** The groups with the hidden rows taken out, and empty groups dropped. */
@@ -264,10 +283,16 @@ export function visibleGroups(
 			rows: group.rows.filter(
 				(row) =>
 					!filter.hidden.has(row.instanceId) &&
-					!(filter.hideTransferred && row.state === 'transferred')
+					!(filter.hideTransferred && row.state === 'transferred') &&
+					!(filter.onlyOpenNotes && !hasOpenNote(row))
 			)
 		}))
 		.filter((group) => group.rows.length > 0);
+}
+
+/** Whether a row carries a note that is not done yet — a todo still open. */
+export function hasOpenNote(row: TimetableRow): boolean {
+	return row.note !== null && !row.note.done;
 }
 
 /** How many rows stand where: for the line above the table. */

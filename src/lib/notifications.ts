@@ -31,6 +31,29 @@ export const NOTIFICATION_KINDS: readonly NotificationKind[] = [
 	'PHASE_ADVANCED'
 ];
 
+/** The roles for which the planning's own kinds above make sense: who teaches, plans or runs it. */
+const TEACHING_OR_PLANNING = [
+	'LECTURER',
+	'SUBJECT_GROUP_LEAD',
+	'PROGRAMME_LEAD',
+	'DEANS_OFFICE',
+	'ADMIN'
+];
+
+/**
+ * The kinds the form offers to somebody with these roles. „Geändert seit Übernahme ins ZPA“ only to
+ * who reads the timetabling view — the backend refuses it to everybody else (and, before
+ * publication, it is the planning's business). The timetabling office held alone gets only that
+ * one: every other kind is refused to it as to every onlooker.
+ */
+export function notificationKindsFor(roles: readonly string[]): NotificationKind[] {
+	const planning = roles.some((r) => TEACHING_OR_PLANNING.includes(r));
+	const timetable = roles.includes('TIMETABLER') || roles.includes('DEANS_OFFICE');
+	const kinds: NotificationKind[] = planning ? [...NOTIFICATION_KINDS] : [];
+	if (timetable) kinds.push('TIMETABLE_CHANGED');
+	return kinds.length > 0 ? kinds : [...NOTIFICATION_KINDS];
+}
+
 const KIND_LABELS: Record<NotificationKind, string> = {
 	MODULE_OFFERED: 'Modul wird angeboten',
 	MODULE_WITHDRAWN: 'Modul wird doch nicht angeboten',
@@ -43,7 +66,8 @@ const KIND_LABELS: Record<NotificationKind, string> = {
 	DESIRED_HOURS_FROZEN: 'Wunsch-SWS eingefroren',
 	DESIRED_HOURS_PUBLISHED: 'Wunsch-SWS veröffentlicht',
 	REVIEW_COMPLETED: 'Review eines Studiengangs abgeschlossen',
-	PHASE_ADVANCED: 'Neue Phase eines Semesters'
+	PHASE_ADVANCED: 'Neue Phase eines Semesters',
+	TIMETABLE_CHANGED: 'Veranstaltung geändert seit Übernahme ins ZPA'
 };
 
 /** How a kind of event is named on a screen. */

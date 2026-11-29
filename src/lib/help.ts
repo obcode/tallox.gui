@@ -622,9 +622,19 @@ export const HELP: readonly HelpEntry[] = [
 		where: [{ href: '/zuteilung/stundenplanung', label: 'Stundenplanung' }]
 	},
 	{
+		question: 'Wo notiere ich Todos zu einer Veranstaltung, und wie erfahre ich von Änderungen?',
+		answer:
+			'In der Spalte „Anmerkung“ der Stundenplanung hat jede Plangruppe eine Anmerkung, etwa „Raum klären“ oder „Blocktermine offen“, mit dem Haken „erledigt“. Sie gilt für die ganze Stundenplanung, alle mit der Rolle sehen und bearbeiten dieselbe; das Dekanat liest sie mit. Leer speichern entfernt sie, und „Nur offene Anmerkungen“ zeigt, was noch zu tun ist. Unter Benachrichtigungen lässt sich „Veranstaltung geändert seit Übernahme ins ZPA“ abonnieren: Dann kommt eine Mail, sobald sich an einer abgehakten Plangruppe etwas geändert hat und das zehn Minuten so steht. Sie nennt Veranstaltung, Plangruppe und was sich geändert hat, keine Namen. Dieses Abo gibt es nur für die Stundenplanung und das Dekanat.',
+		who: ['TIMETABLER', 'DEANS_OFFICE'],
+		where: [
+			{ href: '/zuteilung/stundenplanung', label: 'Stundenplanung' },
+			{ href: '/konto/benachrichtigungen', label: 'Benachrichtigungen' }
+		]
+	},
+	{
 		question: 'Wie gebe ich jemandem die Rolle Stundenplanung?',
 		answer:
-			'Unter Personen und Rollen die Rolle Stundenplanung ankreuzen; sie gilt unbefristet. Die Person sieht dann alle Zuteilungen, auch vor der Veröffentlichung (im Browser oder mit einem Planungs-Token), die Seite Stundenplanung und den Haken „ins ZPA übernommen“. Wünsche und SWS-Angaben aus dem Kollegium sieht sie nicht, eintragen kann sie sonst nichts. Das Dekanat liest die Seite mit, setzt aber keinen Haken. Sich selbst gibt die Administration die Rolle nur befristet.',
+			'Unter Personen und Rollen die Rolle Stundenplanung ankreuzen; sie gilt unbefristet. Die Person sieht dann alle Zuteilungen, auch vor der Veröffentlichung (im Browser oder mit einem Planungs-Token), die Seite Stundenplanung mit dem Haken „ins ZPA übernommen“ und den Anmerkungen, und sie kann sich per Mail über Änderungen nach der Übernahme benachrichtigen lassen. Wünsche und SWS-Angaben aus dem Kollegium sieht sie nicht, eintragen kann sie sonst nichts. Das Dekanat liest die Seite mit, setzt aber keinen Haken und schreibt keine Anmerkung. Sich selbst gibt die Administration die Rolle nur befristet.',
 		who: ['ADMIN'],
 		where: [{ href: '/verwaltung/personen', label: 'Personen und Rollen' }]
 	}

@@ -5,7 +5,7 @@
 	import {
 		deliveryLabel,
 		kindLabel,
-		NOTIFICATION_KINDS,
+		notificationKindsFor,
 		semesterScopeLabel,
 		targetLabel,
 		targetSetLabel,
@@ -21,7 +21,9 @@
 	const refusal = $derived(form && 'message' in form ? form : null);
 
 	// The form's own state, so that the target list follows the chosen kind.
-	let kind = $state<NotificationKind>('MODULE_OFFERED');
+	const kinds = $derived(notificationKindsFor(data.session?.effectiveRoles ?? []));
+	// svelte-ignore state_referenced_locally
+	let kind = $state<NotificationKind>(kinds[0] ?? 'MODULE_OFFERED');
 	const sets = $derived(targetSetsFor(kind));
 	const targets = $derived(targetsFor(kind));
 
@@ -153,7 +155,7 @@
 			<label class="flex flex-col gap-1">
 				<span class="text-base-content/90 text-sm">Wenn …</span>
 				<select name="kind" class="select select-bordered w-full" bind:value={kind}>
-					{#each NOTIFICATION_KINDS as k (k)}
+					{#each kinds as k (k)}
 						<option value={k}>{kindLabel(k)}</option>
 					{/each}
 				</select>
