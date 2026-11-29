@@ -7,6 +7,8 @@
 	 * area and `execCommand('copy')` do the same. The confirmation is announced politely, so that a
 	 * screen reader hears it without the focus moving.
 	 */
+	import CopyIcon from './CopyIcon.svelte';
+
 	let { text, label }: { text: string; label: string } = $props();
 
 	let copied = $state(false);
@@ -48,6 +50,6 @@
 	aria-label="„{label}“ in die Zwischenablage kopieren"
 	onclick={copy}
 >
-	<span aria-hidden="true">{copied ? '✓' : '📋'}</span>
+	<CopyIcon {copied} class="size-4 {copied ? 'text-success' : 'opacity-70'}" />
 </button>
 <span class="sr-only" aria-live="polite">{copied ? 'kopiert' : ''}</span>
