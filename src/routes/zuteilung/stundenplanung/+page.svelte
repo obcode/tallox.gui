@@ -1,0 +1,332 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { resolve } from '$app/paths';
+	import { enhance } from '#lib/enhance.ts';
+	import { stackedTable } from '#lib/stackedTable.ts';
+	import CopyButton from '#lib/components/CopyButton.svelte';
+	import { semesterName } from '#lib/semester.ts';
+	import { formatMoment } from '#lib/tokens.ts';
+	import {
+		hiddenRowsKey,
+		parseHiddenRows,
+		teachersText,
+		timetableGroups,
+		timetableOrderParam,
+		timetableRows,
+		transferCounts,
+		visibleGroups
+	} from '#lib/timetable.ts';
+	import type { ActionData, PageData } from './$types';
+
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	/** The tick is the timetabling office's; the dean's office reads it. The backend decides. */
+	const mayMark = $derived((data.session?.effectiveRoles ?? []).includes('TIMETABLER'));
+
+	const rows = $derived(
+		timetableRows(data.instances, data.assignments, data.timetable?.transfers ?? [])
+	);
+	const counts = $derived(transferCounts(rows));
+	const groups = $derived(timetableGroups(rows, data.selected.order));
+
+	let hideTransferred = $state(false);
+	const hidden = new SvelteSet<string>();
+	let loadedFor = '';
+
+	/** Hidden rows live in this browser only, per semester. */
+	function loadHidden() {
+		if (typeof localStorage === 'undefined') return;
+		loadedFor = data.selected.semester;
+		hidden.clear();
+		for (const id of parseHiddenRows(localStorage.getItem(hiddenRowsKey(loadedFor))))
+			hidden.add(id);
+	}
+	function storeHidden() {
+		if (typeof localStorage === 'undefined') return;
+		localStorage.setItem(hiddenRowsKey(data.selected.semester), JSON.stringify([...hidden]));
+	}
+	onMount(loadHidden);
+	$effect(() => {
+		if (data.selected.semester !== loadedFor) loadHidden();
+	});
+
+	function hide(id: string) {
+		hidden.add(id);
+		storeHidden();
+	}
+	function showAll() {
+		hidden.clear();
+		storeHidden();
+	}
+
+	const shown = $derived(visibleGroups(groups, { hideTransferred, hidden }));
+	const semesterTabs = $derived([...data.semesters].reverse());
+
+	const saving = new SvelteSet<string>();
+	function save(id: string) {
+		return () => {
+			saving.add(id);
+			return async ({ update }: { update: (options?: { reset?: boolean }) => Promise<void> }) => {
+				await update({ reset: false });
+				saving.delete(id);
+			};
+		};
+	}
+	function refusalFor(id: string): string | null {
+		return form && form.id === id && form.error ? form.error : null;
+	}
+</script>
+
+<svelte:head>
+	<title>Zuteilung · Stundenplanung · Tallox</title>
+</svelte:head>
+
+<div class="flex flex-col gap-4">
+	<div>
+		<h1 class="text-2xl font-semibold">Stundenplanung</h1>
+		<p class="text-base-content/80 max-w-3xl text-sm">
+			Alle Veranstaltungen eines Semesters mit ihren Plangruppen, Teilen und Lehrenden, zum
+			Übertragen ins ZPA. Tallox überträgt nichts selbst: Jedes Feld lässt sich mit 📋 kopieren, und
+			der Haken „ins ZPA übernommen“ hält fest, was schon drüben ist. Ändert sich danach etwas,
+			steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat.
+		</p>
+	</div>
+
+	<form method="GET" class="flex flex-wrap items-end gap-2">
+		<label class="flex flex-col gap-1">
+			<span class="label-text text-sm">Semester</span>
+			<select
+				name="semester"
+				onchange={(e) => e.currentTarget.form?.requestSubmit()}
+				class="select select-sm w-56 max-w-full"
+			>
+				{#each semesterTabs as s (s.code)}
+					<option value={s.code} selected={s.code === data.selected.semester}>
+						{semesterName(s.code)}
+					</option>
+				{/each}
+			</select>
+		</label>
+		<label class="flex flex-col gap-1">
+			<span class="label-text text-sm">Gruppiert nach</span>
+			<select
+				name="sortierung"
+				onchange={(e) => e.currentTarget.form?.requestSubmit()}
+				class="select select-sm w-56 max-w-full"
+			>
+				<option value={timetableOrderParam('course')} selected={data.selected.order === 'course'}>
+					Veranstaltung
+				</option>
+				<option
+					value={timetableOrderParam('programme')}
+					selected={data.selected.order === 'programme'}
+				>
+					Studiengang
+				</option>
+				<option value={timetableOrderParam('teacher')} selected={data.selected.order === 'teacher'}>
+					Lehrende
+				</option>
+			</select>
+		</label>
+		<noscript><button type="submit" class="btn btn-sm">Anzeigen</button></noscript>
+	</form>
+
+	{#if data.selected.semester === ''}
+		<p class="text-base-content/80 text-sm">Bitte ein Semester wählen.</p>
+	{:else if data.timetable}
+		{#if !data.timetable.reviewsComplete || !data.timetable.assignmentsPublished}
+			<div class="border-base-300 bg-base-100 flex flex-col gap-1 rounded-lg border p-4 text-sm">
+				{#if !data.timetable.reviewsComplete}
+					<p class="text-base-content/90">
+						<span class="badge badge-warning badge-sm align-middle">vorläufig</span>
+						Review noch nicht abgeschlossen: {data.timetable.reviewed} von {data.timetable
+							.programmes}
+						Studiengängen haben „Review fertig“ gemeldet. Bis dahin kann sich noch einiges ändern.
+					</p>
+				{/if}
+				{#if !data.timetable.assignmentsPublished}
+					<p class="text-base-content/90">
+						<span class="badge badge-ghost badge-sm align-middle">nicht veröffentlicht</span>
+						Die Zuteilung ist noch nicht veröffentlicht; das Kollegium sieht sie noch nicht.
+					</p>
+				{/if}
+			</div>
+		{/if}
+
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+			<p class="text-base-content/80">
+				{rows.length} Plangruppen · {counts.transferred} übernommen · {counts.changed} geändert seit Übernahme
+				· {counts.open} offen
+			</p>
+			<label class="flex items-center gap-2">
+				<input type="checkbox" class="checkbox checkbox-sm" bind:checked={hideTransferred} />
+				Übernommene ausblenden
+			</label>
+			{#if hidden.size > 0}
+				<button type="button" class="btn btn-ghost btn-xs" onclick={showAll}>
+					{hidden.size} ausgeblendete wieder einblenden
+				</button>
+			{/if}
+		</div>
+
+		{#if rows.length === 0}
+			<p class="text-base-content/80 text-sm">In diesem Semester ist nichts geplant.</p>
+		{:else if shown.length === 0}
+			<p class="text-base-content/80 text-sm">Alles ausgeblendet.</p>
+		{/if}
+
+		{#each shown as group (group.key)}
+			<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-label={group.heading}>
+				<h2 class="flex items-center gap-1 font-medium">
+					{group.heading}
+					<CopyButton text={group.heading} label={group.heading} />
+				</h2>
+				<div class="mt-3">
+					<table class="table-sm table table-stack min-w-[48rem]" use:stackedTable>
+						<thead>
+							<tr>
+								{#if data.selected.order !== 'course'}<th>Veranstaltung</th>{/if}
+								<th>Plangruppe</th>
+								<th>Teile und Lehrende</th>
+								<th>Format</th>
+								<th>ZPA</th>
+								<th><span class="sr-only">Ausblenden</span></th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each group.rows as row (row.instanceId)}
+								<tr data-testid="timetable-row" data-cohort={row.cohort}>
+									{#if data.selected.order !== 'course'}
+										<td class="align-top">
+											<span class="font-medium">{row.course}</span>
+											<CopyButton text={row.course} label={row.course} />
+										</td>
+									{/if}
+									<td class="align-top whitespace-nowrap">
+										{row.cohort}
+										<CopyButton text={row.cohort} label={row.cohort} />
+										{#if row.moduleName}
+											<div class="text-base-content/80 text-xs">
+												<a class="link" href={resolve('/module/[id]', { id: row.moduleId })}
+													>{row.moduleName}</a
+												>
+											</div>
+										{/if}
+									</td>
+									<td class="align-top">
+										{#if row.coveredBy}
+											<span class="text-base-content/80 text-sm">{row.coveredBy}</span>
+										{:else if row.parts.length === 0}
+											<span class="text-base-content/80 text-sm">keine Teile</span>
+										{/if}
+										<ul class="flex flex-col gap-0.5">
+											{#each row.parts as part (part.id)}
+												<li class="flex flex-wrap items-center gap-x-2">
+													<span class="text-base-content/80 text-sm">{part.label}</span>
+													{#if part.heldWith}
+														<span class="text-base-content/80 text-xs">({part.heldWith})</span>
+													{/if}
+													{#if part.holder}
+														<span>{part.holder}</span>
+														<CopyButton text={part.holder} label={part.holder} />
+													{:else}
+														<span class="badge badge-warning badge-sm">nicht besetzt</span>
+													{/if}
+												</li>
+											{/each}
+										</ul>
+										{#if row.teachers.length > 1}
+											<div class="mt-1 flex items-center gap-1 text-xs">
+												<span class="text-base-content/80">alle Lehrenden</span>
+												<CopyButton
+													text={teachersText(row)}
+													label={`alle Lehrenden von ${row.cohort}`}
+												/>
+											</div>
+										{/if}
+									</td>
+									<td class="align-top">
+										<div class="flex flex-wrap gap-1">
+											{#if row.cie}<span class="badge badge-info badge-sm">CiE</span>{/if}
+											{#if row.block}<span class="badge badge-secondary badge-sm">Block</span>{/if}
+											{#if row.english}<span class="badge badge-ghost badge-sm">Englisch</span>{/if}
+											{#if !row.cie && !row.block && !row.english}
+												<span class="text-base-content/80 text-sm">wöchentlich</span>
+											{/if}
+										</div>
+									</td>
+									<td class="align-top">
+										{#if mayMark}
+											<form
+												method="POST"
+												action={row.state === 'transferred' ? '?/clear' : '?/mark'}
+												use:enhance={save(row.instanceId)}
+											>
+												<input type="hidden" name="semester" value={data.selected.semester} />
+												<input type="hidden" name="courseInstance" value={row.instanceId} />
+												<button
+													type="submit"
+													role="switch"
+													aria-checked={row.state === 'transferred'}
+													aria-label={`${row.cohort} ins ZPA übernommen`}
+													disabled={saving.has(row.instanceId)}
+													class="btn btn-xs {row.state === 'transferred'
+														? 'btn-primary'
+														: 'btn-outline'}"
+												>
+													{#if saving.has(row.instanceId)}
+														<span class="loading loading-spinner loading-xs" aria-hidden="true"
+														></span>
+													{/if}
+													ins ZPA übernommen
+												</button>
+											</form>
+										{:else if row.state === 'transferred'}
+											<span class="badge badge-success badge-sm">übernommen</span>
+										{:else if row.state === 'open'}
+											<span class="text-base-content/80 text-sm">offen</span>
+										{/if}
+										{#if row.state === 'changed'}
+											<div class="mt-1">
+												<span class="badge badge-error badge-sm">geändert seit Übernahme</span>
+												<p class="text-base-content/80 text-xs">
+													{row.changes.join(', ')}
+													{#if mayMark}· erneut abhaken, wenn im ZPA nachgezogen{/if}
+												</p>
+											</div>
+										{/if}
+										{#if row.transferredAt}
+											<p class="text-base-content/80 text-xs">
+												{formatMoment(row.transferredAt)}{row.transferredBy
+													? ` · ${row.transferredBy}`
+													: ''}
+											</p>
+										{/if}
+										{#if refusalFor(row.instanceId)}
+											<p class="text-base-content/80 text-xs" role="alert">
+												<span class="badge badge-error badge-sm">nicht gespeichert</span>
+												{refusalFor(row.instanceId)}
+											</p>
+										{/if}
+									</td>
+									<td class="align-top" data-label="">
+										<button
+											type="button"
+											class="btn btn-ghost btn-xs"
+											aria-label={`${row.course} ${row.cohort} ausblenden`}
+											title="Ausblenden — nur in diesem Browser"
+											onclick={() => hide(row.instanceId)}
+										>
+											ausblenden
+										</button>
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			</section>
+		{/each}
+	{/if}
+</div>

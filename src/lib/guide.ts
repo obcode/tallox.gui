@@ -88,7 +88,7 @@ export const GUIDE: readonly GuideSection[] = [
 				title: 'Personen zulassen und Rollen vergeben',
 				who: ['ADMIN'],
 				where: [{ href: '/verwaltung/personen', label: 'Personen und Rollen' }],
-				text: 'Ohne Eintrag kommt niemand hinein, auch nicht mit gültiger HM-Kennung. Lehrende aus der ZPA-Liste werden per Schalter zugelassen und haben damit die Rolle Dozierende. Studiengangsleitung gilt immer für bestimmte Studiengänge, Fachgruppenleitung für bestimmte Fachgruppen: eine Rolle ohne Zuordnung darf nichts, nicht alles. Kolleginnen und Kollegen der Partnerfakultäten (FK10, MUC.DAI, MUC.HEALTH, DPH) bekommen nur die Rolle Partnerfakultät und die Studiengänge, denen sie folgen: sie lesen Bedarf, Statistik und veröffentlichte Zuteilung dieser Studiengänge, nicht die Liste des Kollegiums und nicht, wer Fachgruppen und Studiengänge leitet, und tragen nichts ein. Wer die ganze Planung nur lesen soll, etwa für ein Nachbarsystem, bekommt allein die Rolle Einsicht, immer befristet, höchstens 180 Tage: Sie liest alles außer Wünschen und SWS-Angaben aus dem Kollegium und trägt nichts ein. Sich selbst gibt die Administration die Rolle Dekanat oder eine Leitung nur befristet, höchstens 30 Tage; der tägliche Zugriffsbericht nennt solche Rollen, solange sie gelten.'
+				text: 'Ohne Eintrag kommt niemand hinein, auch nicht mit gültiger HM-Kennung. Lehrende aus der ZPA-Liste werden per Schalter zugelassen und haben damit die Rolle Dozierende. Studiengangsleitung gilt immer für bestimmte Studiengänge, Fachgruppenleitung für bestimmte Fachgruppen: eine Rolle ohne Zuordnung darf nichts, nicht alles. Kolleginnen und Kollegen der Partnerfakultäten (FK10, MUC.DAI, MUC.HEALTH, DPH) bekommen nur die Rolle Partnerfakultät und die Studiengänge, denen sie folgen: sie lesen Bedarf, Statistik und veröffentlichte Zuteilung dieser Studiengänge, nicht die Liste des Kollegiums und nicht, wer Fachgruppen und Studiengänge leitet, und tragen nichts ein. Wer die ganze Planung nur lesen soll, etwa für ein Nachbarsystem, bekommt allein die Rolle Einsicht, immer befristet, höchstens 180 Tage: Sie liest alles außer Wünschen und SWS-Angaben aus dem Kollegium und trägt nichts ein. Die Stundenplanung bekommt die Rolle Stundenplanung, unbefristet: Sie sieht alle Zuteilungen, auch vor der Veröffentlichung, aber keine Wünsche. Sich selbst gibt die Administration die Rolle Dekanat, Stundenplanung oder eine Leitung nur befristet, höchstens 30 Tage; der tägliche Zugriffsbericht nennt solche Rollen, solange sie gelten.'
 			},
 			{
 				title: 'Festlegen, welche Studiengänge die Fakultät plant',
@@ -240,6 +240,14 @@ export const GUIDE: readonly GuideSection[] = [
 				due: ['REVIEW'],
 				when: 'ab Semesterwoche 10, bis das geplante Semester beginnt',
 				text: 'Wenn die Instanzen besetzt sind, schaltet das Dekanat das Semester auf „Studiengangs-Review“. Die Studiengangsleitung geht ihren Studiengang noch einmal durch und verantwortet gegenüber dem Dekanat, was er an SWS kostet: Wer drei Lehrbeauftragte gefunden hat, braucht den vollen Bedarf; wer selbst drei Züge übernimmt, legt Vorlesungen zusammen und streicht Gruppen. Bedarf, Zuschnitt und Zuteilung bleiben dafür änderbar, bis das Semester vorbei ist, auch wenn kurz vor Semesterbeginn jemand ausfällt. Die Wirkung zeigt das SWS-Controlling unter Statistik, dort auch, wie viele SWS davon Lehrbeauftragte halten. Ist eine Vorlesung schon besetzt, die zusammengelegt werden soll, wird zuerst die Zuteilung gelöst. Am Ende meldet sie auf der Bedarfsseite „Review fertig“; auch das ist eine Ansage, keine Sperre.'
+			},
+			{
+				title: 'Die Planung ins ZPA übertragen',
+				who: ['TIMETABLER', 'DEANS_OFFICE'],
+				where: [{ href: '/zuteilung/stundenplanung', label: 'Stundenplanung' }],
+				when: 'ab Semesterwoche 9, endgültig nach dem Review',
+				due: ['ASSIGNMENT', 'REVIEW'],
+				text: 'Die Stundenplanung überträgt Veranstaltungen, Plangruppen und Lehrende von Hand ins ZPA; Tallox schiebt nichts hinüber. Die Seite Stundenplanung zeigt sie gruppiert nach Veranstaltung, mit Kopierknopf an jedem Feld, und je Plangruppe den Haken „ins ZPA übernommen“. Sie ist schon während der Zuteilung offen, damit früh begonnen werden kann, trägt aber den Hinweis „vorläufig“, bis alle Studiengänge „Review fertig“ gemeldet haben. Weil bis Semesterende alles änderbar bleibt, sperrt der Haken nichts: Ändert sich eine übernommene Plangruppe, steht dort „geändert seit Übernahme“ mit dem, was nachzuziehen ist. Das Dekanat liest mit.'
 			},
 			{
 				title: 'Abschließen',

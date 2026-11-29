@@ -1,0 +1,302 @@
+import type { InstancePartKind } from '#lib/gql/__generated__/graphql.ts';
+import { PART_KIND_LABELS, formatHours } from '#lib/catalogue.ts';
+import { cohortLabel } from '#lib/demand.ts';
+
+/**
+ * The timetabling view (`/zuteilung/stundenplanung`): every cohort of a semester with who holds
+ * which part, for the people who enter the timetable by hand into the ZPA, and their tick „ins ZPA
+ * übernommen“ per cohort.
+ *
+ * What the reader may see is the backend's to decide. The timetabling office and the dean's office
+ * read every assignment, before publication too; the page says when the assignment is not yet
+ * published, and until every programme has reported its review as done that the view is
+ * preliminary. Nothing here computes a permission.
+ *
+ * Whether a tick still holds is decided by the backend as well (`TimetableTransfer.changes`): the
+ * cohort changed since it was ticked, and these are the aspects that changed.
+ */
+
+/** A cohort as the page asks for it. */
+export type TimetableInstance = {
+	id: string;
+	track: string;
+	programmeSemester?: number | null;
+	topic?: string | null;
+	delivery: 'WEEKLY' | 'BLOCK';
+	cie: boolean;
+	taughtInEnglish: boolean;
+	programme: { code: string; title: string };
+	module: { id: string; name: string };
+	parts: {
+		id: string;
+		kind: InstancePartKind;
+		teachingHours?: number | null;
+		taughtBy?: string | null;
+		sharedAcrossTracks?: boolean;
+	}[];
+	borrowedParts?: {
+		part: { id: string; kind: InstancePartKind; teachingHours?: number | null };
+		fromTrack: string;
+		fromProgramme?: { code: string } | null;
+	}[];
+	coveredBy?: {
+		acceptedAt?: string | null;
+		instance: { track: string; programmeSemester?: number | null; programme: { code: string } };
+	} | null;
+};
+
+/** An assignment as the page asks for it. */
+export type TimetableAssignment = { part: { id: string }; assignee: { name: string } };
+
+/** A tick as the backend answers it. */
+export type TimetableMark = {
+	courseInstanceId: string;
+	transferredAt: string;
+	transferredBy?: string | null;
+	changedSince: boolean;
+	changes: readonly string[];
+};
+
+/** What has changed since a cohort was ticked, in the words of the GUI. */
+export const CHANGE_LABELS: Record<string, string> = {
+	TRACK: 'Zug',
+	TOPIC: 'Thema',
+	DELIVERY: 'Block oder wöchentlich',
+	CIE: 'CiE',
+	LANGUAGE: 'Sprache',
+	COVERAGE: 'gemeinsame Veranstaltung',
+	PARTS: 'Teile',
+	HOURS: 'SWS',
+	ASSIGNEES: 'Lehrende'
+};
+
+/** One part of a cohort, as a line of the row. */
+export type TimetablePart = {
+	id: string;
+	/** „Vorlesung 2 SWS“. */
+	label: string;
+	/** Who holds it, the other faculty that teaches it, or null where nobody does yet. */
+	holder: string | null;
+	/** True where `holder` is another faculty rather than a person. */
+	elsewhere: boolean;
+	/** „gemeinsam mit IF1A“ for a part held by a sibling cohort, else null. */
+	heldWith: string | null;
+};
+
+/** Where a cohort's tick stands. */
+export type TransferState = 'open' | 'transferred' | 'changed';
+
+/** One row: one cohort. */
+export type TimetableRow = {
+	instanceId: string;
+	moduleId: string;
+	/** The name of the course as the timetable lists it: the module, or the seminar's own title. */
+	course: string;
+	/** The module's name where `course` is a seminar title, else null. */
+	moduleName: string | null;
+	/** IF1A, as the faculty writes it. */
+	cohort: string;
+	programmeCode: string;
+	programmeTitle: string;
+	block: boolean;
+	cie: boolean;
+	english: boolean;
+	/** „gemeinsam mit IF1A“ where another programme's cohort holds this one's teaching. */
+	coveredBy: string | null;
+	parts: TimetablePart[];
+	/** Everybody who holds a part, once each, in the order of the parts. */
+	teachers: string[];
+	state: TransferState;
+	/** The labels of what changed since the tick; empty unless `state` is `changed`. */
+	changes: string[];
+	transferredAt: string | null;
+	transferredBy: string | null;
+};
+
+function partLabel(kind: InstancePartKind, hours: number | null | undefined): string {
+	return hours != null
+		? `${PART_KIND_LABELS[kind]} ${formatHours(hours)} SWS`
+		: PART_KIND_LABELS[kind];
+}
+
+/** The rows, one per cohort, with their parts, people and tick. Unsorted. */
+export function timetableRows(
+	instances: readonly TimetableInstance[],
+	assignments: readonly TimetableAssignment[],
+	marks: readonly TimetableMark[]
+): TimetableRow[] {
+	const holder = new Map(assignments.map((a) => [a.part.id, a.assignee.name]));
+	const markOf = new Map(marks.map((m) => [m.courseInstanceId, m]));
+
+	return instances.map((instance) => {
+		const code = instance.programme.code;
+		const parts: TimetablePart[] = instance.parts.map((part) => ({
+			id: part.id,
+			label: partLabel(part.kind, part.teachingHours),
+			holder: part.taughtBy ?? holder.get(part.id) ?? null,
+			elsewhere: Boolean(part.taughtBy),
+			heldWith: null
+		}));
+		for (const borrowed of instance.borrowedParts ?? []) {
+			const from = borrowed.fromProgramme?.code ?? code;
+			parts.push({
+				id: borrowed.part.id,
+				label: partLabel(borrowed.part.kind, borrowed.part.teachingHours),
+				holder: holder.get(borrowed.part.id) ?? null,
+				elsewhere: false,
+				heldWith: `gemeinsam mit ${cohortLabel(from, instance.programmeSemester, borrowed.fromTrack)}`
+			});
+		}
+		const teachers: string[] = [];
+		for (const part of parts) {
+			if (part.holder && !part.elsewhere && !teachers.includes(part.holder)) {
+				teachers.push(part.holder);
+			}
+		}
+		const host = instance.coveredBy?.acceptedAt ? instance.coveredBy.instance : null;
+		const mark = markOf.get(instance.id);
+		const topic = instance.topic?.trim() || null;
+		return {
+			instanceId: instance.id,
+			moduleId: instance.module.id,
+			course: topic ?? instance.module.name,
+			moduleName: topic ? instance.module.name : null,
+			cohort: cohortLabel(code, instance.programmeSemester, instance.track),
+			programmeCode: code,
+			programmeTitle: instance.programme.title,
+			block: instance.delivery === 'BLOCK',
+			cie: instance.cie,
+			english: instance.taughtInEnglish,
+			coveredBy: host
+				? `gemeinsam mit ${cohortLabel(host.programme.code, host.programmeSemester, host.track)}`
+				: null,
+			parts,
+			teachers,
+			state: !mark ? 'open' : mark.changedSince ? 'changed' : 'transferred',
+			changes: mark?.changedSince ? mark.changes.map((c) => CHANGE_LABELS[c] ?? c) : [],
+			transferredAt: mark?.transferredAt ?? null,
+			transferredBy: mark?.transferredBy ?? null
+		};
+	});
+}
+
+/** How the rows are grouped: by course (the default), by study programme, or by teacher. */
+export type TimetableOrder = 'course' | 'programme' | 'teacher';
+
+/** Reads the order from the address; anything unknown is the default. */
+export function parseTimetableOrder(raw: string | null): TimetableOrder {
+	return raw === 'studiengang' ? 'programme' : raw === 'lehrende' ? 'teacher' : 'course';
+}
+
+/** The order as the address carries it; empty for the default. */
+export function timetableOrderParam(order: TimetableOrder): string {
+	return order === 'programme' ? 'studiengang' : order === 'teacher' ? 'lehrende' : '';
+}
+
+/** One group of rows under a heading. */
+export type TimetableGroup = { key: string; heading: string; rows: TimetableRow[] };
+
+/** The heading of the group of rows nobody holds yet, when grouped by teacher. */
+export const NOBODY_YET = 'noch niemand eingeteilt';
+
+const byText = (a: string, b: string) => a.localeCompare(b, 'de', { numeric: true });
+
+/**
+ * The rows in groups, the way the timetabling office reads them.
+ *
+ * - **By course** (asked for by the timetabling office): one group per course name, each cohort a
+ *   row of its own, cohorts in label order. Two programmes offering the same module are one group,
+ *   because it is one course in the timetable.
+ * - **By programme**: one group per programme, rows by course and cohort.
+ * - **By teacher**: one group per person, and a row with several people appears under each of
+ *   them; rows nobody holds yet come last, under „noch niemand eingeteilt“.
+ */
+export function timetableGroups(
+	rows: readonly TimetableRow[],
+	order: TimetableOrder
+): TimetableGroup[] {
+	const groups = new Map<string, TimetableGroup>();
+	const add = (key: string, heading: string, row: TimetableRow) => {
+		let group = groups.get(key);
+		if (!group) {
+			group = { key, heading, rows: [] };
+			groups.set(key, group);
+		}
+		group.rows.push(row);
+	};
+
+	for (const row of rows) {
+		if (order === 'programme') {
+			add(row.programmeCode, `${row.programmeCode} · ${row.programmeTitle}`, row);
+		} else if (order === 'teacher') {
+			if (row.teachers.length === 0) add('￿', NOBODY_YET, row);
+			for (const teacher of row.teachers) add(teacher, teacher, row);
+		} else {
+			add(row.course, row.course, row);
+		}
+	}
+
+	const out = [...groups.values()].sort((a, b) => byText(a.key, b.key));
+	for (const group of out) {
+		group.rows.sort(
+			(a, b) => (order === 'course' ? 0 : byText(a.course, b.course)) || byText(a.cohort, b.cohort)
+		);
+	}
+	return out;
+}
+
+/** What the reader chose to see. */
+export type TimetableFilter = {
+	/** Hide every row whose tick holds. */
+	hideTransferred: boolean;
+	/** Rows the reader hid one by one. */
+	hidden: ReadonlySet<string>;
+};
+
+/** The groups with the hidden rows taken out, and empty groups dropped. */
+export function visibleGroups(
+	groups: readonly TimetableGroup[],
+	filter: TimetableFilter
+): TimetableGroup[] {
+	return groups
+		.map((group) => ({
+			...group,
+			rows: group.rows.filter(
+				(row) =>
+					!filter.hidden.has(row.instanceId) &&
+					!(filter.hideTransferred && row.state === 'transferred')
+			)
+		}))
+		.filter((group) => group.rows.length > 0);
+}
+
+/** How many rows stand where: for the line above the table. */
+export function transferCounts(rows: readonly TimetableRow[]): Record<TransferState, number> {
+	const counts: Record<TransferState, number> = { open: 0, transferred: 0, changed: 0 };
+	for (const row of rows) counts[row.state] += 1;
+	return counts;
+}
+
+/**
+ * The key the hidden rows are kept under in the browser, per semester. Hiding is the reader's own
+ * view of the list and never reaches the backend.
+ */
+export function hiddenRowsKey(semester: string): string {
+	return `tallox.stundenplanung.ausgeblendet.${semester}`;
+}
+
+/** Reads the hidden rows back; anything unreadable is nothing hidden. */
+export function parseHiddenRows(raw: string | null): string[] {
+	if (!raw) return [];
+	try {
+		const parsed: unknown = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+	} catch {
+		return [];
+	}
+}
+
+/** The text a row's copy button puts on the clipboard for its people: one name per line. */
+export function teachersText(row: TimetableRow): string {
+	return row.teachers.join('\n');
+}

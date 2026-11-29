@@ -38,7 +38,9 @@ const ROLES: Record<string, readonly string[]> = {
 	'partner.zehn@example.org': ['PARTNER_READER'],
 	// Zwoelf is an observer and nothing else. The grant always has an end date, which the seed
 	// below gives it.
-	'gast.zwoelf@example.org': ['OBSERVER']
+	'gast.zwoelf@example.org': ['OBSERVER'],
+	// Dreizehn is the timetabling office and nothing else. Permanent, so no end date.
+	'stundenplan.dreizehn@example.org': ['TIMETABLER']
 };
 
 /**
@@ -554,7 +556,8 @@ export function seedSql(): string {
 		...setupStatements(),
 		...filingStatements(),
 		...dividedStatements(),
-		...sortingStatements()
+		...sortingStatements(),
+		...timetableStatements()
 	].join('\n');
 }
 
@@ -1433,5 +1436,51 @@ export function programmeViewStatements(): string[] {
 		 SELECT p.id, 'PROGRAMME_LEAD', pr.id FROM person p, programme pr
 		  WHERE p.mail = 'prof.vier@example.org' AND pr.code = ${quote(v.programme)}
 		 ON CONFLICT DO NOTHING;`
+	];
+}
+
+/**
+ * The timetabling view: one semester of its own with one cohort of one module, a lecture held by
+ * Eins and a laboratory nobody holds yet, unpublished, no review reported. Its own semester and
+ * programme, so that the tick it sets and the assignment it changes race no other spec.
+ */
+export const TIMETABLE = {
+	semester: '2034-SS',
+	programme: 'E2Q',
+	module: '0e2e0000-0000-4000-8000-000000000101',
+	instance: '0e2e0000-0000-4000-8000-000000000102',
+	lecture: '0e2e0000-0000-4000-8000-000000000103',
+	lab: '0e2e0000-0000-4000-8000-000000000104',
+	moduleName: 'E2E Stundenplanmodul',
+	cohort: 'E2Q3A'
+} as const;
+
+export function timetableStatements(): string[] {
+	const t = TIMETABLE;
+	const programme = quote(t.programme);
+	return [
+		`DELETE FROM assignment WHERE instance_part_id IN ('${t.lecture}', '${t.lab}');`,
+		`DELETE FROM course_instance WHERE id = '${t.instance}';`,
+		`INSERT INTO semester (code, phase) VALUES (${quote(t.semester)}, 'ASSIGNMENT')
+		 ON CONFLICT (code) DO UPDATE SET phase = 'ASSIGNMENT', assignments_published_at = NULL;`,
+		`DELETE FROM review_completion WHERE semester_id IN
+		   (SELECT id FROM semester WHERE code = ${quote(t.semester)});`,
+		`INSERT INTO programme (code, title) VALUES (${programme}, 'Stundenplan-Teststudiengang')
+		 ON CONFLICT (code) DO NOTHING;`,
+		`INSERT INTO module (id, home_programme_id, name, course_type, frequency,
+		                     contact_hours_per_week, credits)
+		 SELECT '${t.module}', id, ${quote(t.moduleName)}, 'SU_WITH_LAB', 'EVERY_SEMESTER', 4, 5
+		   FROM programme WHERE code = ${programme}
+		 ON CONFLICT (id) DO NOTHING;`,
+		`INSERT INTO course_instance (id, semester_id, module_id, programme_id, track,
+		                              programme_semester, delivery, cie)
+		 SELECT '${t.instance}', s.id, '${t.module}', pr.id, 'A', 3, 'BLOCK', true
+		   FROM semester s, programme pr
+		  WHERE s.code = ${quote(t.semester)} AND pr.code = ${programme};`,
+		`INSERT INTO instance_part (id, course_instance_id, kind, position, teaching_hours)
+		 VALUES ('${t.lecture}', '${t.instance}', 'LECTURE', 0, 2),
+		        ('${t.lab}', '${t.instance}', 'LAB', 1, 2);`,
+		`INSERT INTO assignment (instance_part_id, person_id)
+		 SELECT '${t.lecture}', id FROM person WHERE mail = 'prof.eins@example.org';`
 	];
 }

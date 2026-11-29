@@ -104,6 +104,9 @@ const PASS_THROUGH = new Set([
 	// no end date. Both about the caller's own account or the person being edited.
 	'OBSERVER_READS_ONLY',
 	'OBSERVER_GRANT_MUST_EXPIRE',
+	// The timetabling office: the refusal on every write path but its own mark. About the caller's
+	// own account.
+	'TIMETABLER_READS_ONLY',
 	// The admission screen. TEACHER_HAS_NO_MAIL is the one refusal there that nobody can act on,
 	// and its sentence says why — a generic "that did not work" would send an administrator
 	// looking for a mistake they did not make.

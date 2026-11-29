@@ -46,3 +46,4 @@ Kolleginnen und Kollegen.
 - [Mail-Seiten](notification-ui.md) — „Benachrichtigungen“ + „Rundmails“ im Namensmenü; die 25er-Grenze von `resolve()` per `asRoute()` behoben; 🔔 auf der Modulseite
 - [Eigene Lehrveranstaltungen bearbeiten](local-module-edit.md) — Umbenennen/Stilllegen auf der Modulseite, frisch lesen vor dem Schreiben, wer darf
 - [Große Fächer (FKR 387)](big-courses-page.md) — `/statistik/grosse-faecher`, Statistik als Bereich mit Reitern, alles rechnet das Backend, Leitungen sehen alle schon während der Planung
+- [Stundenplanung](timetable-page.md) — Reiter unter Zuteilung für TIMETABLER/Dekanat, gruppiert nach Veranstaltung, 📋 je Feld, Haken „ins ZPA übernommen“, Ausblenden im Browser

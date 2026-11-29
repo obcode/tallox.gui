@@ -1,0 +1,120 @@
+import { expect, type Page } from '@playwright/test';
+import { PERSONAS, gotoRendered, test } from './fixtures';
+import { runSql } from './psql';
+import { TIMETABLE, timetableStatements } from './seed';
+
+/**
+ * The timetabling view, against the real stack. The rules are asserted in Go
+ * (`bootstrap/timetable_test.go`); what this proves is that the timetabling office sees every
+ * assignment before publication, can copy a field, ticks a cohort off, and sees the tick turn into
+ * „geändert seit Übernahme“ when the assignment changes afterwards.
+ *
+ * Serial, because they tick and change the same cohort.
+ */
+test.describe.configure({ mode: 'serial' });
+
+const URL = `/zuteilung/stundenplanung?semester=${TIMETABLE.semester}`;
+
+async function reset() {
+	await runSql(timetableStatements().join('\n'), 'resetting the timetable fixture');
+	await runSql(
+		`DELETE FROM timetable_transfer WHERE course_instance_id = '${TIMETABLE.instance}';`,
+		'clearing the timetable mark'
+	);
+}
+
+function row(page: Page) {
+	return page.locator(`[data-testid="timetable-row"][data-cohort="${TIMETABLE.cohort}"]`);
+}
+
+function tick(page: Page) {
+	return page.getByRole('switch', { name: `${TIMETABLE.cohort} ins ZPA übernommen` });
+}
+
+test.describe('the timetabling view', () => {
+	test.beforeAll(reset);
+	test.afterAll(reset);
+
+	test('shows every cohort with its people before publication, and says it is preliminary', async ({
+		asPersona,
+		checkA11y
+	}) => {
+		const page = await asPersona(PERSONAS.timetabler);
+		await gotoRendered(page, URL);
+
+		await expect(page.getByRole('heading', { name: 'Stundenplanung', level: 1 })).toBeVisible();
+		await expect(page.getByText('vorläufig', { exact: true })).toBeVisible();
+		await expect(page.getByText('nicht veröffentlicht', { exact: true })).toBeVisible();
+		await expect(page.getByRole('region', { name: TIMETABLE.moduleName })).toBeVisible();
+		await expect(row(page)).toContainText(PERSONAS.eins.name);
+		await expect(row(page)).toContainText('nicht besetzt');
+		await expect(row(page)).toContainText('CiE');
+		await expect(row(page)).toContainText('Block');
+		await expect(tick(page)).toHaveAttribute('aria-checked', 'false');
+
+		await checkA11y(page);
+	});
+
+	test('copies a field to the clipboard', async ({ asPersona }) => {
+		const page = await asPersona(PERSONAS.timetabler);
+		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+		await gotoRendered(page, URL);
+
+		await row(page)
+			.getByRole('button', { name: `„${PERSONAS.eins.name}“ in die Zwischenablage kopieren` })
+			.click();
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(PERSONAS.eins.name);
+	});
+
+	test('ticks a cohort off, and a later change shows what to carry over', async ({ asPersona }) => {
+		const page = await asPersona(PERSONAS.timetabler);
+		await gotoRendered(page, URL);
+
+		await tick(page).click();
+		await expect(tick(page)).toHaveAttribute('aria-checked', 'true');
+		await expect(row(page)).toContainText(PERSONAS.timetabler.name);
+
+		await runSql(
+			`UPDATE assignment SET person_id = (SELECT id FROM person WHERE mail = '${PERSONAS.zwei.mail}')
+			  WHERE instance_part_id = '${TIMETABLE.lecture}';`,
+			'handing the lecture to somebody else'
+		);
+		await gotoRendered(page, URL);
+		await expect(row(page)).toContainText('geändert seit Übernahme');
+		await expect(row(page)).toContainText('Lehrende');
+		await expect(tick(page)).toHaveAttribute('aria-checked', 'false');
+
+		// Ticked again once it is carried over, it holds.
+		await tick(page).click();
+		await expect(tick(page)).toHaveAttribute('aria-checked', 'true');
+		await expect(row(page)).not.toContainText('geändert seit Übernahme');
+	});
+
+	test('hides a row in this browser and shows it again', async ({ asPersona }) => {
+		const page = await asPersona(PERSONAS.timetabler);
+		await gotoRendered(page, URL);
+
+		await row(page)
+			.getByRole('button', { name: /ausblenden$/ })
+			.click();
+		await expect(row(page)).toHaveCount(0);
+		await page.reload();
+		await expect(row(page)).toHaveCount(0);
+		await page.getByRole('button', { name: '1 ausgeblendete wieder einblenden' }).click();
+		await expect(row(page)).toHaveCount(1);
+	});
+
+	test('the dean’s office reads along and ticks nothing', async ({ asPersona }) => {
+		const page = await asPersona(PERSONAS.fuenf);
+		await gotoRendered(page, URL);
+
+		await expect(row(page)).toBeVisible();
+		await expect(tick(page)).toHaveCount(0);
+	});
+
+	test('a lecturer is refused', async ({ asPersona }) => {
+		const page = await asPersona(PERSONAS.zwei);
+		const response = await page.goto(URL);
+		expect(response?.status()).toBe(403);
+	});
+});

@@ -14,6 +14,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 	DEANS_OFFICE: 'Dekanat',
 	PARTNER_READER: 'Partnerfakultät',
 	OBSERVER: 'Einsicht',
+	TIMETABLER: 'Stundenplanung',
 	ADMIN: 'Administration'
 };
 
@@ -31,6 +32,8 @@ export const ROLE_HINTS: Record<Role, string> = {
 		'Liest Bedarf, Statistik und veröffentlichte Zuteilung der zugeordneten Studiengänge — allein vergeben weniger als ein normales Konto, keine Wünsche, keine Eintragungen.',
 	OBSERVER:
 		'Liest die ganze Planung ohne Vertrauliches, auch den ZPA-Import — keine Wünsche und keine SWS-Angaben anderer, auch nicht veröffentlicht, keine Eintragungen. Nur befristet, höchstens 180 Tage.',
+	TIMETABLER:
+		'Sieht alle Zuteilungen, auch vor der Veröffentlichung, und hakt in der Stundenplanung ab, was ins ZPA übernommen ist — keine Wünsche und keine SWS-Angaben anderer, sonst keine Eintragungen.',
 	ADMIN:
 		'Verwaltet Personen, Rollen und Tokens. Liest bewusst keine Wünsche; die Rolle Dekanat oder eine Leitung gibt sie sich selbst nur befristet.'
 };
@@ -46,6 +49,7 @@ export const ALL_ROLES: readonly Role[] = [
 	'DEANS_OFFICE',
 	'PARTNER_READER',
 	'OBSERVER',
+	'TIMETABLER',
 	'ADMIN'
 ] as const;
 
@@ -112,11 +116,14 @@ export function isPartnerOnly(roles: readonly string[]): boolean {
 
 /**
  * Whether these roles follow the planning from outside the faculty's colleagues: a partner
- * faculty or an observer, held alone. The backend's policy.Onlooker — such an account states
- * nothing about itself, so the pages for one's own teaching are not offered.
+ * faculty, an observer or the timetabling office, held alone. The backend's policy.Onlooker — such
+ * an account states nothing about itself, so the pages for one's own teaching are not offered.
  */
 export function isOnlooker(roles: readonly string[]): boolean {
-	return roles.length === 1 && (roles[0] === 'PARTNER_READER' || roles[0] === 'OBSERVER');
+	return (
+		roles.length === 1 &&
+		(roles[0] === 'PARTNER_READER' || roles[0] === 'OBSERVER' || roles[0] === 'TIMETABLER')
+	);
 }
 
 /**

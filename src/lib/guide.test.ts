@@ -72,10 +72,20 @@ describe('the walk-through', () => {
 		const assign = titles.indexOf('Die Instanzen besetzen');
 		expect(titles[assign + 1]).toBe('Die Zuteilung veröffentlichen');
 		expect(titles[assign + 2]).toBe('Studiengangs-Review');
-		expect(titles[assign + 3]).toBe('Abschließen');
+		expect(titles[assign + 3]).toBe('Die Planung ins ZPA übertragen');
+		expect(titles[assign + 4]).toBe('Abschließen');
 		const review = GUIDE[1].steps[assign + 2];
 		expect(review.text).toMatch(/änderbar, bis das Semester vorbei ist/);
 		expect(review.where.map((w) => w.href)).toContain('/statistik');
+	});
+
+	// The timetabling office's step: by hand, nothing locked, preliminary until every review is done.
+	it('says the transfer into the ZPA is by hand and locks nothing', () => {
+		const step = GUIDE[1].steps.find((s) => s.title === 'Die Planung ins ZPA übertragen');
+		expect(step?.who[0]).toBe('TIMETABLER');
+		expect(step?.text).toMatch(/von Hand/);
+		expect(step?.text).toMatch(/sperrt der Haken nichts/);
+		expect(step?.text).toMatch(/vorläufig/);
 	});
 
 	// Publishing the assignment closes nothing: "published" must not read as "final".

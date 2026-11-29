@@ -613,6 +613,20 @@ export const HELP: readonly HelpEntry[] = [
 			'Die Planung so, wie sie ist: Bedarf, Module, Statistik und Fachgruppen aller Studiengänge, die veröffentlichte Zuteilung und den ZPA-Import. Nicht dabei sind Wünsche und Vormerkungen, gewünschte und eingeplante SWS aus dem Kollegium, auch nach der Veröffentlichung nicht: das sind Absprachen im Kollegium. Eintragen lässt sich nichts. Für eigene Auswertungen reicht ein normales Token unter „Tokens“; den ZPA-Import liest nur der Browser oder ein Planungs-Token. Die Rolle ist befristet und endet von selbst.',
 		who: ['OBSERVER'],
 		where: [{ href: '/konto/tokens', label: 'Tokens' }]
+	},
+	{
+		question: 'Wie übertrage ich die Planung ins ZPA, und was heißt „geändert seit Übernahme“?',
+		answer:
+			'Unter Zuteilung → Stundenplanung stehen alle Veranstaltungen des Semesters, gruppiert nach Veranstaltung, Studiengang oder Lehrenden. Jede Plangruppe (etwa IF1A und IF1B) ist eine eigene Zeile mit ihren Teilen, wer sie hält, und ob sie als CiE oder als Block geplant ist. Mit 📋 neben einem Feld kommt es in die Zwischenablage. Tallox überträgt nichts selbst: Ist eine Plangruppe im ZPA, hakst Du „ins ZPA übernommen“ ab. Ändert sich danach etwas an Teilen, SWS, Lehrenden, CiE, Block oder Sprache, steht dort „geändert seit Übernahme“ und was sich geändert hat; ist es im ZPA nachgezogen, hakst Du erneut ab. Solange nicht alle Studiengänge „Review fertig“ gemeldet haben, ist die Seite als vorläufig markiert, und vor der Veröffentlichung der Zuteilung steht das dabei. Ausblenden merkt sich nur Dein Browser. Wünsche erscheinen dort nie.',
+		who: ['TIMETABLER', 'DEANS_OFFICE'],
+		where: [{ href: '/zuteilung/stundenplanung', label: 'Stundenplanung' }]
+	},
+	{
+		question: 'Wie gebe ich jemandem die Rolle Stundenplanung?',
+		answer:
+			'Unter Personen und Rollen die Rolle Stundenplanung ankreuzen; sie gilt unbefristet. Die Person sieht dann alle Zuteilungen, auch vor der Veröffentlichung (im Browser oder mit einem Planungs-Token), die Seite Stundenplanung und den Haken „ins ZPA übernommen“. Wünsche und SWS-Angaben aus dem Kollegium sieht sie nicht, eintragen kann sie sonst nichts. Das Dekanat liest die Seite mit, setzt aber keinen Haken. Sich selbst gibt die Administration die Rolle nur befristet.',
+		who: ['ADMIN'],
+		where: [{ href: '/verwaltung/personen', label: 'Personen und Rollen' }]
 	}
 ];
 

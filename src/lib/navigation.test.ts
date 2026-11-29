@@ -234,6 +234,26 @@ describe('the bar of an observer', () => {
 	});
 });
 
+describe('the timetabling office', () => {
+	const area = (roles: string[]) =>
+		visibleNavItems(NAV_ITEMS, roles).find((i) => i.label === 'Zuteilung');
+
+	// It lands on its page from the bar, reads the overview, and fills in nothing about itself.
+	it('lands on the timetable and is offered none of the pages one fills in oneself', () => {
+		const zuteilung = area(['TIMETABLER']);
+		expect(zuteilung?.href).toBe('/zuteilung/stundenplanung');
+		expect(zuteilung?.children?.map((c) => c.label)).toEqual(['Stundenplanung', 'Übersicht']);
+		const bar = visibleNavItems(NAV_ITEMS, ['TIMETABLER']).map((i) => i.label);
+		expect(bar).not.toContain('Meine Lehre');
+	});
+
+	it('is a tab for the dean’s office too, and for nobody else', () => {
+		expect(area(['DEANS_OFFICE'])?.children?.map((c) => c.label)).toContain('Stundenplanung');
+		for (const role of ['LECTURER', 'SUBJECT_GROUP_LEAD', 'PROGRAMME_LEAD', 'OBSERVER'])
+			expect(area([role])?.children?.map((c) => c.label)).not.toContain('Stundenplanung');
+	});
+});
+
 describe('the assignment area', () => {
 	const area = (roles: string[]) =>
 		visibleNavItems(NAV_ITEMS, roles).find((i) => i.label === 'Zuteilung');
