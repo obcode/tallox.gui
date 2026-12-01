@@ -104,7 +104,7 @@ const STATUS_ORDER: Record<BigCourseStatus, number> = {
 /** The columns a click on a head sorts by. */
 export const BIG_COURSE_SORT_KEYS = {
 	name: (row: BigCourseRowInput) => row.professor.name,
-	groups: (row: BigCourseRowInput) => row.subjectGroups.map((g) => g.code).join(', ') || null,
+	groups: (row: BigCourseRowInput) => row.subjectGroups.map((g) => g.name).join(', ') || null,
 	average: (row: BigCourseRowInput) => row.averageHours,
 	target: (row: BigCourseRowInput) => row.target,
 	actual: (row: BigCourseRowInput) => row.actual,

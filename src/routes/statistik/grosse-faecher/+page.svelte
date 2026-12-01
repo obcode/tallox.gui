@@ -208,7 +208,7 @@
 						{#each rows as row (rowKey(row))}
 							<tr>
 								<td class="font-medium">{row.professor.name}</td>
-								<td>{row.subjectGroups.map((g) => g.code).join(', ')}</td>
+								<td>{row.subjectGroups.map((g) => g.name).join(', ')}</td>
 								{#if !term}
 									<td class="text-right tabular-nums">{formatHours(row.winterHours)}</td>
 									<td class="text-right tabular-nums">{formatHours(row.summerHours)}</td>
