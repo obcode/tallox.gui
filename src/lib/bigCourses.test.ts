@@ -95,6 +95,24 @@ describe('the figures', () => {
 		).toEqual(['c', 'b', 'a']);
 	});
 
+	it('sorts the subject groups by the names the column shows, not by their codes', () => {
+		// By code, AAA would come first; by name, Zahlen comes last.
+		const ZAHLEN = { id: 'g3', code: 'AAA', name: 'Zahlen' };
+		const rows = [
+			row({ name: 'a', subjectGroups: [ZAHLEN] }),
+			row({ name: 'b', subjectGroups: [SWE] }),
+			row({ name: 'c', subjectGroups: [MATHE] })
+		];
+		expect(
+			sortRows(rows, { key: 'groups', dir: 'asc' }, BIG_COURSE_SORT_KEYS).map(
+				(r) => r.professor.name
+			)
+		).toEqual(['c', 'b', 'a']);
+		expect(BIG_COURSE_SORT_KEYS.groups(row({ name: 'd', subjectGroups: [MATHE, SWE] }))).toBe(
+			'Mathematik, Softwareentwicklung'
+		);
+	});
+
 	it('keys a professor without an account by the teacher record', () => {
 		expect(
 			rowKey(row({ name: 'x', professor: { personId: null, teacherId: 't9', name: 'x' } }))
