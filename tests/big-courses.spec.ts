@@ -23,6 +23,38 @@ const BIG = {
 	summer: '2032-SS'
 } as const;
 
+/** A second programme where the same module is compulsory too, for the last test only. */
+const SECOND = {
+	programme: { id: '0e2e0000-0000-4000-8000-0000000000c8', code: 'E2M' },
+	spo: '0e2e0000-0000-4000-8000-0000000000c9',
+	instance: '0e2e0000-0000-4000-8000-0000000000ca'
+} as const;
+
+/** Zwei also holds the module's 2-hour lecture for SECOND's single cohort in the same winter. */
+function secondProgrammeSql(): string {
+	const b = BIG;
+	const s = SECOND;
+	return [
+		`INSERT INTO programme (id, code, title, planning_status)
+		 VALUES ('${s.programme.id}', '${s.programme.code}', 'Große-Fächer-Test 2', 'NOT_OURS')
+		 ON CONFLICT (id) DO UPDATE SET code = EXCLUDED.code;`,
+		`INSERT INTO spo (id, programme_id, version, valid_from, primuss_id)
+		 VALUES ('${s.spo}', '${s.programme.id}', 2025, '2025-10-01', '07-E2M-2025')
+		 ON CONFLICT DO NOTHING;`,
+		`INSERT INTO module_offering (module_id, spo_id, is_duty, module_codes, baskets, source_rows)
+		 VALUES ('${b.module}', '${s.spo}', true, ARRAY['E2M-01'], ARRAY[]::text[], 1)
+		 ON CONFLICT (module_id, spo_id) DO UPDATE SET is_duty = true;`,
+		`INSERT INTO course_instance (id, semester_id, module_id, programme_id, track)
+		 SELECT '${s.instance}'::uuid, s.id, '${b.module}'::uuid, '${s.programme.id}'::uuid, ''
+		   FROM semester s WHERE s.code = '${b.winter}';`,
+		`INSERT INTO instance_part (course_instance_id, kind, position, teaching_hours)
+		 VALUES ('${s.instance}', 'LECTURE', 0, 2);`,
+		`INSERT INTO assignment (instance_part_id, person_id)
+		 SELECT ip.id, p.id FROM instance_part ip, person p
+		  WHERE ip.course_instance_id = '${s.instance}' AND p.mail = '${PERSONAS.zwei.mail}';`
+	].join('\n');
+}
+
 function seedSql(): string {
 	const b = BIG;
 	const labs = Array.from({ length: 8 }, (_, n) => `('${b.instance}', 'LAB', ${n + 1}, 2)`).join(
@@ -30,7 +62,8 @@ function seedSql(): string {
 	);
 	return [
 		`DELETE FROM assignment WHERE instance_part_id IN
-		   (SELECT id FROM instance_part WHERE course_instance_id = '${b.instance}');`,
+		   (SELECT ip.id FROM instance_part ip JOIN course_instance ci ON ci.id = ip.course_instance_id
+		     WHERE ci.module_id = '${b.module}');`,
 		`DELETE FROM course_instance WHERE module_id = '${b.module}';`,
 		// Not planned here, so it never turns up as a tab on another spec's demand page.
 		`INSERT INTO programme (id, code, title, planning_status)
@@ -154,5 +187,24 @@ test.describe('the big-course overview', () => {
 		await gotoRendered(page, PATH);
 		await expect(page.getByText('Du siehst Deine eigene Zeile.')).toBeVisible();
 		await expect(page.getByRole('row').filter({ hasText: PERSONAS.zwei.name })).toHaveCount(0);
+	});
+
+	// Last, because it adds hours the tests above do not expect; beforeAll removes them again.
+	test('counts a module held for two programmes in one semester once, naming both', async ({
+		asPersona
+	}) => {
+		runSql(secondProgrammeSql(), 'seeding a second programme of the big course');
+		const page = await asPersona(PERSONAS.fuenf);
+		await gotoRendered(page, PATH);
+
+		const row = page.getByRole('row').filter({ hasText: PERSONAS.zwei.name });
+		const cells = row.getByRole('cell');
+		// 22 hours in the winter, 11 on average: still one big course, the same one.
+		await expect(cells.nth(2)).toHaveText('22');
+		await expect(cells.nth(6)).toHaveText('1');
+		const courses = cells.nth(8).getByRole('listitem');
+		await expect(courses).toHaveCount(1);
+		await expect(courses).toContainText(BIG.moduleName);
+		await expect(courses).toContainText(`${BIG.programme.code}, ${SECOND.programme.code}`);
 	});
 });

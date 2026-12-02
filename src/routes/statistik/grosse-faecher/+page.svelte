@@ -8,6 +8,7 @@
 		STATUS_LABELS,
 		TERM_LABELS,
 		filterBigCourses,
+		programmeCodes,
 		suggestedTerm,
 		rowKey,
 		statusBadge,
@@ -56,11 +57,11 @@
 			in der Zuteilung steht, über alle Studiengänge, nicht das Deputat. Groß ist ein Pflicht- oder
 			Korbfach (ohne FWP und ohne Seminare), in dem die Person selbst mindestens 6 SWS hält, auch
 			über mehrere Züge, oder das die ganze Kohorte umfasst und in dem sie die Vorlesung hält. FWP
-			und Seminare zählen bei den SWS mit. Ein Fach, das im Winter und im Sommer gehalten wird,
-			zählt zweimal. Nur Professorinnen und Professoren der FK07, ohne Honorarprofs und
-			Lehrbeauftragte. Mit „nur Wintersemester“ oder „nur Sommersemester“ gelten dieselben Schwellen
-			für die SWS und die großen Fächer dieses einen Semesters. Der Status ist ein Hinweis, keine
-			Sperre bei der
+			und Seminare zählen bei den SWS mit. Dasselbe Modul für mehrere Studiengänge im selben
+			Semester ist ein Fach; ein Fach, das im Winter und im Sommer gehalten wird, zählt zweimal. Nur
+			Professorinnen und Professoren der FK07, ohne Honorarprofs und Lehrbeauftragte. Mit „nur
+			Wintersemester“ oder „nur Sommersemester“ gelten dieselben Schwellen für die SWS und die
+			großen Fächer dieses einen Semesters. Der Status ist ein Hinweis, keine Sperre bei der
 			<a class="link" href={resolve('/zuteilung')}>Zuteilung</a>.
 		</p>
 	</div>
@@ -226,11 +227,11 @@
 										<span class="text-base-content/80">–</span>
 									{:else}
 										<ul class="flex flex-col gap-0.5 text-sm">
-											{#each row.courses as c (`${c.semester}/${c.moduleId}/${c.programme.code}`)}
+											{#each row.courses as c (`${c.semester}/${c.moduleId}`)}
 												<li>
 													{c.moduleName}
 													<span class="text-base-content/80 text-xs">
-														· {c.programme.code} · {semesterShortName(c.semester)} · {REASON_LABELS[
+														· {programmeCodes(c.programmes)} · {semesterShortName(c.semester)} · {REASON_LABELS[
 															c.reason
 														]}
 													</span>

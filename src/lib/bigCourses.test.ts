@@ -4,6 +4,7 @@ import {
 	filterBigCourses,
 	parseBigCourseFilter,
 	parseBigCourseTerm,
+	programmeCodes,
 	parseStudyYear,
 	rowKey,
 	statusBadge,
@@ -150,5 +151,16 @@ describe('the basis of the overview', () => {
 		expect(suggestedTerm({ term: null, winterPlanned: true, summerPlanned: true })).toBeNull();
 		expect(suggestedTerm({ term: null, winterPlanned: false, summerPlanned: false })).toBeNull();
 		expect(suggestedTerm({ term: 'SS', winterPlanned: false, summerPlanned: true })).toBeNull();
+	});
+});
+
+describe('programmeCodes', () => {
+	it('names every programme a course spans in one label', () => {
+		expect(programmeCodes([{ code: 'WD' }, { code: 'WT' }])).toBe('WD, WT');
+		expect(programmeCodes([{ code: 'IF' }])).toBe('IF');
+	});
+
+	it('names a programme once', () => {
+		expect(programmeCodes([{ code: 'WD' }, { code: 'WD' }])).toBe('WD');
 	});
 });

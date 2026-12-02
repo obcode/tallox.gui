@@ -162,3 +162,12 @@ export function parseStudyYear(value: string | null): number | null {
 	if (value === null || !/^\d{4}$/.test(value)) return null;
 	return Number(value);
 }
+
+/**
+ * The programmes a counted course spans, by code, as one label: a module held for two programmes
+ * in one semester is one course (FKR 387), so its line names both, „WD, WT“. The backend already
+ * returns them in order; duplicates would only come from a malformed answer and are dropped.
+ */
+export function programmeCodes(programmes: readonly { code: string }[]): string {
+	return [...new Set(programmes.map((p) => p.code))].join(', ');
+}
