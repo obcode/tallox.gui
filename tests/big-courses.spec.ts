@@ -23,9 +23,12 @@ const BIG = {
 	summer: '2032-SS'
 } as const;
 
-/** A second programme where the same module is compulsory too, for the last test only. */
+/**
+ * A second programme where the same module is compulsory too, for the last test only. Its code
+ * must not be one the shared seed uses (`tests/seed.ts`): `programme.code` is unique.
+ */
 const SECOND = {
-	programme: { id: '0e2e0000-0000-4000-8000-0000000000c8', code: 'E2M' },
+	programme: { id: '0e2e0000-0000-4000-8000-0000000000c8', code: 'E2N' },
 	spo: '0e2e0000-0000-4000-8000-0000000000c9',
 	instance: '0e2e0000-0000-4000-8000-0000000000ca'
 } as const;
@@ -39,10 +42,10 @@ function secondProgrammeSql(): string {
 		 VALUES ('${s.programme.id}', '${s.programme.code}', 'Große-Fächer-Test 2', 'NOT_OURS')
 		 ON CONFLICT (id) DO UPDATE SET code = EXCLUDED.code;`,
 		`INSERT INTO spo (id, programme_id, version, valid_from, primuss_id)
-		 VALUES ('${s.spo}', '${s.programme.id}', 2025, '2025-10-01', '07-E2M-2025')
+		 VALUES ('${s.spo}', '${s.programme.id}', 2025, '2025-10-01', '07-E2N-2025')
 		 ON CONFLICT DO NOTHING;`,
 		`INSERT INTO module_offering (module_id, spo_id, is_duty, module_codes, baskets, source_rows)
-		 VALUES ('${b.module}', '${s.spo}', true, ARRAY['E2M-01'], ARRAY[]::text[], 1)
+		 VALUES ('${b.module}', '${s.spo}', true, ARRAY['E2N-01'], ARRAY[]::text[], 1)
 		 ON CONFLICT (module_id, spo_id) DO UPDATE SET is_duty = true;`,
 		`INSERT INTO course_instance (id, semester_id, module_id, programme_id, track)
 		 SELECT '${s.instance}'::uuid, s.id, '${b.module}'::uuid, '${s.programme.id}'::uuid, ''
