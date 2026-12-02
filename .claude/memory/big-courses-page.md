@@ -33,3 +33,10 @@ Ist im ganzen Studienjahr nur eines der Semester geplant (`winterPlanned`/`summe
 schlägt `suggestedTerm` das andere vor — als GET-Formular mit den übrigen Filtern, weil ein
 `href` mit Query an `svelte/no-navigation-without-resolve` scheitert. Seminare und Nicht-FK07
 filtert das Backend; die Seite sagt es nur im Einleitungstext und in `help.ts`.
+
+**Ein Fach über Studiengänge (Issue 69 im Tracker, 2026-12-02):** Seit Backend v5.64.0 ist ein
+großes Fach Modul + Semester, über alle Studiengänge der Person. Die Seite fragt
+`BigCourse.programmes` statt des abgekündigten `programme` und zeigt die Codes in einer Zeile
+(„· WD, WT“, `programmeCodes`); der Schlüssel der Liste ist Semester + Modul. E2E: letzter Fall
+in `tests/big-courses.spec.ts` legt E2M dazu (2-SWS-Vorlesung desselben Moduls) und erwartet
+eine Zeile „E2L, E2M“.

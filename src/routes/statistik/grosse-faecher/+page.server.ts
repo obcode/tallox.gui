@@ -64,7 +64,7 @@ const OverviewDocument = graphql(`
 					semester
 					moduleId
 					moduleName
-					programme {
+					programmes {
 						code
 						title
 					}
