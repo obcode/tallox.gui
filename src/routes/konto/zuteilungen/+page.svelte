@@ -30,6 +30,7 @@
 
 	const semesters = $derived(teachingBySemester(data.assignments, new Set(data.published)));
 	const finished = $derived(new Set(data.finished));
+	const offeredCie = $derived(new Set(data.offeredCie));
 	const confirmations = $derived(new Map(data.confirmations.map((c) => [c.semester, c])));
 	const due = $derived(data.due as Record<string, string>);
 
@@ -214,6 +215,11 @@
 												><button type="submit" class="btn btn-xs">Speichern</button></noscript
 											>
 										</form>
+										{#if !a.instance.cie && !closed && !finished.has(semester.code) && offeredCie.has(a.instance.id)}
+											<span class="text-base-content/80 mt-1 block text-xs">
+												beim Wunsch als CiE angeboten
+											</span>
+										{/if}
 										{#if form?.cieRefusal?.id === a.instance.id}
 											<span class="badge badge-error mt-1 whitespace-normal">
 												{form.cieRefusal.message}

@@ -817,6 +817,30 @@ test.describe('English where the module description names it, and CiE by who tea
 		await gotoRendered(page, URL);
 		await expect(page.getByText(`${PERSONAS.fuenf.name} (als CiE) · unbedingt`)).toBeVisible();
 	});
+
+	test('the holder who offered CiE with the wish reads that beside the box until it is ticked', async ({
+		asPersona
+	}) => {
+		await runSql(
+			`UPDATE wish SET cie = true WHERE course_instance_id = '${ASSIGNMENTS.instance}';
+			 UPDATE course_instance SET cie = false WHERE id = '${ASSIGNMENTS.instance}';
+			 DELETE FROM assignment WHERE instance_part_id = '${ASSIGNMENTS.labOne}';
+			 INSERT INTO assignment (instance_part_id, person_id)
+			 SELECT '${ASSIGNMENTS.labOne}', id FROM person WHERE mail = '${PERSONAS.fuenf.mail}';`,
+			'offering CiE with the seeded wish and assigning its owner'
+		);
+		const page = await asPersona(PERSONAS.fuenf);
+		await gotoRendered(page, '/konto/zuteilungen');
+		const hint = page.getByText('beim Wunsch als CiE angeboten');
+		await expect(cie(page)).not.toBeChecked();
+		await expect(hint).toBeVisible();
+
+		await cie(page).check();
+		await expect(page.locator('.badge', { hasText: /^CiE$/ })).toBeVisible();
+		await gotoRendered(page, '/konto/zuteilungen');
+		await expect(cie(page)).toBeChecked();
+		await expect(hint).toHaveCount(0);
+	});
 });
 
 // Confirming one's assignments: the dean's office sets the due date, the holder confirms with
