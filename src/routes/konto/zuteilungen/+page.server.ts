@@ -51,6 +51,22 @@ const MyAssignmentsDocument = graphql(`
 	}
 `);
 
+/**
+ * My own wishes with their CiE offer, so a cohort I offered as CiE can say so beside a box that is
+ * not ticked yet: the backend adopts the offer only once the assignment is published, because the
+ * listing is public and the assignment is not. Own data, every door.
+ */
+const MyCieOffersDocument = graphql(`
+	query MyCieOffers {
+		myWishes {
+			cie
+			instance {
+				id
+			}
+		}
+	}
+`);
+
 /** Where my confirmation of one semester stands — own data, every door. */
 const MyConfirmationDocument = graphql(`
 	query MyAssignmentConfirmation($semester: String!) {
@@ -82,6 +98,11 @@ export const load: PageServerLoad = async () => {
 	// One request per semester I hold something in — a handful per person, and only those, since a
 	// semester without assignments has nothing to confirm.
 	const held = [...new Set(data.myAssignments.map((a) => a.instance.semester))];
+	// Only a hint: the list stays useful without it.
+	const offeredCie = backendRequest(MyCieOffersDocument, {}).then(
+		(w) => w.myWishes.filter((x) => x.cie).map((x) => x.instance.id),
+		() => [] as string[]
+	);
 	const confirmations = await Promise.all(
 		held.map(async (semester) => {
 			try {
@@ -96,6 +117,7 @@ export const load: PageServerLoad = async () => {
 	return {
 		assignments: data.myAssignments,
 		confirmations: confirmations.filter((c) => c !== null),
+		offeredCie: await offeredCie,
 		due: Object.fromEntries(
 			data.semesters
 				.filter((s) => s.assignmentConfirmationDue)

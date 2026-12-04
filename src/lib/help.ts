@@ -277,7 +277,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wie biete ich an, einen Kurs als CiE (Courses in English) zu halten?',
 		answer:
-			'Beim Wunsch: Sobald eine Stufe gesetzt ist, steht darunter „als CiE anbieten“. Das ist ein Angebot und kein Vorrang bei der Zuteilung. Die Fachgruppenleitung sieht es neben Deinem Namen, nach der Veröffentlichung auch das Kollegium; vorher ist es so vertraulich wie der Wunsch. Ist Dir der Zug zugeteilt, setzt Du CiE unter „Meine Lehre → Zuteilungen“ selbst, bis das Semester abgeschlossen ist. Beides geht nur, wenn das Modulhandbuch Englisch nennt.',
+			'Beim Wunsch: Sobald eine Stufe gesetzt ist, steht darunter „als CiE anbieten“. Das ist ein Angebot und kein Vorrang bei der Zuteilung. Die Fachgruppenleitung sieht es neben Deinem Namen, nach der Veröffentlichung auch das Kollegium; vorher ist es so vertraulich wie der Wunsch. Ist Dir der Zug zugeteilt, übernimmt Tallox Dein Angebot, sobald das Dekanat die Zuteilung veröffentlicht, danach bei jeder neuen Zuteilung sofort: Der Zug ist dann als CiE gekennzeichnet. Vorher nicht, denn die Kennzeichnung sehen alle, die Zuteilung noch nicht. Bis dahin steht unter „Meine Lehre → Zuteilungen“ neben dem Häkchen „beim Wunsch als CiE angeboten“, und Du kannst CiE dort gleich selbst setzen; abnehmen kannst Du es dort jederzeit, bis das Semester abgeschlossen ist. Beides geht nur, wenn das Modulhandbuch Englisch nennt.',
 		who: ['LECTURER'],
 		where: [
 			{ href: '/wuensche', label: 'Wünsche' },
@@ -406,7 +406,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wie kennzeichne ich einen Zug als Block, auf Englisch oder als CiE?',
 		answer:
-			'Je Zug auf der Zuteilungsseite und auf der Bedarfsseite. „Englisch“ sagt, in welcher Sprache der Zug läuft; ohne eigene Angabe gilt, was das ZPA für das Modul angibt, und das steht dann als „(Standard)“ daneben. „CiE“ (Courses in English) ist eine eigene Kennzeichnung, die nur von Hand gesetzt wird: ein Zug kann auf Englisch laufen, ohne als CiE angeboten zu werden. Setzen dürfen das die Fachgruppenleitung des Moduls, die Studiengangsleitung für ihren Studiengang und das Dekanat, bis das Semester abgeschlossen ist; CiE dürfen außerdem die Lehrenden setzen, die einen Teil des Zugs halten. „Englisch“ und „CiE“ lassen sich nur ankreuzen, wenn das Modulhandbuch Englisch als Unterrichtssprache oder als weitere mögliche Sprache nennt; sonst ist das Häkchen gesperrt. Alle drei erscheinen als Plakette in den Übersichten und als eigene Spalten im Semester-Export; mit „nur CiE“ über der Tabelle zeigen Bedarf und Zuteilung nur die als CiE gekennzeichneten Züge.',
+			'Je Zug auf der Zuteilungsseite und auf der Bedarfsseite. „Englisch“ sagt, in welcher Sprache der Zug läuft; ohne eigene Angabe gilt, was das ZPA für das Modul angibt, und das steht dann als „(Standard)“ daneben. „CiE“ (Courses in English) ist eine eigene Kennzeichnung: ein Zug kann auf Englisch laufen, ohne als CiE angeboten zu werden. Sie wird von Hand gesetzt, oder Tallox übernimmt sie aus dem Wunsch: Wer einen Teil des Zugs hält und beim Wunsch „als CiE anbieten“ angekreuzt hat, dessen Zug ist ab der Veröffentlichung der Zuteilung als CiE gekennzeichnet. Abgenommen wird die Kennzeichnung nie von selbst. Setzen dürfen das die Fachgruppenleitung des Moduls, die Studiengangsleitung für ihren Studiengang und das Dekanat, bis das Semester abgeschlossen ist; CiE dürfen außerdem die Lehrenden setzen, die einen Teil des Zugs halten. „Englisch“ und „CiE“ lassen sich nur ankreuzen, wenn das Modulhandbuch Englisch als Unterrichtssprache oder als weitere mögliche Sprache nennt; sonst ist das Häkchen gesperrt. Alle drei erscheinen als Plakette in den Übersichten und als eigene Spalten im Semester-Export; mit „nur CiE“ über der Tabelle zeigen Bedarf und Zuteilung nur die als CiE gekennzeichneten Züge.',
 		who: ['SUBJECT_GROUP_LEAD', 'PROGRAMME_LEAD', 'DEANS_OFFICE'],
 		where: [
 			{ href: '/zuteilung', label: 'Zuteilung' },
@@ -469,7 +469,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wo sehe ich, was ich tatsächlich halte?',
 		answer:
-			'Unter „Meine Lehre → Zuteilungen“: jeder Teil, der Dir zugeteilt ist, je Semester mit der Summe der SWS. Solange die Zuteilung eines Semesters nicht veröffentlicht ist, steht dort „Entwurf“. Ändern kann sich die Zuteilung bis zum Ende des Semesters, auch nach der Veröffentlichung, etwa wenn jemand ausfällt. Je Zug kannst Du dort auch „CiE“ ankreuzen, wenn Du ihn als Course in English anbietest. Bittet das Dekanat darum, bestätigst Du dort Deine Zuteilungen mit „Passt so“.',
+			'Unter „Meine Lehre → Zuteilungen“: jeder Teil, der Dir zugeteilt ist, je Semester mit der Summe der SWS. Solange die Zuteilung eines Semesters nicht veröffentlicht ist, steht dort „Entwurf“. Ändern kann sich die Zuteilung bis zum Ende des Semesters, auch nach der Veröffentlichung, etwa wenn jemand ausfällt. Je Zug kannst Du dort auch „CiE“ ankreuzen, wenn Du ihn als Course in English anbietest; hast Du das schon beim Wunsch angeboten, setzt Tallox es mit der Veröffentlichung der Zuteilung von selbst. Bittet das Dekanat darum, bestätigst Du dort Deine Zuteilungen mit „Passt so“.',
 		who: ['LECTURER'],
 		where: [{ href: '/konto/zuteilungen', label: 'Meine Zuteilungen' }],
 		stage: 'AFTERWARDS'
