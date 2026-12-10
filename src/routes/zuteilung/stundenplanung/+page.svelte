@@ -253,10 +253,11 @@
 									<td class="align-top whitespace-nowrap">
 										{row.cohort}
 										<CopyButton text={row.cohort} label={row.cohort} />
-										{#if row.moduleName}
+										{#if row.moduleName || (data.selected.order === 'course' && !group.moduleId)}
+											<!-- A seminar's module, or the module itself where the heading cannot link. -->
 											<div class="text-base-content/80 text-xs">
 												<a class="link" href={resolve('/module/[id]', { id: row.moduleId })}
-													>{row.moduleName}</a
+													>{row.moduleName ?? row.course}</a
 												>
 											</div>
 										{/if}
