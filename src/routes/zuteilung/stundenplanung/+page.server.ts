@@ -50,6 +50,7 @@ const TimetableDocument = graphql(`
 			delivery
 			cie
 			taughtInEnglish
+			dutyStatus
 			programme {
 				code
 				title
@@ -57,6 +58,14 @@ const TimetableDocument = graphql(`
 			module {
 				id
 				name
+				offerings {
+					isDuty
+					spo {
+						programme {
+							code
+						}
+					}
+				}
 			}
 			parts {
 				id

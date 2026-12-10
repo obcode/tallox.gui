@@ -7,7 +7,11 @@
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import { semesterName } from '#lib/semester.ts';
 	import { formatMoment } from '#lib/tokens.ts';
+	import { DUTY_LABELS } from '#lib/catalogue.ts';
+	import type { DutyStatus } from '#lib/gql/__generated__/graphql.ts';
 	import {
+		DUTY_SHORT,
+		alsoInText,
 		hasOpenNote,
 		hiddenRowsKey,
 		parseHiddenRows,
@@ -81,6 +85,13 @@
 			};
 		};
 	}
+	/** The badge colour per level; the short mark beside the code says the same without colour. */
+	const dutyColour: Record<DutyStatus, string> = {
+		COMPULSORY: 'badge-primary',
+		ELECTIVE: 'badge-ghost',
+		MIXED: 'badge-secondary'
+	};
+
 	function refusalFor(id: string): string | null {
 		return form && form.id === id && form.error ? form.error : null;
 	}
@@ -96,9 +107,10 @@
 		<p class="text-base-content/80 max-w-3xl text-sm">
 			Alle Veranstaltungen eines Semesters mit ihren Plangruppen, Teilen und Lehrenden, zum
 			Übertragen ins ZPA. Tallox überträgt nichts selbst: Jedes Feld lässt sich mit dem Knopf
-			daneben kopieren, und der Haken „ins ZPA übernommen“ hält fest, was schon drüben ist. Ändert
-			sich danach etwas, steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu
-			jeder Zeile gibt es eine Anmerkung für Eure eigenen Todos, und unter
+			daneben kopieren, der Name einer Veranstaltung führt auf ihre Seite unter Module, und der
+			Haken „ins ZPA übernommen“ hält fest, was schon drüben ist. Ändert sich danach etwas, steht
+			dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu jeder Zeile gibt es eine
+			Anmerkung für Eure eigenen Todos, und unter
 			<a class="link" href={resolve('/konto/benachrichtigungen')}>Benachrichtigungen</a> lässt sich eine
 			Mail abonnieren, sobald sich etwas Übernommenes ändert.
 		</p>
@@ -186,6 +198,14 @@
 			{/if}
 		</div>
 
+		<p class="text-base-content/80 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+			<span>„Studiengänge“ laut ZPA-Modulkatalog, der eigene zuerst:</span>
+			{#each ['COMPULSORY', 'ELECTIVE', 'MIXED'] as const as level (level)}
+				<span class="badge badge-sm {dutyColour[level]}">{DUTY_SHORT[level]}</span>
+				<span>{DUTY_LABELS[level]}</span>
+			{/each}
+		</p>
+
 		{#if rows.length === 0}
 			<p class="text-base-content/80 text-sm">In diesem Semester ist nichts geplant.</p>
 		{:else if shown.length === 0}
@@ -195,7 +215,13 @@
 		{#each shown as group (group.key)}
 			<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-label={group.heading}>
 				<h2 class="flex items-center gap-1 font-medium">
-					{group.heading}
+					{#if group.moduleId}
+						<a class="link" href={resolve('/module/[id]', { id: group.moduleId })}
+							>{group.heading}</a
+						>
+					{:else}
+						{group.heading}
+					{/if}
 					<CopyButton text={group.heading} label={group.heading} />
 				</h2>
 				<div class="mt-3">
@@ -206,6 +232,7 @@
 								<th>Plangruppe</th>
 								<th>Teile und Lehrende</th>
 								<th>Format</th>
+								<th>Studiengänge</th>
 								<th>ZPA</th>
 								<th>Anmerkung</th>
 								<th><span class="sr-only">Ausblenden</span></th>
@@ -216,17 +243,21 @@
 								<tr data-testid="timetable-row" data-cohort={row.cohort}>
 									{#if data.selected.order !== 'course'}
 										<td class="align-top">
-											<span class="font-medium">{row.course}</span>
+											<a
+												class="link font-medium"
+												href={resolve('/module/[id]', { id: row.moduleId })}>{row.course}</a
+											>
 											<CopyButton text={row.course} label={row.course} />
 										</td>
 									{/if}
 									<td class="align-top whitespace-nowrap">
 										{row.cohort}
 										<CopyButton text={row.cohort} label={row.cohort} />
-										{#if row.moduleName}
+										{#if row.moduleName || (data.selected.order === 'course' && !group.moduleId)}
+											<!-- A seminar's module, or the module itself where the heading cannot link. -->
 											<div class="text-base-content/80 text-xs">
 												<a class="link" href={resolve('/module/[id]', { id: row.moduleId })}
-													>{row.moduleName}</a
+													>{row.moduleName ?? row.course}</a
 												>
 											</div>
 										{/if}
@@ -272,6 +303,45 @@
 												<span class="text-base-content/80 text-sm">wöchentlich</span>
 											{/if}
 										</div>
+									</td>
+									<td class="align-top" data-testid="timetable-programmes">
+										<ul class="flex flex-wrap items-center gap-1">
+											{#if row.ownDuty}
+												<li>
+													<span
+														class="badge badge-sm {dutyColour[row.ownDuty]} font-semibold"
+														title={`${row.programmeCode} (eigener Studiengang): ${DUTY_LABELS[row.ownDuty]}`}
+														>{row.programmeCode}
+														{DUTY_SHORT[row.ownDuty]}<span class="sr-only"
+															>, eigener Studiengang, {DUTY_LABELS[row.ownDuty]}</span
+														></span
+													>
+												</li>
+											{/if}
+											{#each row.alsoIn as other (other.code)}
+												<li>
+													<span
+														class="badge badge-sm {dutyColour[other.duty]}"
+														title={`${other.code}: ${DUTY_LABELS[other.duty]}`}
+														>{other.code}
+														{DUTY_SHORT[other.duty]}<span class="sr-only"
+															>, {DUTY_LABELS[other.duty]}</span
+														></span
+													>
+												</li>
+											{/each}
+										</ul>
+										{#if row.alsoIn.length > 0}
+											<div class="mt-1 flex items-center gap-1 text-xs">
+												<span class="text-base-content/80">auch wählbar in</span>
+												<CopyButton
+													text={alsoInText(row)}
+													label={`weitere Studiengänge von ${row.cohort}`}
+												/>
+											</div>
+										{:else if !row.ownDuty}
+											<span class="text-base-content/80 text-sm">nicht im ZPA-Katalog</span>
+										{/if}
 									</td>
 									<td class="align-top">
 										{#if mayMark}

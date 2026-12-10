@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	NOBODY_YET,
+	alsoInText,
+	dutyByProgramme,
 	hasOpenNote,
 	hiddenRowsKey,
 	parseHiddenRows,
@@ -163,6 +165,66 @@ describe('timetableGroups', () => {
 			['Prof. Zwei', ['IF1A']],
 			[NOBODY_YET, ['DC1', 'IF1']]
 		]);
+	});
+});
+
+describe('the programmes a course counts in', () => {
+	const offered = (code: string, isDuty: boolean) => ({ isDuty, spo: { programme: { code } } });
+
+	it('folds the versions of each programme: compulsory, elective or mixed, sorted by code', () => {
+		expect(
+			dutyByProgramme([
+				offered('GS', false),
+				offered('DE', false),
+				offered('WT', true),
+				offered('GN', true),
+				offered('GN', false),
+				offered('DE', false)
+			])
+		).toEqual([
+			{ code: 'DE', duty: 'ELECTIVE' },
+			{ code: 'GN', duty: 'MIXED' },
+			{ code: 'GS', duty: 'ELECTIVE' },
+			{ code: 'WT', duty: 'COMPULSORY' }
+		]);
+		expect(dutyByProgramme([])).toEqual([]);
+	});
+
+	it('lists the other programmes beside the own one, and copies their codes', () => {
+		const algo = instance({
+			id: 'algo',
+			programme: { code: 'WT', title: 'Wirtschaftsinformatik' },
+			dutyStatus: 'COMPULSORY',
+			module: {
+				id: 'm-algo',
+				name: 'Algorithmen und Datenstrukturen',
+				offerings: [offered('WT', true), offered('GS', false), offered('DE', false)]
+			}
+		});
+		const [row, plain] = timetableRows([algo, ifa], [], []);
+		expect(row.ownDuty).toBe('COMPULSORY');
+		expect(row.alsoIn).toEqual([
+			{ code: 'DE', duty: 'ELECTIVE' },
+			{ code: 'GS', duty: 'ELECTIVE' }
+		]);
+		expect(alsoInText(row)).toBe('DE, GS');
+		// Without catalogue data: nothing to show, and no guess.
+		expect(plain.ownDuty).toBeNull();
+		expect(plain.alsoIn).toEqual([]);
+	});
+
+	it('links a course heading to its module only when the group is one module', () => {
+		const other = instance({
+			id: 'own',
+			programme: { code: 'DC', title: 'Data Science' },
+			module: { id: 'm-own', name: 'Softwareentwicklung I' }
+		});
+		const groups = timetableGroups(timetableRows([ifa, ifb, math, other], [], []), 'course');
+		expect(groups.map((g) => [g.heading, g.moduleId])).toEqual([
+			['Mathematik I', 'm-ma'],
+			['Softwareentwicklung I', null]
+		]);
+		expect(timetableGroups(timetableRows([ifa], [], []), 'programme')[0].moduleId).toBeNull();
 	});
 });
 

@@ -56,6 +56,21 @@ test.describe('the timetabling view', () => {
 		await checkA11y(page);
 	});
 
+	test('names the programmes the course counts in, and links it to its module page', async ({
+		asPersona
+	}) => {
+		const page = await asPersona(PERSONAS.timetabler);
+		await gotoRendered(page, URL);
+
+		const programmes = row(page).getByTestId('timetable-programmes');
+		await expect(programmes).toContainText(`${TIMETABLE.programme} P`);
+		await expect(programmes).toContainText(`${TIMETABLE.otherProgramme} WP`);
+		await expect(programmes).toContainText('Wahlpflicht'); // the words behind the short mark
+
+		await page.getByRole('link', { name: TIMETABLE.moduleName, exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`/module/${TIMETABLE.module}$`));
+	});
+
 	test('copies a field to the clipboard', async ({ asPersona }) => {
 		const page = await asPersona(PERSONAS.timetabler);
 		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
