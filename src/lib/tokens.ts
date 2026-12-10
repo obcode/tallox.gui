@@ -80,3 +80,20 @@ export function expiresIn(expiresAt: string, now: Date = new Date()): string {
 	if (days === 1) return 'läuft morgen ab';
 	return `läuft in ${days} Tagen ab`;
 }
+
+/**
+ * Whether a token runs without an end — a service account's, unless the administrator gave it one.
+ *
+ * The backend says "never" with a date in the year 9999 (`domain.NoExpiry`), because the field has
+ * always been non-null. Read by year, so that the time of day and the timezone it arrives in do
+ * not matter.
+ */
+export function neverExpires(expiresAt: string): boolean {
+	const year = new Date(expiresAt).getUTCFullYear();
+	return !Number.isNaN(year) && year >= 9999;
+}
+
+/** The expiry as the list shows it: a moment, or „unbefristet“. */
+export function formatExpiry(expiresAt: string): string {
+	return neverExpires(expiresAt) ? 'unbefristet' : formatMoment(expiresAt);
+}
