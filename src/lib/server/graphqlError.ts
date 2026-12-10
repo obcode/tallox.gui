@@ -54,6 +54,11 @@ const PASS_THROUGH = new Set([
 	'INVALID_MAIL',
 	'INVALID_ID',
 	'PERSON_EXISTS',
+	// The service accounts (2026-12-10). An administrator's screen, like PERSON_EXISTS: the name
+	// is the administrator's own, so saying it is taken tells nobody anything.
+	'SERVICE_ACCOUNT_EXISTS',
+	'SERVICE_ACCOUNT_NAME_REQUIRED',
+	'SERVICE_ACCOUNT_NOT_FOUND',
 	'PERSON_NOT_FOUND',
 	'NAME_TOO_LONG',
 	'UNKNOWN_ROLE',

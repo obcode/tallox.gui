@@ -608,6 +608,13 @@ export const HELP: readonly HelpEntry[] = [
 		where: [{ href: '/verwaltung/personen', label: 'Personen und Rollen' }]
 	},
 	{
+		question: 'Wie bekommt ein anderes System, etwa das ZPA, Zugriff auf Tallox?',
+		answer:
+			'Mit einem technischen Konto unter Technische Konten. Konto anlegen („ZPA Stundenplanung“), dann je Umgebung ein Token, etwa eins für das Testsystem und eins für den Betrieb; es wird genau einmal angezeigt und gehört dem anderen System übergeben. Ein technisches Konto ist keine Person: Es kann sich nicht anmelden, hat keine Rollen und bekommt keine Mails. Seine Tokens lesen nur den Export eines Semesters (zpaExport), mit dem Bedarf und den Zuteilungen, sobald sie veröffentlicht sind; Wünsche und SWS-Angaben aus dem Kollegium nie, und eintragen kann es nichts. Ein Token gilt ein Jahr, höchstens 365 Tage, und steht im täglichen Zugriffsbericht. „Abschalten“ stoppt alle Tokens des Kontos auf einmal, „Widerrufen“ ein einzelnes. Wie das andere System abruft, steht unten auf der Seite.',
+		who: ['ADMIN'],
+		where: [{ href: '/verwaltung/technische-konten', label: 'Technische Konten' }]
+	},
+	{
 		question: 'Was sehe ich mit der Rolle Einsicht?',
 		answer:
 			'Die Planung so, wie sie ist: Bedarf, Module, Statistik und Fachgruppen aller Studiengänge, die veröffentlichte Zuteilung und den ZPA-Import. Nicht dabei sind Wünsche und Vormerkungen, gewünschte und eingeplante SWS aus dem Kollegium, auch nach der Veröffentlichung nicht: das sind Absprachen im Kollegium. Eintragen lässt sich nichts. Für eigene Auswertungen reicht ein normales Token unter „Tokens“; den ZPA-Import liest nur der Browser oder ein Planungs-Token. Die Rolle ist befristet und endet von selbst.',

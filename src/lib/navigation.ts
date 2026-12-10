@@ -339,6 +339,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
 				roles: ['ADMIN']
 			},
 			{
+				// Other systems with a token of their own — the ZPA fetching a semester's plan. Every
+				// field behind it is @interactiveOnly, so without this page they would not exist.
+				emoji: '🤖',
+				label: 'Technische Konten',
+				href: '/verwaltung/technische-konten',
+				hint: 'Tokens für andere Systeme, etwa das ZPA, die den Export abrufen',
+				roles: ['ADMIN']
+			},
+			{
 				emoji: '🔍',
 				label: 'Diagnose',
 				href: '/verwaltung/diagnose',

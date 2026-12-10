@@ -19,12 +19,20 @@ export type AreaChoice = 'none' | ScopeVerb;
  * and unreachable through any token; ticking it would produce a token narrowed *away* from
  * everything else in exchange for an area it still cannot use. `ADMIN` is offered since tokens
  * with full reach exist: an administrator's planning token reaches the subject groups and the
- * module import there (people, roles and the access log stay browser-only).
+ * module import there (people, roles and the access log stay browser-only). `EXPORT` is offered
+ * because a person's export script is exactly the token worth narrowing to it — it is also the
+ * one area a service account's token reaches (`/verwaltung/technische-konten`).
  *
  * "It is harmless" is not a reason to show a control — see CLAUDE.md. UNREACHABLE_AREAS below
  * keeps this list honest as areas are added.
  */
-export const SELECTABLE_AREAS: readonly ScopeArea[] = ['PROFILE', 'PLANNING', 'WISHES', 'ADMIN'];
+export const SELECTABLE_AREAS: readonly ScopeArea[] = [
+	'PROFILE',
+	'PLANNING',
+	'WISHES',
+	'EXPORT',
+	'ADMIN'
+];
 
 /**
  * The areas deliberately not offered, and why.
@@ -44,6 +52,7 @@ export const AREA_LABELS: Record<ScopeArea, string> = {
 	PROFILE: 'Eigenes Profil',
 	PLANNING: 'Planung',
 	WISHES: 'Wünsche und Kompetenzen',
+	EXPORT: 'Export',
 	TOKENS: 'Tokenverwaltung',
 	ADMIN: 'Verwaltung'
 };
@@ -58,6 +67,8 @@ export const AREA_HINTS: Record<ScopeArea, string> = {
 	// browser. The scope limits the surface, the visibility rule the rows.
 	WISHES:
 		'Eigene Wünsche und Kompetenzen; mit voller Reichweite auch, was Deine Rolle sonst zeigt.',
+	EXPORT:
+		'Der Stand eines Semesters als Datei für die Übergabe ans ZPA (zpaExport), mit den Zuteilungen, die Du auch sonst siehst.',
 	TOKENS: 'Eigene Tokens anlegen und widerrufen.',
 	ADMIN: 'Fachgruppen und ZPA-Import — nur mit voller Reichweite und Administrationsrolle.'
 };

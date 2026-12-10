@@ -110,6 +110,11 @@ type Documents = {
     "\n\tmutation SetProgrammeQuota($programme: String!, $studyYear: Int!, $teachingHours: Float) {\n\t\tsetProgrammeQuota(programme: $programme, studyYear: $studyYear, teachingHours: $teachingHours) {\n\t\t\tteachingHours\n\t\t}\n\t}\n": typeof types.SetProgrammeQuotaDocument,
     "\n\tmutation SetProgrammePlanningStatus($code: String!, $status: ProgrammeStatus!) {\n\t\tsetProgrammePlanningStatus(code: $code, status: $status) {\n\t\t\tcode\n\t\t\tplanningStatus\n\t\t}\n\t}\n": typeof types.SetProgrammePlanningStatusDocument,
     "\n\tmutation SetProgrammeDegree($code: String!, $degree: Degree) {\n\t\tsetProgrammeDegree(code: $code, degree: $degree) {\n\t\t\tcode\n\t\t\tdegree\n\t\t}\n\t}\n": typeof types.SetProgrammeDegreeDocument,
+    "\n\tquery ServiceAccounts {\n\t\tserviceAccounts {\n\t\t\tid\n\t\t\tname\n\t\t\tactive\n\t\t\tcreatedAt\n\t\t\ttokens {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t\tcreatedAt\n\t\t\t\texpiresAt\n\t\t\t\tlastUsedAt\n\t\t\t\trevokedAt\n\t\t\t\tscopes\n\t\t\t\tfullReach\n\t\t\t}\n\t\t}\n\t}\n": typeof types.ServiceAccountsDocument,
+    "\n\tmutation CreateServiceAccount($name: String!) {\n\t\tcreateServiceAccount(name: $name) {\n\t\t\tid\n\t\t}\n\t}\n": typeof types.CreateServiceAccountDocument,
+    "\n\tmutation CreateServiceAccountToken($account: ID!, $description: String!, $expiresInDays: Int) {\n\t\tcreateServiceAccountToken(\n\t\t\taccount: $account\n\t\t\tdescription: $description\n\t\t\texpiresInDays: $expiresInDays\n\t\t) {\n\t\t\tsecret\n\t\t\ttoken {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t}\n\t\t}\n\t}\n": typeof types.CreateServiceAccountTokenDocument,
+    "\n\tmutation SetServiceAccountActive($id: ID!, $active: Boolean!) {\n\t\tsetServiceAccountActive(id: $id, active: $active) {\n\t\t\tid\n\t\t\tactive\n\t\t}\n\t}\n": typeof types.SetServiceAccountActiveDocument,
+    "\n\tmutation RevokeServiceAccountToken($id: ID!) {\n\t\trevokeServiceAccountToken(id: $id) {\n\t\t\tid\n\t\t}\n\t}\n": typeof types.RevokeServiceAccountTokenDocument,
     "\n\tquery ZpaSyncRuns {\n\t\tzpaSyncRuns(limit: 20) {\n\t\t\tid\n\t\t\ttrigger\n\t\t\tstartedBy\n\t\t\tstartedAt\n\t\t\tfinishedAt\n\t\t\tstatus\n\t\t\tfetched\n\t\t\tappeared\n\t\t\tchanged\n\t\t\tdisappeared\n\t\t\terror\n\t\t\tkinds {\n\t\t\t\tkind\n\t\t\t\tstatus\n\t\t\t\tfetched\n\t\t\t\terror\n\t\t\t}\n\t\t\tprojection {\n\t\t\t\tstatus\n\t\t\t\tmodulesAdded\n\t\t\t\taddedModules\n\t\t\t}\n\t\t}\n\t}\n": typeof types.ZpaSyncRunsDocument,
     "\n\tquery ZpaChanges($runId: ID!) {\n\t\tzpaChanges(runId: $runId) {\n\t\t\tid\n\t\t\tkind\n\t\t\tzpaId\n\t\t\tlabel\n\t\t\tchange\n\t\t\tchangedKeys\n\t\t\tdetectedAt\n\t\t}\n\t}\n": typeof types.ZpaChangesDocument,
     "\n\tquery ZpaCatalogueProjections {\n\t\tzpaCatalogueProjections(limit: 10) {\n\t\t\tid\n\t\t\trunId\n\t\t\tstartedAt\n\t\t\tfinishedAt\n\t\t\tstatus\n\t\t\tprogrammesWritten\n\t\t\tmodulesWritten\n\t\t\tmodulesAdded\n\t\t\taddedModules\n\t\t\tofferingsWritten\n\t\t\tofferingsRemoved\n\t\t\terror\n\t\t\tnotes {\n\t\t\t\tfinding\n\t\t\t\tcount\n\t\t\t\tsample\n\t\t\t}\n\t\t}\n\t}\n": typeof types.ZpaCatalogueProjectionsDocument,
@@ -252,6 +257,11 @@ const documents: Documents = {
     "\n\tmutation SetProgrammeQuota($programme: String!, $studyYear: Int!, $teachingHours: Float) {\n\t\tsetProgrammeQuota(programme: $programme, studyYear: $studyYear, teachingHours: $teachingHours) {\n\t\t\tteachingHours\n\t\t}\n\t}\n": types.SetProgrammeQuotaDocument,
     "\n\tmutation SetProgrammePlanningStatus($code: String!, $status: ProgrammeStatus!) {\n\t\tsetProgrammePlanningStatus(code: $code, status: $status) {\n\t\t\tcode\n\t\t\tplanningStatus\n\t\t}\n\t}\n": types.SetProgrammePlanningStatusDocument,
     "\n\tmutation SetProgrammeDegree($code: String!, $degree: Degree) {\n\t\tsetProgrammeDegree(code: $code, degree: $degree) {\n\t\t\tcode\n\t\t\tdegree\n\t\t}\n\t}\n": types.SetProgrammeDegreeDocument,
+    "\n\tquery ServiceAccounts {\n\t\tserviceAccounts {\n\t\t\tid\n\t\t\tname\n\t\t\tactive\n\t\t\tcreatedAt\n\t\t\ttokens {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t\tcreatedAt\n\t\t\t\texpiresAt\n\t\t\t\tlastUsedAt\n\t\t\t\trevokedAt\n\t\t\t\tscopes\n\t\t\t\tfullReach\n\t\t\t}\n\t\t}\n\t}\n": types.ServiceAccountsDocument,
+    "\n\tmutation CreateServiceAccount($name: String!) {\n\t\tcreateServiceAccount(name: $name) {\n\t\t\tid\n\t\t}\n\t}\n": types.CreateServiceAccountDocument,
+    "\n\tmutation CreateServiceAccountToken($account: ID!, $description: String!, $expiresInDays: Int) {\n\t\tcreateServiceAccountToken(\n\t\t\taccount: $account\n\t\t\tdescription: $description\n\t\t\texpiresInDays: $expiresInDays\n\t\t) {\n\t\t\tsecret\n\t\t\ttoken {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t}\n\t\t}\n\t}\n": types.CreateServiceAccountTokenDocument,
+    "\n\tmutation SetServiceAccountActive($id: ID!, $active: Boolean!) {\n\t\tsetServiceAccountActive(id: $id, active: $active) {\n\t\t\tid\n\t\t\tactive\n\t\t}\n\t}\n": types.SetServiceAccountActiveDocument,
+    "\n\tmutation RevokeServiceAccountToken($id: ID!) {\n\t\trevokeServiceAccountToken(id: $id) {\n\t\t\tid\n\t\t}\n\t}\n": types.RevokeServiceAccountTokenDocument,
     "\n\tquery ZpaSyncRuns {\n\t\tzpaSyncRuns(limit: 20) {\n\t\t\tid\n\t\t\ttrigger\n\t\t\tstartedBy\n\t\t\tstartedAt\n\t\t\tfinishedAt\n\t\t\tstatus\n\t\t\tfetched\n\t\t\tappeared\n\t\t\tchanged\n\t\t\tdisappeared\n\t\t\terror\n\t\t\tkinds {\n\t\t\t\tkind\n\t\t\t\tstatus\n\t\t\t\tfetched\n\t\t\t\terror\n\t\t\t}\n\t\t\tprojection {\n\t\t\t\tstatus\n\t\t\t\tmodulesAdded\n\t\t\t\taddedModules\n\t\t\t}\n\t\t}\n\t}\n": types.ZpaSyncRunsDocument,
     "\n\tquery ZpaChanges($runId: ID!) {\n\t\tzpaChanges(runId: $runId) {\n\t\t\tid\n\t\t\tkind\n\t\t\tzpaId\n\t\t\tlabel\n\t\t\tchange\n\t\t\tchangedKeys\n\t\t\tdetectedAt\n\t\t}\n\t}\n": types.ZpaChangesDocument,
     "\n\tquery ZpaCatalogueProjections {\n\t\tzpaCatalogueProjections(limit: 10) {\n\t\t\tid\n\t\t\trunId\n\t\t\tstartedAt\n\t\t\tfinishedAt\n\t\t\tstatus\n\t\t\tprogrammesWritten\n\t\t\tmodulesWritten\n\t\t\tmodulesAdded\n\t\t\taddedModules\n\t\t\tofferingsWritten\n\t\t\tofferingsRemoved\n\t\t\terror\n\t\t\tnotes {\n\t\t\t\tfinding\n\t\t\t\tcount\n\t\t\t\tsample\n\t\t\t}\n\t\t}\n\t}\n": types.ZpaCatalogueProjectionsDocument,
@@ -696,6 +706,26 @@ export function graphql(source: "\n\tmutation SetProgrammePlanningStatus($code: 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n\tmutation SetProgrammeDegree($code: String!, $degree: Degree) {\n\t\tsetProgrammeDegree(code: $code, degree: $degree) {\n\t\t\tcode\n\t\t\tdegree\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation SetProgrammeDegree($code: String!, $degree: Degree) {\n\t\tsetProgrammeDegree(code: $code, degree: $degree) {\n\t\t\tcode\n\t\t\tdegree\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tquery ServiceAccounts {\n\t\tserviceAccounts {\n\t\t\tid\n\t\t\tname\n\t\t\tactive\n\t\t\tcreatedAt\n\t\t\ttokens {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t\tcreatedAt\n\t\t\t\texpiresAt\n\t\t\t\tlastUsedAt\n\t\t\t\trevokedAt\n\t\t\t\tscopes\n\t\t\t\tfullReach\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tquery ServiceAccounts {\n\t\tserviceAccounts {\n\t\t\tid\n\t\t\tname\n\t\t\tactive\n\t\t\tcreatedAt\n\t\t\ttokens {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t\tcreatedAt\n\t\t\t\texpiresAt\n\t\t\t\tlastUsedAt\n\t\t\t\trevokedAt\n\t\t\t\tscopes\n\t\t\t\tfullReach\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateServiceAccount($name: String!) {\n\t\tcreateServiceAccount(name: $name) {\n\t\t\tid\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateServiceAccount($name: String!) {\n\t\tcreateServiceAccount(name: $name) {\n\t\t\tid\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation CreateServiceAccountToken($account: ID!, $description: String!, $expiresInDays: Int) {\n\t\tcreateServiceAccountToken(\n\t\t\taccount: $account\n\t\t\tdescription: $description\n\t\t\texpiresInDays: $expiresInDays\n\t\t) {\n\t\t\tsecret\n\t\t\ttoken {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t}\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation CreateServiceAccountToken($account: ID!, $description: String!, $expiresInDays: Int) {\n\t\tcreateServiceAccountToken(\n\t\t\taccount: $account\n\t\t\tdescription: $description\n\t\t\texpiresInDays: $expiresInDays\n\t\t) {\n\t\t\tsecret\n\t\t\ttoken {\n\t\t\t\tid\n\t\t\t\tdescription\n\t\t\t}\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation SetServiceAccountActive($id: ID!, $active: Boolean!) {\n\t\tsetServiceAccountActive(id: $id, active: $active) {\n\t\t\tid\n\t\t\tactive\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation SetServiceAccountActive($id: ID!, $active: Boolean!) {\n\t\tsetServiceAccountActive(id: $id, active: $active) {\n\t\t\tid\n\t\t\tactive\n\t\t}\n\t}\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n\tmutation RevokeServiceAccountToken($id: ID!) {\n\t\trevokeServiceAccountToken(id: $id) {\n\t\t\tid\n\t\t}\n\t}\n"): (typeof documents)["\n\tmutation RevokeServiceAccountToken($id: ID!) {\n\t\trevokeServiceAccountToken(id: $id) {\n\t\t\tid\n\t\t}\n\t}\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
