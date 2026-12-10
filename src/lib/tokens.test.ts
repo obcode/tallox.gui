@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { expiresIn, formatMoment, STATUS_BADGE, STATUS_LABEL, tokenStatus } from './tokens';
+import {
+	expiresIn,
+	formatExpiry,
+	formatMoment,
+	neverExpires,
+	STATUS_BADGE,
+	STATUS_LABEL,
+	tokenStatus
+} from './tokens';
 
 const NOW = new Date('2026-08-01T12:00:00+02:00');
 
@@ -81,5 +89,25 @@ describe('expiresIn', () => {
 		// be noise.
 		expect(expiresIn('2026-07-01T12:00:00+02:00', NOW)).toBe('');
 		expect(expiresIn('übermorgen', NOW)).toBe('');
+	});
+});
+
+describe('tokens without an end', () => {
+	it('reads the year 9999 as never, in whatever zone it arrives', () => {
+		expect(neverExpires('9999-12-31T00:00:00Z')).toBe(true);
+		expect(neverExpires('9999-12-31T01:00:00+01:00')).toBe(true);
+		expect(neverExpires('2027-12-10T08:00:00+01:00')).toBe(false);
+		expect(neverExpires('nonsense')).toBe(false);
+	});
+
+	it('says „unbefristet“ instead of a date, and a date otherwise', () => {
+		expect(formatExpiry('9999-12-31T00:00:00Z')).toBe('unbefristet');
+		expect(formatExpiry('2027-12-10T08:00:00+01:00')).toBe(
+			formatMoment('2027-12-10T08:00:00+01:00')
+		);
+	});
+
+	it('is still a valid token', () => {
+		expect(tokenStatus({ expiresAt: '9999-12-31T00:00:00Z' })).toBe('active');
 	});
 });

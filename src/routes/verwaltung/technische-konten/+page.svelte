@@ -5,7 +5,15 @@
 	import { askBeforeLeave } from '#lib/saveOnLeave.ts';
 	import { stackedTable } from '#lib/stackedTable.ts';
 	import { describeScopes } from '#lib/scopes.ts';
-	import { expiresIn, formatMoment, STATUS_BADGE, STATUS_LABEL, tokenStatus } from '#lib/tokens.ts';
+	import {
+		expiresIn,
+		formatExpiry,
+		formatMoment,
+		neverExpires,
+		STATUS_BADGE,
+		STATUS_LABEL,
+		tokenStatus
+	} from '#lib/tokens.ts';
 	import { exportRequest } from '#lib/serviceAccounts.ts';
 	import type { ActionData, PageData } from './$types';
 
@@ -145,9 +153,11 @@
 							type="number"
 							min="1"
 							max="365"
-							placeholder="365"
+							placeholder="unbefristet"
 						/>
-						<span class="text-base-content/80 text-xs">Höchstens 365 Tage.</span>
+						<span class="text-base-content/80 text-xs"
+							>Leer lassen: unbefristet. Sonst 1 bis 365.</span
+						>
 					</label>
 					<button class="btn btn-primary self-end">Token anlegen</button>
 				</form>
@@ -182,8 +192,8 @@
 											>
 										</td>
 										<td class="whitespace-nowrap">
-											{formatMoment(token.expiresAt)}
-											{#if status === 'active'}
+											{formatExpiry(token.expiresAt)}
+											{#if status === 'active' && !neverExpires(token.expiresAt)}
 												<div class="text-base-content/80 text-xs">{expiresIn(token.expiresAt)}</div>
 											{/if}
 										</td>

@@ -48,6 +48,10 @@ test.describe('Technische Konten', () => {
 		// Revoked, it stops at once.
 		await gotoRendered(page, '/verwaltung/technische-konten');
 		await expect(page.getByLabel('Neues Token', { exact: true })).toHaveCount(0);
+		// No days given, no end: the list says so instead of showing the year 9999.
+		await expect(
+			page.locator('section', { hasText: name }).getByRole('cell', { name: 'unbefristet' })
+		).toBeVisible();
 		await page
 			.locator('section', { hasText: name })
 			.getByRole('button', { name: 'Widerrufen' })
