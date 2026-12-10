@@ -214,7 +214,8 @@ const EVERY_PAGE: readonly { who: Persona; path: string }[] = [
 	{ who: PERSONAS.sechs, path: '/verwaltung/zpa' },
 	{ who: PERSONAS.vier, path: '/verwaltung/zpa' },
 	{ who: PERSONAS.sechs, path: '/verwaltung/zugriffe' },
-	{ who: PERSONAS.sechs, path: '/verwaltung/diagnose' }
+	{ who: PERSONAS.sechs, path: '/verwaltung/diagnose' },
+	{ who: PERSONAS.sechs, path: '/verwaltung/technische-konten' }
 ];
 
 test.describe('every page across widths', () => {

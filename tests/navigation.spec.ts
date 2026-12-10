@@ -78,7 +78,14 @@ test.describe('areas and their tabs', () => {
 		await expect(admin).toHaveURL(/\/verwaltung\/personen$/);
 		await expect(
 			admin.getByRole('navigation', { name: 'Verwaltung' }).getByRole('link')
-		).toHaveText(['Personen', 'Fachgruppen', 'ZPA-Import', 'Zugriffe', 'Diagnose']);
+		).toHaveText([
+			'Personen',
+			'Fachgruppen',
+			'ZPA-Import',
+			'Zugriffe',
+			'Technische Konten',
+			'Diagnose'
+		]);
 
 		// The dean's office lands on the semesters and is offered none of the installation's own
 		// screens — the log of accesses and the diagnosis are ADMIN's.

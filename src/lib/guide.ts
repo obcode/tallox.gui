@@ -91,6 +91,12 @@ export const GUIDE: readonly GuideSection[] = [
 				text: 'Ohne Eintrag kommt niemand hinein, auch nicht mit gültiger HM-Kennung. Lehrende aus der ZPA-Liste werden per Schalter zugelassen und haben damit die Rolle Dozierende. Studiengangsleitung gilt immer für bestimmte Studiengänge, Fachgruppenleitung für bestimmte Fachgruppen: eine Rolle ohne Zuordnung darf nichts, nicht alles. Kolleginnen und Kollegen der Partnerfakultäten (FK10, MUC.DAI, MUC.HEALTH, DPH) bekommen nur die Rolle Partnerfakultät und die Studiengänge, denen sie folgen: sie lesen Bedarf, Statistik und veröffentlichte Zuteilung dieser Studiengänge, nicht die Liste des Kollegiums und nicht, wer Fachgruppen und Studiengänge leitet, und tragen nichts ein. Wer die ganze Planung nur lesen soll, etwa für ein Nachbarsystem, bekommt allein die Rolle Einsicht, immer befristet, höchstens 180 Tage: Sie liest alles außer Wünschen und SWS-Angaben aus dem Kollegium und trägt nichts ein. Die Stundenplanung bekommt die Rolle Stundenplanung, unbefristet: Sie sieht alle Zuteilungen, auch vor der Veröffentlichung, aber keine Wünsche. Sich selbst gibt die Administration die Rolle Dekanat, Stundenplanung oder eine Leitung nur befristet, höchstens 30 Tage; der tägliche Zugriffsbericht nennt solche Rollen, solange sie gelten.'
 			},
 			{
+				title: 'Technische Konten für andere Systeme einrichten',
+				who: ['ADMIN'],
+				where: [{ href: '/verwaltung/technische-konten', label: 'Technische Konten' }],
+				text: 'Ein anderes System, das Daten aus Tallox abruft, etwa die Stundenplanung im ZPA, bekommt ein technisches Konto und je Umgebung ein Token. Das Token liest nur den Export eines Semesters: den Bedarf und, sobald die Zuteilung veröffentlicht ist, wer was hält. Wünsche und SWS-Angaben aus dem Kollegium nie. Es gilt ein Jahr und steht im täglichen Zugriffsbericht; danach ein neues anlegen und übergeben.'
+			},
+			{
 				title: 'Festlegen, welche Studiengänge die Fakultät plant',
 				who: ['DEANS_OFFICE'],
 				where: [{ href: '/verwaltung/studiengaenge', label: 'Studiengänge' }],
