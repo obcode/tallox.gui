@@ -1452,7 +1452,11 @@ export const TIMETABLE = {
 	lecture: '0e2e0000-0000-4000-8000-000000000103',
 	lab: '0e2e0000-0000-4000-8000-000000000104',
 	moduleName: 'E2E Stundenplanmodul',
-	cohort: 'E2Q3A'
+	cohort: 'E2Q3A',
+	/** The module counts in its own programme and, as an elective, in this one. */
+	otherProgramme: 'E2J',
+	spo: '0e2e0000-0000-4000-8000-000000000105',
+	otherSpo: '0e2e0000-0000-4000-8000-000000000106'
 } as const;
 
 export function timetableStatements(): string[] {
@@ -1472,6 +1476,20 @@ export function timetableStatements(): string[] {
 		 SELECT '${t.module}', id, ${quote(t.moduleName)}, 'SU_WITH_LAB', 'EVERY_SEMESTER', 4, 5
 		   FROM programme WHERE code = ${programme}
 		 ON CONFLICT (id) DO NOTHING;`,
+		`INSERT INTO programme (code, title) VALUES (${quote(t.otherProgramme)}, 'Stundenplan-Nachbarstudiengang')
+		 ON CONFLICT (code) DO NOTHING;`,
+		`INSERT INTO spo (id, programme_id, version, valid_from, primuss_id)
+		 SELECT '${t.spo}', id, 2025, '2025-10-01', '07-E2Q-2025' FROM programme WHERE code = ${programme}
+		 ON CONFLICT (programme_id, version) DO NOTHING;`,
+		`INSERT INTO spo (id, programme_id, version, valid_from, primuss_id)
+		 SELECT '${t.otherSpo}', id, 2025, '2025-10-01', '07-E2J-2025'
+		   FROM programme WHERE code = ${quote(t.otherProgramme)}
+		 ON CONFLICT (programme_id, version) DO NOTHING;`,
+		`INSERT INTO module_offering (module_id, spo_id, is_duty, module_codes, baskets, source_rows)
+		 SELECT '${t.module}', s.id, p.code = ${programme}, ARRAY[]::text[], ARRAY[]::text[], 1
+		   FROM spo s JOIN programme p ON p.id = s.programme_id
+		  WHERE s.version = 2025 AND p.code IN (${programme}, ${quote(t.otherProgramme)})
+		 ON CONFLICT (module_id, spo_id) DO UPDATE SET is_duty = EXCLUDED.is_duty;`,
 		`INSERT INTO course_instance (id, semester_id, module_id, programme_id, track,
 		                              programme_semester, delivery, cie)
 		 SELECT '${t.instance}', s.id, '${t.module}', pr.id, 'A', 3, 'BLOCK', true

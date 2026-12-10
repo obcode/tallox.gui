@@ -1,4 +1,4 @@
-import type { InstancePartKind } from '#lib/gql/__generated__/graphql.ts';
+import type { DutyStatus, InstancePartKind } from '#lib/gql/__generated__/graphql.ts';
 import { PART_KIND_LABELS, formatHours } from '#lib/catalogue.ts';
 import { cohortLabel } from '#lib/demand.ts';
 
@@ -26,7 +26,14 @@ export type TimetableInstance = {
 	cie: boolean;
 	taughtInEnglish: boolean;
 	programme: { code: string; title: string };
-	module: { id: string; name: string };
+	/** Compulsory or elective in this cohort's own programme; null outside its catalogue. */
+	dutyStatus?: DutyStatus | null;
+	module: {
+		id: string;
+		name: string;
+		/** Where the module counts, one entry per version of a programme's regulations. */
+		offerings?: readonly { isDuty: boolean; spo: { programme: { code: string } } }[];
+	};
 	parts: {
 		id: string;
 		kind: InstancePartKind;
@@ -98,6 +105,42 @@ export type TimetablePart = {
 /** Where a cohort's tick stands. */
 export type TransferState = 'open' | 'transferred' | 'changed';
 
+const byText = (a: string, b: string) => a.localeCompare(b, 'de', { numeric: true });
+
+/** A programme the module counts in, and whether it is compulsory there. */
+export type ProgrammeDuty = { code: string; duty: DutyStatus };
+
+/** The short mark beside a programme code, explained by the legend above the table. */
+export const DUTY_SHORT: Record<DutyStatus, string> = {
+	COMPULSORY: 'P',
+	ELECTIVE: 'WP',
+	MIXED: 'P/WP'
+};
+
+/**
+ * Compulsory or elective per programme, folded over every version of its regulations — the same
+ * fold as the backend's `dutyStatus`: compulsory in all versions, elective in all, or mixed.
+ * Sorted by code. The examination office's catalogue knows only these two levels.
+ */
+export function dutyByProgramme(
+	offerings: readonly { isDuty: boolean; spo: { programme: { code: string } } }[]
+): ProgrammeDuty[] {
+	const seen = new Map<string, { duty: boolean; elective: boolean }>();
+	for (const offering of offerings) {
+		const code = offering.spo.programme.code;
+		const entry = seen.get(code) ?? { duty: false, elective: false };
+		if (offering.isDuty) entry.duty = true;
+		else entry.elective = true;
+		seen.set(code, entry);
+	}
+	return [...seen.entries()]
+		.map(([code, { duty, elective }]) => ({
+			code,
+			duty: (duty && elective ? 'MIXED' : duty ? 'COMPULSORY' : 'ELECTIVE') as DutyStatus
+		}))
+		.sort((a, b) => byText(a.code, b.code));
+}
+
 /** One row: one cohort. */
 export type TimetableRow = {
 	instanceId: string;
@@ -110,6 +153,10 @@ export type TimetableRow = {
 	cohort: string;
 	programmeCode: string;
 	programmeTitle: string;
+	/** Compulsory or elective in the row's own programme; null outside its catalogue. */
+	ownDuty: DutyStatus | null;
+	/** The other programmes whose catalogue the module is in, by code. */
+	alsoIn: ProgrammeDuty[];
 	block: boolean;
 	cie: boolean;
 	english: boolean;
@@ -180,6 +227,8 @@ export function timetableRows(
 			cohort: cohortLabel(code, instance.programmeSemester, instance.track),
 			programmeCode: code,
 			programmeTitle: instance.programme.title,
+			ownDuty: instance.dutyStatus ?? null,
+			alsoIn: dutyByProgramme(instance.module.offerings ?? []).filter((p) => p.code !== code),
 			block: instance.delivery === 'BLOCK',
 			cie: instance.cie,
 			english: instance.taughtInEnglish,
@@ -211,12 +260,20 @@ export function timetableOrderParam(order: TimetableOrder): string {
 }
 
 /** One group of rows under a heading. */
-export type TimetableGroup = { key: string; heading: string; rows: TimetableRow[] };
+export type TimetableGroup = {
+	key: string;
+	heading: string;
+	rows: TimetableRow[];
+	/**
+	 * The module page the heading links to: set when grouped by course and every row of the group
+	 * is the same module. Two modules with the same name (an own course beside the examination
+	 * office's) would make the link a guess, so they get none.
+	 */
+	moduleId: string | null;
+};
 
 /** The heading of the group of rows nobody holds yet, when grouped by teacher. */
 export const NOBODY_YET = 'noch niemand eingeteilt';
-
-const byText = (a: string, b: string) => a.localeCompare(b, 'de', { numeric: true });
 
 /**
  * The rows in groups, the way the timetabling office reads them.
@@ -236,7 +293,7 @@ export function timetableGroups(
 	const add = (key: string, heading: string, row: TimetableRow) => {
 		let group = groups.get(key);
 		if (!group) {
-			group = { key, heading, rows: [] };
+			group = { key, heading, rows: [], moduleId: null };
 			groups.set(key, group);
 		}
 		group.rows.push(row);
@@ -255,6 +312,10 @@ export function timetableGroups(
 
 	const out = [...groups.values()].sort((a, b) => byText(a.key, b.key));
 	for (const group of out) {
+		if (order === 'course') {
+			const ids = new Set(group.rows.map((row) => row.moduleId));
+			group.moduleId = ids.size === 1 ? group.rows[0].moduleId : null;
+		}
 		group.rows.sort(
 			(a, b) => (order === 'course' ? 0 : byText(a.course, b.course)) || byText(a.cohort, b.cohort)
 		);
@@ -319,6 +380,11 @@ export function parseHiddenRows(raw: string | null): string[] {
 	} catch {
 		return [];
 	}
+}
+
+/** The text a row's copy button puts on the clipboard for the other programmes: „DE, GN, GS“. */
+export function alsoInText(row: TimetableRow): string {
+	return row.alsoIn.map((p) => p.code).join(', ');
 }
 
 /** The text a row's copy button puts on the clipboard for its people: one name per line. */

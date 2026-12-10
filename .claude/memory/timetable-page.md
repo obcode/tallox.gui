@@ -39,3 +39,13 @@ geändert seit Übernahme ins ZPA“) bietet `notificationKindsFor` nur Stundenp
 Stundenplanung allein bekommt nur diese eine Art angeboten. E2E im DevContainer: Playwright erwartet
 eine neuere Chromium-Revision als installiert — `PLAYWRIGHT_BROWSERS_PATH` auf ein Verzeichnis mit
 Symlinks auf die vorhandene Revision zeigen lassen.
+
+Spalte „Studiengänge“ und Link (2026-12-10, Wunsch der Stundenplanung): je Zeile die Studiengänge aus
+`module.offerings`, gefaltet je Studiengang über alle SPO-Fassungen wie das Backend-`dutyStatus`
+(`dutyByProgramme` in `#lib/timetable.ts`); der eigene zuerst aus `CourseInstance.dutyStatus`.
+Farbe **und** Kürzel P/WP/P/WP mit Legende, Langform als `sr-only` — nie Farbe allein. Eine Stufe
+„Wahl“ gibt es im ZPA-Katalog nicht. `Spo` hat kein „aktiv“, deshalb alle Fassungen. Der Name der
+Veranstaltung verlinkt auf `/module/[id]`; die Gruppenüberschrift nur, wenn alle Zeilen der Gruppe
+dasselbe Modul sind (`TimetableGroup.moduleId`) — gleichnamige eigene und ZPA-Module wären sonst ein
+geratener Link. E2E-Seed: zweiter Studiengang E2J mit Wahlpflicht-Angebot. Lokaler E2E-Lauf: Backend
+aus einem detached Worktree von `origin/main` bauen und mit `-addr 127.0.0.1:8080` starten.
