@@ -66,12 +66,8 @@ test.describe('the timetabling view', () => {
 		await expect(programmes).toContainText(`${TIMETABLE.programme} P`);
 		await expect(programmes).toContainText(`${TIMETABLE.otherProgramme} WP`);
 		await expect(programmes).toContainText('Wahlpflicht'); // the words behind the short mark
-		// The other programmes are copied with a bare button, without a caption taking room.
-		await expect(
-			programmes.getByRole('button', {
-				name: `„weitere Studiengänge von ${TIMETABLE.cohort}“ in die Zwischenablage kopieren`
-			})
-		).toBeVisible();
+		// The programmes are badges only: no caption and no copy button taking room.
+		await expect(programmes.getByRole('button')).toHaveCount(0);
 		await expect(programmes).not.toContainText('auch wählbar in');
 		// The tick's caption fits its button.
 		const fits = await tick(page).evaluate((b) => b.scrollWidth <= b.clientWidth);

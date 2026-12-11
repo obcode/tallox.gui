@@ -382,11 +382,6 @@ export function parseHiddenRows(raw: string | null): string[] {
 	}
 }
 
-/** The text a row's copy button puts on the clipboard for the other programmes: „DE, GN, GS“. */
-export function alsoInText(row: TimetableRow): string {
-	return row.alsoIn.map((p) => p.code).join(', ');
-}
-
 /** The text a row's copy button puts on the clipboard for its people: one name per line. */
 export function teachersText(row: TimetableRow): string {
 	return row.teachers.join('\n');
