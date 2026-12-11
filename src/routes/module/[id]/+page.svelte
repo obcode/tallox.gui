@@ -20,7 +20,8 @@
 		mayEditLocalModule,
 		MODULE_KIND_LABELS,
 		moduleName,
-		spoLabel
+		spoLabel,
+		PBLV_HINT
 	} from '#lib/catalogue.ts';
 	import type { InstancePartKind } from '#lib/gql/__generated__/graphql.ts';
 	import HandbookLink from '#lib/components/HandbookLink.svelte';
@@ -162,7 +163,23 @@
 				{#if isLocal && !data.module.active}
 					<span class="badge badge-ghost align-middle">stillgelegt</span>
 				{/if}
+				{#if data.module.projectBased}
+					<span class="badge badge-secondary align-middle" title={PBLV_HINT}>PBLV</span>
+				{/if}
 			</h1>
+			<!--
+				The PBLV mark is a yes or no about the module, so it sits with the module's name rather
+				than in a card of its own: almost no module carries it, and a card on every page said
+				„nicht gekennzeichnet“ in four lines. A one-click button, hence plain `use:enhance`.
+			-->
+			{#if maySplit}
+				<form method="POST" action="?/projectBased" use:enhance>
+					<input type="hidden" name="projectBased" value={data.module.projectBased ? '0' : '1'} />
+					<button type="submit" class="btn btn-sm btn-ghost" title={PBLV_HINT}>
+						{data.module.projectBased ? 'PBLV-Kennzeichnung entfernen' : 'Als PBLV kennzeichnen'}
+					</button>
+				</form>
+			{/if}
 			{#if !isOnlooker(data.me?.roles ?? [])}
 				{#if bell}
 					<form method="POST" action="?/bellOff" use:enhance>
@@ -480,44 +497,6 @@
 			</p>
 		{/if}
 	</div>
-
-	<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-labelledby="pblv">
-		<h2 id="pblv" class="mb-2 flex items-center gap-2 font-medium">
-			<span aria-hidden="true">🧭</span> Praxisbegleitende Lehrveranstaltung (PBLV)
-		</h2>
-		<p class="text-base-content/80 mb-3 max-w-3xl text-sm">
-			PBLVs werden zuletzt vergeben, damit sie nicht als Lückenfüller weggeschnappt werden. Das ZPA
-			führt sie nur in einzelnen Studiengängen als Korb, deshalb trägt die Fakultät es hier einmal
-			je Modul ein.
-		</p>
-		{#if maySplit}
-			<form method="POST" action="?/projectBased" use:enhance class="flex items-center gap-3">
-				<input type="hidden" name="projectBased" value={data.module.projectBased ? '0' : '1'} />
-				<span class="text-sm">
-					{#if data.module.projectBased}
-						<span class="badge badge-secondary badge-sm align-middle">PBLV</span> Dieses Modul ist als
-						PBLV gekennzeichnet.
-					{:else}
-						Dieses Modul ist nicht als PBLV gekennzeichnet.
-					{/if}
-				</span>
-				<button type="submit" class="btn btn-sm">
-					{data.module.projectBased ? 'Kennzeichnung entfernen' : 'Als PBLV kennzeichnen'}
-				</button>
-			</form>
-		{:else}
-			<p class="text-base-content/90 text-sm">
-				{#if data.module.projectBased}
-					<span class="badge badge-secondary badge-sm align-middle">PBLV</span>
-					Dieses Modul ist als PBLV gekennzeichnet.
-				{:else}
-					Nicht als PBLV gekennzeichnet.
-				{/if}
-				Ändern können es die Fachgruppenleitung, die Studiengangsleitung von
-				{data.module.homeProgramme.code} und das Dekanat.
-			</p>
-		{/if}
-	</section>
 
 	<div class="border-base-300 bg-base-100 rounded-lg border p-4">
 		<h2 class="mb-2 flex items-center gap-2 font-medium">

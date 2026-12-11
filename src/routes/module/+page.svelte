@@ -19,6 +19,7 @@
 		mayRefileModule,
 		mayWriteModuleSplit,
 		moduleName,
+		PBLV_HINT,
 		spoLabel
 	} from '#lib/catalogue.ts';
 	import HandbookLink from '#lib/components/HandbookLink.svelte';
@@ -232,6 +233,17 @@
 				class="checkbox checkbox-sm"
 			/>
 			ohne Fachgruppe
+		</label>
+
+		<label class="flex items-center gap-2 pb-1 text-sm" title={PBLV_HINT}>
+			<input
+				name="pblv"
+				type="checkbox"
+				value="1"
+				checked={data.filter.onlyProjectBased}
+				class="checkbox checkbox-sm"
+			/>
+			nur PBLV
 		</label>
 
 		<label class="form-control">

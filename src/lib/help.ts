@@ -550,7 +550,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wie kennzeichne ich ein Modul als PBLV?',
 		answer:
-			'Auf der Modulseite unter „Praxisbegleitende Lehrveranstaltung (PBLV)“. Das dürfen die Fachgruppenleitung des Moduls, die Studiengangsleitung seines Heimatstudiengangs und das Dekanat. Gekennzeichnete PBLVs stehen bei der Zuteilung am Ende.',
+			'Auf der Modulseite, oben neben dem Namen: „Als PBLV kennzeichnen“, und genauso wieder „PBLV-Kennzeichnung entfernen“. Das dürfen die Fachgruppenleitung des Moduls, die Studiengangsleitung seines Heimatstudiengangs und das Dekanat. Ein gekennzeichnetes Modul trägt dort und im Modulkatalog die Marke „PBLV“; im Katalog zeigt „nur PBLV“ alle auf einen Blick. Gekennzeichnete PBLVs stehen bei der Zuteilung am Ende.',
 		who: ['PROGRAMME_LEAD', 'SUBJECT_GROUP_LEAD', 'DEANS_OFFICE'],
 		where: [{ href: '/module', label: 'Modulkatalog' }]
 	},

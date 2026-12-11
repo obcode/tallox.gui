@@ -461,6 +461,14 @@ export type ModuleFilter = {
    * and the first thing somebody does is look for a module they are responsible for.
    */
   programme?: string | null | undefined;
+  /**
+   * Keep only the modules marked as practice-accompanying courses (PBLV, `projectBased`) when
+   * true, only the unmarked ones when false. Null, the default, keeps both.
+   *
+   * The mark is set once per module by the faculty, so this is the one place to see which modules
+   * carry it.
+   */
+  projectBased?: boolean | null | undefined;
   /** Only the modules this person is responsible for, by teacher id. */
   responsible?: string | number | null | undefined;
   /**

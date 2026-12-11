@@ -124,7 +124,7 @@ export const GUIDE: readonly GuideSection[] = [
 				title: 'Praxisbegleitende Lehrveranstaltungen (PBLV) kennzeichnen',
 				who: ['PROGRAMME_LEAD', 'SUBJECT_GROUP_LEAD', 'DEANS_OFFICE'],
 				where: [{ href: '/module', label: 'Modulkatalog' }],
-				text: 'Welche Module PBLVs sind, sagt das ZPA nur in einzelnen Studiengängen, als Korb. Dieselben Personen wie bei der SWS-Aufteilung kennzeichnen sie auf der Modulseite, einmal je Modul. PBLVs tragen dann im Modulkatalog, im Bedarf, in der Zuteilung und in deren Übersicht eine Marke und stehen bei der Zuteilung am Ende, weil sie zuletzt vergeben werden.'
+				text: 'Welche Module PBLVs sind, sagt das ZPA nur in einzelnen Studiengängen, als Korb. Dieselben Personen wie bei der SWS-Aufteilung kennzeichnen sie auf der Modulseite, oben neben dem Namen, einmal je Modul; „nur PBLV“ im Modulkatalog zeigt, welche es schon sind. PBLVs tragen dann im Modulkatalog, im Bedarf, in der Zuteilung und in deren Übersicht eine Marke und stehen bei der Zuteilung am Ende, weil sie zuletzt vergeben werden.'
 			},
 			{
 				title: 'Die eigenen Fachgruppen wählen',

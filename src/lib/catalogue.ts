@@ -29,6 +29,13 @@ export const FREQUENCY_LABELS: Record<Frequency, string> = {
 	UNKNOWN: 'ohne Angabe'
 };
 
+/**
+ * What the PBLV mark means, in one sentence: the tooltip on the badge and the button that sets
+ * it, on the module page and beside the catalogue filter. The longer answer is in the help.
+ */
+export const PBLV_HINT =
+	'Praxisbegleitende Lehrveranstaltung: wird nach Verabredung der Fakultät zuletzt vergeben, damit sie nicht als Lückenfüller weggeschnappt wird. Die Fakultät kennzeichnet sie einmal je Modul, weil das ZPA das nur in einzelnen Studiengängen als Korb führt.';
+
 export const COURSE_TYPE_LABELS: Record<CourseType, string> = {
 	SU_WITH_LAB: 'SU mit Praktikum',
 	SU_WITH_EXERCISE: 'SU mit Übung',
