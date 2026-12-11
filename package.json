@@ -36,7 +36,7 @@
 		"@sentry/sveltekit": "^11.25.0",
 		"graphql": "^16.15.0",
 		"graphql-request": "^7.4.0",
-		"write-excel-file": "^4.1.1"
+		"write-excel-file": "^4.1.9"
 	},
 	"$comment:devDependencies": "prettier-plugin-svelte stays on 4.1.x: 4.2 moves text inside inline elements onto their own lines (`>Modulseite</a>` becomes a line of its own), which changes the rendered whitespace in links and badges. Lift the pin together with a reviewed `pnpm format`.",
 	"devDependencies": {
