@@ -1,4 +1,4 @@
-import type { DutyStatus, InstancePartKind } from '#lib/gql/__generated__/graphql.ts';
+import type { DutyStatus, InstancePartKind, TeacherKind } from '#lib/gql/__generated__/graphql.ts';
 import { PART_KIND_LABELS, formatHours } from '#lib/catalogue.ts';
 import { cohortLabel } from '#lib/demand.ts';
 
@@ -53,7 +53,80 @@ export type TimetableInstance = {
 };
 
 /** An assignment as the page asks for it. */
-export type TimetableAssignment = { part: { id: string }; assignee: { name: string } };
+export type TimetableAssignment = {
+	part: { id: string };
+	assignee: { name: string; teacherId?: string | null; mail?: string | null };
+};
+
+/**
+ * A teacher as the page asks for it: what the marker beside a name needs. The kind is the
+ * backend's (`Teacher.kind`), folded from the ZPA's flags and faculty; nothing here decides it.
+ */
+export type TimetableTeacher = {
+	id: string;
+	mail?: string | null;
+	kind: TeacherKind;
+	faculty?: string | null;
+};
+
+/**
+ * The marker beside a name: a short text that says it without colour, the colour, and the
+ * sentence for the legend and the tooltip. Professors of this faculty are the default and carry
+ * none, as asked by the timetabling office; so do staff and accounts the ZPA does not list.
+ */
+export type TeacherMark = { short: string; colour: string; label: string };
+
+export const TEACHER_MARKS: Record<TeacherKind, TeacherMark | null> = {
+	OWN_PROFESSOR: null,
+	OTHER: null,
+	LECTURER_ON_CONTRACT: { short: 'LB', colour: 'badge-accent', label: 'Lehrbeauftragte' },
+	HONORARY_PROFESSOR: {
+		short: 'Hon.-Prof.',
+		colour: 'badge-accent',
+		label: 'Honorarprofessur'
+	},
+	OTHER_FACULTY_PROFESSOR: {
+		short: 'andere Fakultät',
+		colour: 'badge-info',
+		label: 'Professur einer anderen Fakultät'
+	},
+	PROFESSOR_FACULTY_UNKNOWN: {
+		short: 'Fakultät?',
+		colour: 'badge-outline',
+		label: 'Professur, Fakultät im ZPA nicht angegeben'
+	}
+};
+
+/** The kinds the legend explains, in its order. */
+export const MARKED_KINDS: TeacherKind[] = [
+	'LECTURER_ON_CONTRACT',
+	'HONORARY_PROFESSOR',
+	'OTHER_FACULTY_PROFESSOR',
+	'PROFESSOR_FACULTY_UNKNOWN'
+];
+
+/** A holder's marker as the row shows it; null where the holder carries none. */
+export type HolderMark = TeacherMark & { kind: TeacherKind; title: string };
+
+/**
+ * The marker for a teacher: for another faculty the badge names it (FK04) — visible without
+ * hovering, so that it works on a phone too — and the tooltip repeats it.
+ */
+export function holderMark(teacher: TimetableTeacher | undefined): HolderMark | null {
+	if (!teacher) return null;
+	const mark = TEACHER_MARKS[teacher.kind];
+	if (!mark) return null;
+	const faculty = teacher.faculty?.trim() || null;
+	if (teacher.kind === 'OTHER_FACULTY_PROFESSOR' && faculty) {
+		return {
+			...mark,
+			short: faculty,
+			kind: teacher.kind,
+			title: `${mark.label}: ${faculty}`
+		};
+	}
+	return { ...mark, kind: teacher.kind, title: mark.label };
+}
 
 /** A tick as the backend answers it. */
 export type TimetableMark = {
@@ -98,6 +171,10 @@ export type TimetablePart = {
 	holder: string | null;
 	/** True where `holder` is another faculty rather than a person. */
 	elsewhere: boolean;
+	/** The holder's address for the copy button; null where there is none or no person holds it. */
+	holderMail: string | null;
+	/** The marker beside the holder's name: lecturer on contract, another faculty, … */
+	holderMark: HolderMark | null;
 	/** „gemeinsam mit IF1A“ for a part held by a sibling cohort, else null. */
 	heldWith: string | null;
 };
@@ -185,9 +262,26 @@ export function timetableRows(
 	instances: readonly TimetableInstance[],
 	assignments: readonly TimetableAssignment[],
 	marks: readonly TimetableMark[],
-	notes: readonly TimetableNote[] = []
+	notes: readonly TimetableNote[] = [],
+	teachers: readonly TimetableTeacher[] = []
 ): TimetableRow[] {
 	const holder = new Map(assignments.map((a) => [a.part.id, a.assignee.name]));
+	const assigneeOf = new Map(assignments.map((a) => [a.part.id, a.assignee]));
+	// An assignment names the ZPA record, or an account; an account is the same human as the
+	// record with its address — the same link the backend draws.
+	const teacherById = new Map(teachers.map((t) => [t.id, t]));
+	const teacherByMail = new Map(
+		teachers.filter((t) => t.mail).map((t) => [t.mail!.toLowerCase(), t])
+	);
+	const personal = (partId: string) => {
+		const assignee = assigneeOf.get(partId);
+		if (!assignee) return { holderMail: null, holderMark: null };
+		const mail = assignee.mail?.trim() || null;
+		const teacher =
+			(assignee.teacherId ? teacherById.get(assignee.teacherId) : undefined) ??
+			(mail ? teacherByMail.get(mail.toLowerCase()) : undefined);
+		return { holderMail: mail, holderMark: holderMark(teacher) };
+	};
 	const markOf = new Map(marks.map((m) => [m.courseInstanceId, m]));
 	const noteOf = new Map(notes.map((n) => [n.courseInstanceId, n]));
 
@@ -198,6 +292,7 @@ export function timetableRows(
 			label: partLabel(part.kind, part.teachingHours),
 			holder: part.taughtBy ?? holder.get(part.id) ?? null,
 			elsewhere: Boolean(part.taughtBy),
+			...(part.taughtBy ? { holderMail: null, holderMark: null } : personal(part.id)),
 			heldWith: null
 		}));
 		for (const borrowed of instance.borrowedParts ?? []) {
@@ -207,6 +302,7 @@ export function timetableRows(
 				label: partLabel(borrowed.part.kind, borrowed.part.teachingHours),
 				holder: holder.get(borrowed.part.id) ?? null,
 				elsewhere: false,
+				...personal(borrowed.part.id),
 				heldWith: `gemeinsam mit ${cohortLabel(from, instance.programmeSemester, borrowed.fromTrack)}`
 			});
 		}

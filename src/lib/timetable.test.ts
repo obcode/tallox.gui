@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+	MARKED_KINDS,
 	NOBODY_YET,
+	TEACHER_MARKS,
+	holderMark,
 	dutyByProgramme,
 	hasOpenNote,
 	hiddenRowsKey,
@@ -291,5 +294,92 @@ describe('the address and the browser', () => {
 		expect(parseHiddenRows('{')).toEqual([]);
 		expect(parseHiddenRows('{"a":1}')).toEqual([]);
 		expect(parseHiddenRows('["a", 2, "b"]')).toEqual(['a', 'b']);
+	});
+});
+
+describe('the marker and the address beside a name', () => {
+	const people = [
+		{
+			part: { id: 'ifa-v' },
+			assignee: { name: 'Prof. Eins', teacherId: 't-eins', mail: 'prof.eins@example.org' }
+		},
+		// An account: no ZPA id on the assignment, found by its address, whatever the case.
+		{
+			part: { id: 'ifa-p1' },
+			assignee: { name: 'Lehrbeauftragte Zwei', mail: 'LB.Zwei@example.org' }
+		},
+		{ part: { id: 'ifa-p2' }, assignee: { name: 'Prof. Drei', teacherId: 't-drei', mail: null } },
+		{
+			part: { id: 'ifb-p1' },
+			assignee: { name: 'Prof. Vier', teacherId: 't-vier', mail: 'prof.vier@example.org' }
+		},
+		{
+			part: { id: 'sem-s' },
+			assignee: { name: 'Fünf', teacherId: 't-unknown', mail: 'fuenf@example.org' }
+		}
+	];
+	const teachers = [
+		{
+			id: 't-eins',
+			mail: 'prof.eins@example.org',
+			kind: 'OWN_PROFESSOR' as const,
+			faculty: 'FK07'
+		},
+		{ id: 't-zwei', mail: 'lb.zwei@example.org', kind: 'LECTURER_ON_CONTRACT' as const },
+		{ id: 't-drei', mail: null, kind: 'OTHER_FACULTY_PROFESSOR' as const, faculty: 'FK04' },
+		{ id: 't-vier', mail: 'prof.vier@example.org', kind: 'PROFESSOR_FACULTY_UNKNOWN' as const }
+	];
+	const rows = timetableRows([ifa, ifb, math, seminar], people, [], [], teachers);
+	const part = (cohort: string, id: string) =>
+		rows.find((r) => r.instanceId === cohort)!.parts.find((p) => p.id === id)!;
+
+	it('leaves a professor of this faculty unmarked and offers the address', () => {
+		expect(part('ifa', 'ifa-v').holderMark).toBeNull();
+		expect(part('ifa', 'ifa-v').holderMail).toBe('prof.eins@example.org');
+	});
+
+	it('marks a lecturer on contract, found through the address of an account', () => {
+		expect(part('ifa', 'ifa-p1').holderMark).toMatchObject({
+			short: 'LB',
+			kind: 'LECTURER_ON_CONTRACT'
+		});
+	});
+
+	it('names the other faculty in the badge and the tooltip, and offers no address it lacks', () => {
+		expect(part('ifa', 'ifa-p2').holderMark).toMatchObject({
+			short: 'FK04',
+			title: 'Professur einer anderen Fakultät: FK04'
+		});
+		expect(part('ifa', 'ifa-p2').holderMail).toBeNull();
+	});
+
+	it('says when the faculty is unknown rather than guessing, also on a borrowed lecture', () => {
+		expect(part('ifb', 'ifb-p1').holderMark?.kind).toBe('PROFESSOR_FACULTY_UNKNOWN');
+		expect(part('ifb', 'ifa-v').holderMail).toBe('prof.eins@example.org');
+	});
+
+	it('marks nobody the teacher list does not know, and nothing another faculty holds', () => {
+		expect(part('sem', 'sem-s').holderMark).toBeNull();
+		expect(part('sem', 'sem-s').holderMail).toBe('fuenf@example.org');
+		expect(part('ma', 'ma-v')).toMatchObject({ holderMark: null, holderMail: null });
+	});
+
+	it('works without a teacher list at all', () => {
+		const bare = timetableRows([ifa], people, []);
+		expect(bare[0].parts.every((p) => p.holderMark === null)).toBe(true);
+	});
+});
+
+describe('holderMark', () => {
+	it('falls back to the plain label where another faculty is not named', () => {
+		expect(holderMark({ id: 'x', kind: 'OTHER_FACULTY_PROFESSOR', faculty: ' ' })).toMatchObject({
+			short: 'andere Fakultät'
+		});
+	});
+	it('has a marker for every kind the legend lists, and none for the default', () => {
+		for (const kind of MARKED_KINDS) expect(TEACHER_MARKS[kind]).not.toBeNull();
+		expect(holderMark({ id: 'x', kind: 'OWN_PROFESSOR' })).toBeNull();
+		expect(holderMark({ id: 'x', kind: 'OTHER' })).toBeNull();
+		expect(holderMark(undefined)).toBeNull();
 	});
 });

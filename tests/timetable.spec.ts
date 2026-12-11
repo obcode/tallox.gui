@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { PERSONAS, gotoRendered, test } from './fixtures';
 import { runSql } from './psql';
-import { TIMETABLE, timetableStatements } from './seed';
+import { TEACHERS, TIMETABLE, timetableStatements } from './seed';
 
 /**
  * The timetabling view, against the real stack. The rules are asserted in Go
@@ -169,6 +169,39 @@ test.describe('the timetabling view', () => {
 		await expect(tick(page)).toHaveCount(0);
 		await expect(row(page).getByTestId('timetable-note')).toContainText('Raum klären');
 		await expect(row(page).getByText('Anmerkung bearbeiten')).toHaveCount(0);
+	});
+
+	// Last, because it hands both parts to other people; afterAll puts the fixture back.
+	test('marks a lecturer on contract and another faculty, and copies the address', async ({
+		asPersona
+	}) => {
+		await runSql(
+			`DELETE FROM assignment WHERE instance_part_id IN ('${TIMETABLE.lecture}', '${TIMETABLE.lab}');
+			 INSERT INTO assignment (instance_part_id, teacher_id)
+			 VALUES ('${TIMETABLE.lecture}', '${TEACHERS.elsewhere}'),
+			        ('${TIMETABLE.lab}', '${TEACHERS.onContract}');`,
+			'handing the timetable parts to a lecturer on contract and another faculty'
+		);
+		const page = await asPersona(PERSONAS.timetabler);
+		await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+		await gotoRendered(page, URL);
+
+		await expect(page.getByTestId('timetable-teacher-legend')).toContainText('Lehrbeauftragte');
+		const marks = row(page).getByTestId('teacher-mark');
+		await expect(marks).toHaveCount(2);
+		// The other faculty is named in the badge itself, so it reads on a phone without hovering.
+		await expect(marks.filter({ hasText: 'FK99' })).toHaveAttribute(
+			'title',
+			'Professur einer anderen Fakultät: FK99'
+		);
+		await expect(marks.filter({ hasText: 'LB' })).toHaveAttribute('title', 'Lehrbeauftragte');
+
+		// The address goes on the clipboard; there is no link that opens a mail program.
+		await expect(row(page).locator('a[href^="mailto:"]')).toHaveCount(0);
+		await row(page)
+			.getByRole('button', { name: '„lba.zehn@example.org“ in die Zwischenablage kopieren' })
+			.click();
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('lba.zehn@example.org');
 	});
 
 	test('a lecturer is refused', async ({ asPersona }) => {
