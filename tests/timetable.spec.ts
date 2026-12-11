@@ -66,6 +66,16 @@ test.describe('the timetabling view', () => {
 		await expect(programmes).toContainText(`${TIMETABLE.programme} P`);
 		await expect(programmes).toContainText(`${TIMETABLE.otherProgramme} WP`);
 		await expect(programmes).toContainText('Wahlpflicht'); // the words behind the short mark
+		// The other programmes are copied with a bare button, without a caption taking room.
+		await expect(
+			programmes.getByRole('button', {
+				name: `„weitere Studiengänge von ${TIMETABLE.cohort}“ in die Zwischenablage kopieren`
+			})
+		).toBeVisible();
+		await expect(programmes).not.toContainText('auch wählbar in');
+		// The tick's caption fits its button.
+		const fits = await tick(page).evaluate((b) => b.scrollWidth <= b.clientWidth);
+		expect(fits).toBe(true);
 
 		await page.getByRole('link', { name: TIMETABLE.moduleName, exact: true }).click();
 		await expect(page).toHaveURL(new RegExp(`/module/${TIMETABLE.module}$`));
@@ -114,7 +124,11 @@ test.describe('the timetabling view', () => {
 		const page = await asPersona(PERSONAS.timetabler);
 		await gotoRendered(page, URL);
 
+		// Opening the editor must not push the other columns aside.
+		const before = await tick(page).boundingBox();
 		await row(page).getByText('Anmerkung schreiben').click();
+		await expect(row(page).getByRole('textbox')).toBeVisible();
+		expect((await tick(page).boundingBox())?.x).toBe(before?.x);
 		await row(page)
 			.getByRole('textbox', { name: new RegExp(`Anmerkung zu .* ${TIMETABLE.cohort}`) })
 			.fill('Raum klären');
