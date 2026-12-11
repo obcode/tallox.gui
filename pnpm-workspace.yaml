@@ -18,6 +18,12 @@ overrides:
   # GHSA-g3hv-75wg-m249. graphql-config 5.x and 6.0 both ask for minimatch ^10; the fix is
   # only in 11. Used by `pnpm codegen` for its document globs, so a codegen run covers it.
   'graphql-config>minimatch': ^11.0.1
+  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4. write-excel-file 4.1.9 zips through
+  # archiver-node 8.0.9, which (directly and via readdir-glob 3.0.0) asks for minimatch ^10;
+  # the fixes are only in 11. Both import just the `Minimatch` class, unchanged in 11. This
+  # path is the spreadsheet export, so the export tests cover it.
+  'archiver-node>minimatch': ^11.0.10
+  'readdir-glob>minimatch': ^11.0.10
 
 # One-line fix for sveltejs/kit#17500: capture_scroll throws when a history entry has no
 # record (back/forward into an entry made by an earlier document, an iOS reload), which
