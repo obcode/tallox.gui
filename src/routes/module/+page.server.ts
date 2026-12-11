@@ -123,6 +123,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const withoutComponents = url.searchParams.get('ohne-aufteilung') === '1';
 	const withoutSubjectGroup = url.searchParams.get('ohne-fachgruppe') === '1';
 	const subjectGroup = url.searchParams.get('fachgruppe') ?? '';
+	const onlyProjectBased = url.searchParams.get('pblv') === '1';
 	const degree = parseDegreeParam(url.searchParams.get('abschluss'));
 
 	const frequency = frequenciesForTerm(term);
@@ -143,7 +144,9 @@ export const load: PageServerLoad = async ({ url }) => {
 				withoutComponents,
 				withoutSubjectGroup,
 				subjectGroup: subjectGroup === '' ? null : subjectGroup,
-				degree
+				degree,
+				// Only "just the PBLVs" is offered: the unmarked ones are nearly the whole catalogue.
+				projectBased: onlyProjectBased ? true : null
 			}
 		});
 
@@ -164,6 +167,7 @@ export const load: PageServerLoad = async ({ url }) => {
 				withoutComponents,
 				withoutSubjectGroup,
 				subjectGroup,
+				onlyProjectBased,
 				degree: degreeParam(degree)
 			}
 		};

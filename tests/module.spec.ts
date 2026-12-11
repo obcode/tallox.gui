@@ -47,7 +47,8 @@ test.describe('the module catalogue', () => {
 		await expect(page.getByText('E2E Pflichtkorb')).toHaveCount(0);
 	});
 
-	// The PBLV mark: set on the module page by its home programme's lead, shown in the catalogue.
+	// The PBLV mark: set beside the module's name by its home programme's lead, shown there and in
+	// the catalogue, and found by the catalogue's filter. No card of its own any more.
 	test('a lead marks a project-based course, and the catalogue shows it', async ({ asPersona }) => {
 		runSql(
 			`UPDATE module SET project_based = false WHERE id = '${CATALOGUE.unsplit}';`,
@@ -56,14 +57,25 @@ test.describe('the module catalogue', () => {
 		const page = await asPersona(PERSONAS.vier);
 		await gotoRendered(page, `/module/${CATALOGUE.unsplit}`);
 
-		const card = page.getByRole('region', { name: /PBLV/ });
-		await card.getByRole('button', { name: 'Als PBLV kennzeichnen' }).click();
-		await expect(card.getByRole('button', { name: 'Kennzeichnung entfernen' })).toBeVisible();
+		await expect(page.getByRole('region', { name: /PBLV/ })).toHaveCount(0);
+		const heading = page.getByRole('heading', { level: 1 });
+		await expect(heading).not.toContainText('PBLV');
+
+		await page.getByRole('button', { name: 'Als PBLV kennzeichnen' }).click();
+		await expect(page.getByRole('button', { name: 'PBLV-Kennzeichnung entfernen' })).toBeVisible();
+		await expect(heading).toContainText('PBLV');
 
 		await gotoRendered(page, `/module?studiengang=${CATALOGUE.programme}`);
 		await expect(page.getByRole('row', { name: /E2E Modul ohne Aufteilung/ })).toContainText(
 			'PBLV'
 		);
+
+		// The filter keeps the marked module and drops an unmarked one of the same programme.
+		await page.getByRole('checkbox', { name: 'nur PBLV' }).check();
+		await page.getByRole('button', { name: 'Anwenden' }).click();
+		await expect(page).toHaveURL(/pblv=1/);
+		await expect(page.getByRole('link', { name: 'E2E Modul ohne Aufteilung' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'E2E Modul mit Aufteilung' })).toHaveCount(0);
 
 		runSql(
 			`UPDATE module SET project_based = false WHERE id = '${CATALOGUE.unsplit}';`,
