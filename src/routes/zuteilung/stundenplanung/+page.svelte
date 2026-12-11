@@ -108,9 +108,9 @@
 			Alle Veranstaltungen eines Semesters mit ihren Plangruppen, Teilen und Lehrenden, zum
 			Übertragen ins ZPA. Tallox überträgt nichts selbst: Jedes Feld lässt sich mit dem Knopf
 			daneben kopieren, der Name einer Veranstaltung führt auf ihre Seite unter Module, und der
-			Haken „ins ZPA übernommen“ hält fest, was schon drüben ist. Ändert sich danach etwas, steht
-			dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu jeder Zeile gibt es eine
-			Anmerkung für Eure eigenen Todos, und unter
+			Haken „übernommen“ in der Spalte „ZPA“ hält fest, was schon drüben ist. Ändert sich danach
+			etwas, steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu jeder Zeile
+			gibt es eine Anmerkung für Eure eigenen Todos, und unter
 			<a class="link" href={resolve('/konto/benachrichtigungen')}>Benachrichtigungen</a> lässt sich eine
 			Mail abonnieren, sobald sich etwas Übernommenes ändert.
 		</p>
@@ -234,7 +234,8 @@
 								<th>Format</th>
 								<th>Studiengänge</th>
 								<th>ZPA</th>
-								<th>Anmerkung</th>
+								<!-- A fixed width, so that opening the editor does not push the other columns. -->
+								<th class="w-48">Anmerkung</th>
 								<th><span class="sr-only">Ausblenden</span></th>
 							</tr>
 						</thead>
@@ -334,16 +335,17 @@
 													</span>
 												</li>
 											{/each}
+											{#if row.alsoIn.length > 0}
+												<!-- The copy button alone: a caption beside it only took room. -->
+												<li>
+													<CopyButton
+														text={alsoInText(row)}
+														label={`weitere Studiengänge von ${row.cohort}`}
+													/>
+												</li>
+											{/if}
 										</ul>
-										{#if row.alsoIn.length > 0}
-											<div class="mt-1 flex items-center gap-1 text-xs">
-												<span class="text-base-content/80">auch wählbar in</span>
-												<CopyButton
-													text={alsoInText(row)}
-													label={`weitere Studiengänge von ${row.cohort}`}
-												/>
-											</div>
-										{:else if !row.ownDuty}
+										{#if row.alsoIn.length === 0 && !row.ownDuty}
 											<span class="text-base-content/80 text-sm">nicht im ZPA-Katalog</span>
 										{/if}
 									</td>
@@ -362,7 +364,7 @@
 													aria-checked={row.state === 'transferred'}
 													aria-label={`${row.cohort} ins ZPA übernommen`}
 													disabled={saving.has(row.instanceId)}
-													class="btn btn-xs {row.state === 'transferred'
+													class="btn btn-xs whitespace-nowrap {row.state === 'transferred'
 														? 'btn-primary'
 														: 'btn-outline'}"
 												>
@@ -370,7 +372,7 @@
 														<span class="loading loading-spinner loading-xs" aria-hidden="true"
 														></span>
 													{/if}
-													ins ZPA übernommen
+													übernommen
 												</button>
 											</form>
 										{:else if row.state === 'transferred'}
@@ -438,7 +440,7 @@
 														name="body"
 														rows="2"
 														maxlength="2000"
-														class="textarea textarea-bordered textarea-sm w-full min-w-48"
+														class="textarea textarea-bordered textarea-sm w-full"
 														aria-label={`Anmerkung zu ${row.course} ${row.cohort}`}
 														>{row.note?.body ?? ''}</textarea
 													>
