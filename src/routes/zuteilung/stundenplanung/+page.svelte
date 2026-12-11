@@ -11,7 +11,6 @@
 	import type { DutyStatus } from '#lib/gql/__generated__/graphql.ts';
 	import {
 		DUTY_SHORT,
-		alsoInText,
 		hasOpenNote,
 		hiddenRowsKey,
 		parseHiddenRows,
@@ -106,7 +105,7 @@
 		<h1 class="text-2xl font-semibold">Stundenplanung</h1>
 		<p class="text-base-content/80 max-w-3xl text-sm">
 			Alle Veranstaltungen eines Semesters mit ihren Plangruppen, Teilen und Lehrenden, zum
-			Übertragen ins ZPA. Tallox überträgt nichts selbst: Jedes Feld lässt sich mit dem Knopf
+			Übertragen ins ZPA. Tallox überträgt nichts selbst: Die Felder lassen sich mit dem Knopf
 			daneben kopieren, der Name einer Veranstaltung führt auf ihre Seite unter Module, und der
 			Haken „übernommen“ in der Spalte „ZPA“ hält fest, was schon drüben ist. Ändert sich danach
 			etwas, steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu jeder Zeile
@@ -335,15 +334,6 @@
 													</span>
 												</li>
 											{/each}
-											{#if row.alsoIn.length > 0}
-												<!-- The copy button alone: a caption beside it only took room. -->
-												<li>
-													<CopyButton
-														text={alsoInText(row)}
-														label={`weitere Studiengänge von ${row.cohort}`}
-													/>
-												</li>
-											{/if}
 										</ul>
 										{#if row.alsoIn.length === 0 && !row.ownDuty}
 											<span class="text-base-content/80 text-sm">nicht im ZPA-Katalog</span>

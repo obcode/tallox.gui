@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
 	NOBODY_YET,
-	alsoInText,
 	dutyByProgramme,
 	hasOpenNote,
 	hiddenRowsKey,
@@ -207,7 +206,6 @@ describe('the programmes a course counts in', () => {
 			{ code: 'DE', duty: 'ELECTIVE' },
 			{ code: 'GS', duty: 'ELECTIVE' }
 		]);
-		expect(alsoInText(row)).toBe('DE, GS');
 		// Without catalogue data: nothing to show, and no guess.
 		expect(plain.ownDuty).toBeNull();
 		expect(plain.alsoIn).toEqual([]);
