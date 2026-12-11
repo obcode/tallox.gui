@@ -16,8 +16,8 @@ importers:
   .:
     dependencies:
       '@sentry/sveltekit':
-        specifier: ^11.16.0
-        version: 11.16.0(@sveltejs/kit@3.4.0(patch_hash=1e66b6fde2e596e1c233cdbc32d48b2f8247e71a6d9171ebdca8dc3cc77ea3cb)(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(rollup@4.68.8)(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: ^11.25.0
+        version: 11.25.0(@sveltejs/kit@3.4.0(patch_hash=1e66b6fde2e596e1c233cdbc32d48b2f8247e71a6d9171ebdca8dc3cc77ea3cb)(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(rollup@4.68.8)(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
       graphql:
         specifier: ^16.15.0
         version: 16.15.0
@@ -1080,16 +1080,16 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@sentry/browser-utils@11.16.0':
-    resolution: {integrity: sha512-MUTnIZ7LjLEsx5br+xQsoybztbN1cV3bEXp6AEf/Pawz1avUb07J9nKuOyMVPWksqDpoIIkFJ8GyQvxllWQ+7Q==}
+  '@sentry/browser-utils@11.25.0':
+    resolution: {integrity: sha512-nj9vVEXKPdt0yk8a42mwpkn3BR8M8mrog+NI7KweDMPOPaCQJ0cBmyRcuAXXEw8oM9ctmQEN1XdsElKl36GQOQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/browser@11.16.0':
-    resolution: {integrity: sha512-pl6Q4PGOiEebtr8aOyjslgmSoI5dG9VtGZZwPxApryydy/ravsdD0UxfQ/OSiOBRm1nUv106uxd6haypSGWc4w==}
+  '@sentry/browser@11.25.0':
+    resolution: {integrity: sha512-6Ys7j1+4QqVu8YRsgJZmojbVAFNwCBEIh2rbbDSyQX7LrPYFE/aOus5GrGS388qvLHOVNh6aXnCrSqKEHATOPQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/bundler-plugins@11.16.0':
-    resolution: {integrity: sha512-HGP4ppnqHwGKlibB08PCicBcVbjeC1utzwXHTTqDeZVACSpkBqRnhHKH53iHvXnoEaIbePyOcntJS6loEbxd8Q==}
+  '@sentry/bundler-plugins@11.25.0':
+    resolution: {integrity: sha512-M+X7D09S1SDJ66iV52mCGHjFaF7YQ0xmZHgM3C507mhFur2ODS81xLyQ/cZVxNdD35gNLbXi7KcZNrifGREi9Q==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       rollup: '>=3.2.0'
@@ -1100,14 +1100,17 @@ packages:
       webpack:
         optional: true
 
-  '@sentry/cloudflare@11.16.0':
-    resolution: {integrity: sha512-QnSnAa6Pb0q4CTj2Z1cDmamQWlNtMoFS2gMQ1OhuJdTmiW9x7OTrapECpb8GVGXNywh+YFjTN1LOiS/C7RLBWA==}
+  '@sentry/cloudflare@11.25.0':
+    resolution: {integrity: sha512-JWabE4cyUiRrwamP3cfwT6otfRtsAKLmK1+rex1AVcu6R2MLXaYiARyY00Q5X01THOP7ex9mGKIREtQNhsxuRA==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
+      '@cloudflare/config': ^1.0.0
       '@cloudflare/workers-types': ^4.x || ^5.x
       vite: ^6.1.0 || ^7.0.0 || ^8.0.0
       wrangler: ^4.x
     peerDependenciesMeta:
+      '@cloudflare/config':
+        optional: true
       '@cloudflare/workers-types':
         optional: true
       vite:
@@ -1115,52 +1118,52 @@ packages:
       wrangler:
         optional: true
 
-  '@sentry/conventions@0.34.0':
-    resolution: {integrity: sha512-sGYLaq/zyRTOCoadW3Z66q6WHp16stnwezGK45B50mGO6QUTl/ttzsPpy+oxZlj2pKARyOohZ1pX9grdpMxo2Q==}
+  '@sentry/conventions@0.38.0':
+    resolution: {integrity: sha512-JMjECG8vRRZUffebxoqx9BVorVd0J0u4t9xJGY3E2VAGce47v/C6JutV+5muoEXHgDrx68OnMFaQA8qNeD/0tw==}
     engines: {node: '>=14'}
 
-  '@sentry/core@11.16.0':
-    resolution: {integrity: sha512-hu7gw///rDLwVYKmkAgztXUx0sFkpxG1zDwnuHBYCXqHRaEwzEJ/ntBZfAmLbjOSIsg5dcM07AI09KSicFeXBw==}
+  '@sentry/core@11.25.0':
+    resolution: {integrity: sha512-N07+U8TLxjw8KNjC+R2E7987jnLx/NI5hcK7nVQoSVih4+40J+fi92ZJnTGrcvwmVRzrofo1vCkl1BTvEv5Qew==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/feedback@11.16.0':
-    resolution: {integrity: sha512-0+p7DRQqCLrqHG/PWOCSfSKJGJQUeRqm00pijJSI431Jkm0GEGoCWeLBpr4zdb0KQ+D1Ybof+cjkByA7Jqp2ig==}
+  '@sentry/feedback@11.25.0':
+    resolution: {integrity: sha512-3dhaCYAustMDhug3dV8wvkq3CaoF4o4noMbelDTH8vqGLXqwS+FmYJoF/1zTxu2T1dCtgHQr7pi6447LRWoV2w==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/node@11.16.0':
-    resolution: {integrity: sha512-0yS89Ck8VK0LSVJK7xLps0JDSp7hIHpdAkS4VcId0rsx9Pad8q4Qi0pBY1kqwJaYGhKYn8J1cc9AX7TZMDt42w==}
+  '@sentry/node@11.25.0':
+    resolution: {integrity: sha512-PWQgsP16ad3KXlATUPALR9idK8eM7+eHhEMD3eaI3QcJJRQQQAbPeih6OEMyvit6dagc/TLWs0I+SH16e8YTEQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/opentelemetry@11.16.0':
-    resolution: {integrity: sha512-1SROq4fl02vt9SvQ5Nf51dklQUbcNj5OGtDk2n6BMNa6n3dM7sTCj594b6zFM/YhecrgcHTRJLV61ruW7a2z8w==}
+  '@sentry/opentelemetry@11.25.0':
+    resolution: {integrity: sha512-+5VfzPmMCbaUg9+sL459GyYpzLCcmPN4ZJ5TyeGjp3IGLtN9BaDG4zeCscYmcGlf9XBSvgWSIAPLw4CWyUwSXg==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       '@opentelemetry/api': ^1.9.0
 
-  '@sentry/replay-canvas@11.16.0':
-    resolution: {integrity: sha512-EIdOIKKQO6TpqgPF4Sj6+Pu3b3uArti3101o4LCw1fOIoeVSH/6UpE4nkh0LfBw5Ri2A+inYuSAeoyjjI5JPOg==}
+  '@sentry/replay-canvas@11.25.0':
+    resolution: {integrity: sha512-/0/kJnfUxNmZ7+vkT2yc7Z2JWDcoBU6BNcGijyMqBV+hBVBjwy4o++fZJe4ZbKG9gf4QxCxV/nOcm/z3tJa/sQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/replay@11.16.0':
-    resolution: {integrity: sha512-oDdQjitHHhPcGXTOLWOaQAY1wsCiWVr2SELFQpxs4EZgb3o+uLGWq3DivpJOBjSH5njN13AQu9SMRBtGOjlgOw==}
+  '@sentry/replay@11.25.0':
+    resolution: {integrity: sha512-Xqw3Z64PCwmcYMdpgLr+YpgpX/VEeYbEpB8ZdwJ59YskjHXjRh8N2ygpAYQ4U93QO+X5lqlshs+0lgEaPLBivQ==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/server-runtime-injection@11.16.0':
-    resolution: {integrity: sha512-G1DFz/iBsbqf/Cqh8L0MFOIP43rSai/yhUJAA5K3TRgL9O2pj32XI2z4DKlfuXblRKzF3FaeEqZ7nIUjoqVbIQ==}
+  '@sentry/server-runtime-injection@11.25.0':
+    resolution: {integrity: sha512-9hAdm4x7KchDjDcVrrfF4qs2cMxigGBydDG0NZz0Cg4HUGHaVE+LB1xyLTLN+p5qrVcyZeHp6FQ2p3G+uB4mng==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/server-utils@11.16.0':
-    resolution: {integrity: sha512-tfJpkLuGq/QfhMtPqsFd5gDYJ6ScN9ef6KS86t/GvRXR63Z0XzeaWUCXKEUhXdYsI7qDmwVal+gySewDyHPJcA==}
+  '@sentry/server-utils@11.25.0':
+    resolution: {integrity: sha512-0Or6tHZUJ10MLdkdYGPNVltrFVxuY12WqY1KeiPnFd4FMAlmo71CUeGsasLwHk0MMKV48qprt4LN5XaQatpaPw==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@sentry/svelte@11.16.0':
-    resolution: {integrity: sha512-TaOn2Dl8TiOPWpUKwl1P1vYLAlTcrdutGwC4OlxgBz3m9GqkIoYXwlpMo0vpjwY0uLbI9BUwmieE2jBkIMs85Q==}
+  '@sentry/svelte@11.25.0':
+    resolution: {integrity: sha512-ezHxmYF1wDSw23xik8o7VkTWeY9tuvjJaDQJWAXd70eSJx5ntxbTuBwdI24ahmgcatBWATsDyG+6HG1Zar7YfA==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       svelte: 3.x || 4.x || 5.x
 
-  '@sentry/sveltekit@11.16.0':
-    resolution: {integrity: sha512-Q4z66XeadGFhjwPZ2g6RZF2sd05Gsc9zxm/J+DcB1BzKnpjXB+802sPpgnBXfQikUGjJzKNMiRLw4BoCoWFdJQ==}
+  '@sentry/sveltekit@11.25.0':
+    resolution: {integrity: sha512-titKNf4oNArDaBeqv6jSRJ5OADE+LuhK0QcXZUSkCsAHsrqyTTBBcVJtM15EjIjUrruGTrt/X/Rff+TZ0qkGbw==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
     peerDependencies:
       '@sveltejs/kit': 2.x || 3.x
@@ -1682,10 +1685,6 @@ packages:
   dir-glob@3.0.1:
     resolution: {integrity: sha512-WkrWp9GR4KXfKGYzOLmTuGVi1UWFfws377n9cc55/tb6DuqyF6pcQ5AbiHEshaDpY9v6oaSr2XCDidGmMwdzIA==}
     engines: {node: '>=8'}
-
-  dotenv@17.4.2:
-    resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
-    engines: {node: '>=12'}
 
   electron-to-chromium@1.5.492:
     resolution: {integrity: sha512-4uMs7omhajKiud0GqALLTazS/zyvHLTLmDWVTR+e6BnyJo5bSNrph/JoRWEFJJmY75ct9hCiSGsbFF9fLe5gDw==}
@@ -3908,25 +3907,24 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.68.8':
     optional: true
 
-  '@sentry/browser-utils@11.16.0':
+  '@sentry/browser-utils@11.25.0':
     dependencies:
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
       web-vitals: 6.2.3
 
-  '@sentry/browser@11.16.0':
+  '@sentry/browser@11.25.0':
     dependencies:
-      '@sentry/browser-utils': 11.16.0
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
-      '@sentry/feedback': 11.16.0
-      '@sentry/replay': 11.16.0
-      '@sentry/replay-canvas': 11.16.0
+      '@sentry/browser-utils': 11.25.0
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
+      '@sentry/feedback': 11.25.0
+      '@sentry/replay': 11.25.0
+      '@sentry/replay-canvas': 11.25.0
 
-  '@sentry/bundler-plugins@11.16.0(rollup@4.68.8)':
+  '@sentry/bundler-plugins@11.25.0(rollup@4.68.8)':
     dependencies:
-      '@sentry/core': 11.16.0
-      dotenv: 17.4.2
+      '@sentry/core': 11.25.0
       glob: 14.0.6
       magic-string: 1.4.5
       oxc-parser: 0.152.0
@@ -3934,94 +3932,97 @@ snapshots:
     optionalDependencies:
       rollup: 4.68.8
 
-  '@sentry/cloudflare@11.16.0(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))':
+  '@sentry/cloudflare@11.25.0(rollup@4.68.8)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
-      '@sentry/opentelemetry': 11.16.0(@opentelemetry/api@1.9.1)
-      '@sentry/server-utils': 11.16.0
+      '@sentry/bundler-plugins': 11.25.0(rollup@4.68.8)
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
+      '@sentry/opentelemetry': 11.25.0(@opentelemetry/api@1.9.1)
+      '@sentry/server-utils': 11.25.0
       magic-string: 0.30.21
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)
-
-  '@sentry/conventions@0.34.0': {}
-
-  '@sentry/core@11.16.0':
-    dependencies:
-      '@sentry/conventions': 0.34.0
-
-  '@sentry/feedback@11.16.0':
-    dependencies:
-      '@sentry/core': 11.16.0
-
-  '@sentry/node@11.16.0(rollup@4.68.8)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
-      '@sentry/bundler-plugins': 11.16.0(rollup@4.68.8)
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
-      '@sentry/opentelemetry': 11.16.0(@opentelemetry/api@1.9.1)
-      '@sentry/server-runtime-injection': 11.16.0
-      '@sentry/server-utils': 11.16.0
     transitivePeerDependencies:
       - rollup
       - webpack
 
-  '@sentry/opentelemetry@11.16.0(@opentelemetry/api@1.9.1)':
+  '@sentry/conventions@0.38.0': {}
+
+  '@sentry/core@11.25.0':
+    dependencies:
+      '@sentry/conventions': 0.38.0
+
+  '@sentry/feedback@11.25.0':
+    dependencies:
+      '@sentry/core': 11.25.0
+
+  '@sentry/node@11.25.0(rollup@4.68.8)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
+      '@sentry/bundler-plugins': 11.25.0(rollup@4.68.8)
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
+      '@sentry/opentelemetry': 11.25.0(@opentelemetry/api@1.9.1)
+      '@sentry/server-runtime-injection': 11.25.0
+      '@sentry/server-utils': 11.25.0
+    transitivePeerDependencies:
+      - rollup
+      - webpack
 
-  '@sentry/replay-canvas@11.16.0':
-    dependencies:
-      '@sentry/core': 11.16.0
-      '@sentry/replay': 11.16.0
-
-  '@sentry/replay@11.16.0':
-    dependencies:
-      '@sentry/browser-utils': 11.16.0
-      '@sentry/core': 11.16.0
-
-  '@sentry/server-runtime-injection@11.16.0':
-    dependencies:
-      '@sentry/core': 11.16.0
-      '@sentry/server-utils': 11.16.0
-
-  '@sentry/server-utils@11.16.0':
+  '@sentry/opentelemetry@11.25.0(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
 
-  '@sentry/svelte@11.16.0(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
+  '@sentry/replay-canvas@11.25.0':
     dependencies:
-      '@sentry/browser': 11.16.0
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
+      '@sentry/browser-utils': 11.25.0
+      '@sentry/core': 11.25.0
+      '@sentry/replay': 11.25.0
+
+  '@sentry/replay@11.25.0':
+    dependencies:
+      '@sentry/browser-utils': 11.25.0
+      '@sentry/core': 11.25.0
+
+  '@sentry/server-runtime-injection@11.25.0':
+    dependencies:
+      '@sentry/core': 11.25.0
+      '@sentry/server-utils': 11.25.0
+
+  '@sentry/server-utils@11.25.0':
+    dependencies:
+      '@opentelemetry/api': 1.9.1
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
+
+  '@sentry/svelte@11.25.0(svelte@5.59.2(@typescript-eslint/types@8.74.0))':
+    dependencies:
+      '@sentry/browser': 11.25.0
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
       magic-string: 0.30.21
       svelte: 5.59.2(@typescript-eslint/types@8.74.0)
 
-  '@sentry/sveltekit@11.16.0(@sveltejs/kit@3.4.0(patch_hash=1e66b6fde2e596e1c233cdbc32d48b2f8247e71a6d9171ebdca8dc3cc77ea3cb)(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(rollup@4.68.8)(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))':
+  '@sentry/sveltekit@11.25.0(@sveltejs/kit@3.4.0(patch_hash=1e66b6fde2e596e1c233cdbc32d48b2f8247e71a6d9171ebdca8dc3cc77ea3cb)(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(rollup@4.68.8)(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@sentry/bundler-plugins': 11.16.0(rollup@4.68.8)
-      '@sentry/cloudflare': 11.16.0(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
-      '@sentry/conventions': 0.34.0
-      '@sentry/core': 11.16.0
-      '@sentry/node': 11.16.0(rollup@4.68.8)
-      '@sentry/server-runtime-injection': 11.16.0
-      '@sentry/server-utils': 11.16.0
-      '@sentry/svelte': 11.16.0(svelte@5.59.2(@typescript-eslint/types@8.74.0))
-      '@sveltejs/acorn-typescript': 1.0.13(acorn@8.19.0)
+      '@sentry/bundler-plugins': 11.25.0(rollup@4.68.8)
+      '@sentry/cloudflare': 11.25.0(rollup@4.68.8)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
+      '@sentry/conventions': 0.38.0
+      '@sentry/core': 11.25.0
+      '@sentry/node': 11.25.0(rollup@4.68.8)
+      '@sentry/server-utils': 11.25.0
+      '@sentry/svelte': 11.25.0(svelte@5.59.2(@typescript-eslint/types@8.74.0))
       '@sveltejs/kit': 3.4.0(patch_hash=1e66b6fde2e596e1c233cdbc32d48b2f8247e71a6d9171ebdca8dc3cc77ea3cb)(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
-      acorn: 8.19.0
       magic-string: 0.30.21
       sorcery: 1.0.0
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
+      - '@cloudflare/config'
       - '@cloudflare/workers-types'
       - rollup
       - svelte
@@ -4532,8 +4533,6 @@ snapshots:
   dir-glob@3.0.1:
     dependencies:
       path-type: 4.0.0
-
-  dotenv@17.4.2: {}
 
   electron-to-chromium@1.5.492: {}
 
