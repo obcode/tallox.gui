@@ -40,9 +40,9 @@
 			Die <strong>Leitung</strong> einer Fachgruppe ist etwas anderes: sie besetzt deren Instanzen
 			und sieht vor der Veröffentlichung die Wünsche darauf. Die wird in der Verwaltung vergeben und
 			nicht hier. Wer welche Fachgruppe leitet, steht unter
-			<a class="link" href={resolve('/verwaltung/fachgruppen')}
-				>Alle Fachgruppen und ihre Leitungen</a
-			>.
+			<a class="link" href={resolve('/verwaltung/fachgruppen')}>
+				Alle Fachgruppen und ihre Leitungen
+			</a>.
 		</p>
 	</div>
 
@@ -112,9 +112,9 @@
 								<ul class="text-base-content/90 mt-1 flex flex-col gap-0.5">
 									{#each group.modules as module (module.id)}
 										<li>
-											<a class="link" href={resolve('/module/[id]', { id: module.id })}
-												>{module.name}</a
-											>
+											<a class="link" href={resolve('/module/[id]', { id: module.id })}>
+												{module.name}
+											</a>
 											<span class="text-base-content/80">({module.homeProgrammeCode})</span>
 										</li>
 									{/each}

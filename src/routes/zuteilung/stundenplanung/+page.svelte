@@ -216,9 +216,9 @@
 			<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-label={group.heading}>
 				<h2 class="flex items-center gap-1 font-medium">
 					{#if group.moduleId}
-						<a class="link" href={resolve('/module/[id]', { id: group.moduleId })}
-							>{group.heading}</a
-						>
+						<a class="link" href={resolve('/module/[id]', { id: group.moduleId })}>
+							{group.heading}
+						</a>
 					{:else}
 						{group.heading}
 					{/if}
@@ -245,8 +245,10 @@
 										<td class="align-top">
 											<a
 												class="link font-medium"
-												href={resolve('/module/[id]', { id: row.moduleId })}>{row.course}</a
+												href={resolve('/module/[id]', { id: row.moduleId })}
 											>
+												{row.course}
+											</a>
 											<CopyButton text={row.course} label={row.course} />
 										</td>
 									{/if}
@@ -256,9 +258,9 @@
 										{#if row.moduleName || (data.selected.order === 'course' && !group.moduleId)}
 											<!-- A seminar's module, or the module itself where the heading cannot link. -->
 											<div class="text-base-content/80 text-xs">
-												<a class="link" href={resolve('/module/[id]', { id: row.moduleId })}
-													>{row.moduleName ?? row.course}</a
-												>
+												<a class="link" href={resolve('/module/[id]', { id: row.moduleId })}>
+													{row.moduleName ?? row.course}
+												</a>
 											</div>
 										{/if}
 									</td>
@@ -311,11 +313,12 @@
 													<span
 														class="badge badge-sm {dutyColour[row.ownDuty]} font-semibold"
 														title={`${row.programmeCode} (eigener Studiengang): ${DUTY_LABELS[row.ownDuty]}`}
-														>{row.programmeCode}
-														{DUTY_SHORT[row.ownDuty]}<span class="sr-only"
-															>, eigener Studiengang, {DUTY_LABELS[row.ownDuty]}</span
-														></span
 													>
+														{row.programmeCode}
+														{DUTY_SHORT[row.ownDuty]}<span class="sr-only">
+															, eigener Studiengang, {DUTY_LABELS[row.ownDuty]}
+														</span>
+													</span>
 												</li>
 											{/if}
 											{#each row.alsoIn as other (other.code)}
@@ -323,11 +326,12 @@
 													<span
 														class="badge badge-sm {dutyColour[other.duty]}"
 														title={`${other.code}: ${DUTY_LABELS[other.duty]}`}
-														>{other.code}
-														{DUTY_SHORT[other.duty]}<span class="sr-only"
-															>, {DUTY_LABELS[other.duty]}</span
-														></span
 													>
+														{other.code}
+														{DUTY_SHORT[other.duty]}<span class="sr-only">
+															, {DUTY_LABELS[other.duty]}
+														</span>
+													</span>
 												</li>
 											{/each}
 										</ul>
@@ -407,8 +411,9 @@
 												{row.note.body}
 											</p>
 											<p class="text-base-content/80 text-xs">
-												{#if row.note.done}<span class="badge badge-success badge-sm">erledigt</span
-													>{/if}
+												{#if row.note.done}<span class="badge badge-success badge-sm">
+														erledigt
+													</span>{/if}
 												{formatMoment(row.note.updatedAt)}{row.note.updatedBy
 													? ` · ${row.note.updatedBy}`
 													: ''}

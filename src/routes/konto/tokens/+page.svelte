@@ -64,8 +64,9 @@
 		<p class="text-base-content/80 text-sm">
 			Für eigene Auswertungen gegen die Tallox-API — aus einem Skript, einem Notebook oder einem
 			Cronjob — und, mit einem Planungs-Token, auch zum Planen, etwa mit einem KI-Assistenten. Wie
-			man sie benutzt, steht in der <a class="link" href={resolve('/api-doku')}>API-Dokumentation</a
-			>.
+			man sie benutzt, steht in der <a class="link" href={resolve('/api-doku')}>
+				API-Dokumentation
+			</a>.
 		</p>
 	</div>
 

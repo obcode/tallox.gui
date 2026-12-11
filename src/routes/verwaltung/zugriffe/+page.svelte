@@ -42,10 +42,10 @@
 		<h1 class="text-2xl font-semibold">Zugriffe</h1>
 		<p class="text-base-content/80 text-sm">
 			Wer hat wann worauf zugegriffen — und wer wurde abgewiesen. Festgehalten wird die Operation
-			und welche Felder sie angefragt hat, <strong
-				>nie die Argumente, Variablen oder Antworten</strong
-			>. „Prof. Eins hat <span class="font-mono">myWishes</span> aufgerufen“ steht hier; was darin stand,
-			nicht. Einträge werden nach 90 Tagen gelöscht.
+			und welche Felder sie angefragt hat, <strong>
+				nie die Argumente, Variablen oder Antworten
+			</strong>. „Prof. Eins hat <span class="font-mono">myWishes</span> aufgerufen“ steht hier; was darin
+			stand, nicht. Einträge werden nach 90 Tagen gelöscht.
 		</p>
 	</div>
 

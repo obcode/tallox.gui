@@ -167,9 +167,9 @@
 										<tr>
 											<td class="font-medium">
 												{#if c === 0 && r === 0}
-													<a class="link" href={resolve('/module/[id]', { id: module.id })}
-														>{module.name}</a
-													>
+													<a class="link" href={resolve('/module/[id]', { id: module.id })}>
+														{module.name}
+													</a>
 													{#if module.projectBased}
 														<span class="badge badge-secondary badge-sm ml-1">PBLV</span>
 													{/if}

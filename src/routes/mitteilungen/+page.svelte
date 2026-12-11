@@ -55,9 +55,9 @@
 					<span class="text-base-content/90 text-sm">An</span>
 					<select name="audience" class="select select-bordered w-full" required>
 						{#each data.audiences as a (audienceKey(a))}
-							<option value={audienceKey(a)} selected={draft?.audienceKey === audienceKey(a)}
-								>{audienceLabel(a)}</option
-							>
+							<option value={audienceKey(a)} selected={draft?.audienceKey === audienceKey(a)}>
+								{audienceLabel(a)}
+							</option>
 						{/each}
 					</select>
 				</label>
@@ -98,9 +98,10 @@
 									e.preventDefault();
 								}
 							}}
-							>An {preview.recipientCount}
-							{preview.recipientCount === 1 ? 'Person' : 'Personen'} schicken</button
 						>
+							An {preview.recipientCount}
+							{preview.recipientCount === 1 ? 'Person' : 'Personen'} schicken
+						</button>
 					{/if}
 				</div>
 			</form>

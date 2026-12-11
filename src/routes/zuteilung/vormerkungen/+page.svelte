@@ -67,9 +67,9 @@
 					{#each data.rows as a (a.id)}
 						<tr>
 							<td>
-								<a class="link" href={resolve('/module/[id]', { id: a.module.id })}
-									>{a.module.name || 'Modul ohne Namen'}</a
-								>
+								<a class="link" href={resolve('/module/[id]', { id: a.module.id })}>
+									{a.module.name || 'Modul ohne Namen'}
+								</a>
 							</td>
 							<td>{a.programme.code}</td>
 							<td>{personLabel(a.person)}</td>

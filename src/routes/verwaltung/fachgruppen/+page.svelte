@@ -115,8 +115,10 @@
 					<button
 						type="submit"
 						class="btn btn-sm btn-primary w-full sm:w-auto"
-						disabled={!codeIsPlausible || newName.trim() === ''}>Anlegen</button
+						disabled={!codeIsPlausible || newName.trim() === ''}
 					>
+						Anlegen
+					</button>
 				</div>
 			</form>
 			<p class="text-base-content/80 text-sm">

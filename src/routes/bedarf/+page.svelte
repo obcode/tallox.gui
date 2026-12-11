@@ -1412,9 +1412,9 @@
 			-->
 			<p class="text-base-content/80 mt-2 text-sm">
 				Die gewählte Fachgruppe besetzt die Lehrveranstaltung auf der
-				<a class="link" href="{resolve('/zuteilung')}?semester={data.selected.semester}"
-					>Zuteilungsseite</a
-				>. Ohne Fachgruppe steht sie dort unter „ohne Fachgruppe“. Später umsortieren können die
+				<a class="link" href="{resolve('/zuteilung')}?semester={data.selected.semester}">
+					Zuteilungsseite
+				</a>. Ohne Fachgruppe steht sie dort unter „ohne Fachgruppe“. Später umsortieren können die
 				Fachgruppenleitungen und das Dekanat im
 				<a class="link" href={resolve('/module')}>Modulkatalog</a>.
 			</p>
@@ -1949,8 +1949,9 @@
 																<span
 																	class="badge badge-secondary badge-sm"
 																	title="Praxisbegleitende Lehrveranstaltung — wird zuletzt vergeben"
-																	>PBLV</span
 																>
+																	PBLV
+																</span>
 															{/if}
 															{#if basketLabel(row.module.dutyStatus, row.module.baskets)}
 																<span class="text-base-content/80 text-xs">
@@ -2380,8 +2381,10 @@
 														class="btn btn-xs join-item"
 														onclick={() => setTracks(row, draft(row).tracks - 1)}
 														disabled={!mayPlan}
-														aria-label="Ein Zug weniger für {moduleName(row.module)}">−</button
+														aria-label="Ein Zug weniger für {moduleName(row.module)}"
 													>
+														−
+													</button>
 													<input
 														type="number"
 														min="1"
@@ -2398,8 +2401,10 @@
 														class="btn btn-xs join-item"
 														onclick={() => setTracks(row, draft(row).tracks + 1)}
 														disabled={!mayPlan}
-														aria-label="Ein Zug mehr für {moduleName(row.module)}">+</button
+														aria-label="Ein Zug mehr für {moduleName(row.module)}"
 													>
+														+
+													</button>
 												</div>
 											</td>
 											<td>
@@ -2437,8 +2442,9 @@
 																		onclick={() => setGroups(row, i, draft(row).groups[i] - 1)}
 																		disabled={!mayPlan || covered}
 																		aria-label={groupLabel(row, letters, letter, 'weniger')}
-																		>−</button
 																	>
+																		−
+																	</button>
 																	<input
 																		type="number"
 																		min="0"
@@ -2458,8 +2464,10 @@
 																		class="btn btn-xs join-item"
 																		onclick={() => setGroups(row, i, draft(row).groups[i] + 1)}
 																		disabled={!mayPlan || covered}
-																		aria-label={groupLabel(row, letters, letter, 'mehr')}>+</button
+																		aria-label={groupLabel(row, letters, letter, 'mehr')}
 																	>
+																		+
+																	</button>
 																</div>
 															{/if}
 															{#if row.tracks[i]?.coveredBy}
@@ -2473,9 +2481,9 @@
 																<span class="badge badge-ghost badge-sm">Vorlesung geteilt</span>
 															{/if}
 															{#each row.tracks[i]?.covers ?? [] as covers, c (c)}
-																<span class="badge badge-outline badge-sm h-auto py-0.5 text-left"
-																	>{coversLabel(covers)}</span
-																>
+																<span class="badge badge-outline badge-sm h-auto py-0.5 text-left">
+																	{coversLabel(covers)}
+																</span>
 															{/each}
 															<!-- How the track is held. The same fields as on the
 															     assignment page; only a track whose fields differ from the

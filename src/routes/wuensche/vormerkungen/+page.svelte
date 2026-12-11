@@ -185,9 +185,9 @@
 						{#each group.rows as a (a.id)}
 							<tr>
 								<td>
-									<a class="link" href={resolve('/module/[id]', { id: a.module.id })}
-										>{a.module.name || 'Modul ohne Namen'}</a
-									>
+									<a class="link" href={resolve('/module/[id]', { id: a.module.id })}>
+										{a.module.name || 'Modul ohne Namen'}
+									</a>
 								</td>
 								<td>{a.programme.code}</td>
 								<td>
@@ -195,8 +195,9 @@
 								</td>
 								<td class="text-sm">{a.note}</td>
 								<td>
-									<span class={advanceStatusBadge(a.status)}>{ADVANCE_STATUS_LABELS[a.status]}</span
-									>
+									<span class={advanceStatusBadge(a.status)}>
+										{ADVANCE_STATUS_LABELS[a.status]}
+									</span>
 									<p class="text-base-content/80 mt-1 text-xs">
 										{advanceStatusHint(a.status, a.programme.code)}
 									</p>

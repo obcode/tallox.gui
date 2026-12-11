@@ -163,8 +163,9 @@
 									<a
 										class="link font-medium"
 										href={resolve('/module/[id]', { id: a.instance.module.id })}
-										>{a.instance.module.name}</a
 									>
+										{a.instance.module.name}
+									</a>
 									<!-- Which seminar, for an umbrella module taught many times a semester. -->
 									{#if a.instance.topic}
 										<span class="block">{a.instance.topic}</span>
@@ -211,9 +212,9 @@
 												/>
 												CiE
 											</label>
-											<noscript
-												><button type="submit" class="btn btn-xs">Speichern</button></noscript
-											>
+											<noscript>
+												<button type="submit" class="btn btn-xs">Speichern</button>
+											</noscript>
 										</form>
 										{#if !a.instance.cie && !closed && !finished.has(semester.code) && offeredCie.has(a.instance.id)}
 											<span class="text-base-content/80 mt-1 block text-xs">
