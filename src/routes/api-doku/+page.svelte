@@ -78,8 +78,9 @@
 				<code class="bg-base-200 rounded px-1 py-0.5 font-mono text-xs">{data.endpoint}</code>
 			</p>
 			<p class="text-base-content/80 mt-2 text-sm">
-				Nur im eduVPN erreichbar, wie die Oberfläche auch. Immer <span class="font-mono">POST</span
-				>, immer <span class="font-mono">Content-Type: application/json</span>.
+				Nur im eduVPN erreichbar, wie die Oberfläche auch. Immer <span class="font-mono">
+					POST
+				</span>, immer <span class="font-mono">Content-Type: application/json</span>.
 			</p>
 		</div>
 	</div>
@@ -155,10 +156,10 @@
 			und Felder, direkt aus dem Schema erzeugt, also nie veraltet.
 		</p>
 		<p class="text-base-content/80 mt-2 text-sm">
-			Dieselbe Schema-Datei hängt an jedem Release des Servers auf GitHub (<span class="font-mono"
-				>schema.graphql</span
-			>). Anders als die Introspection zeigt sie an jedem Feld, welche Tür, welcher Bereich und
-			welche Token-Art es braucht. Sie ist der Vertrag: Was ein Release entfernt, steht dort.
+			Dieselbe Schema-Datei hängt an jedem Release des Servers auf GitHub (<span class="font-mono">
+				schema.graphql
+			</span>). Anders als die Introspection zeigt sie an jedem Feld, welche Tür, welcher Bereich
+			und welche Token-Art es braucht. Sie ist der Vertrag: Was ein Release entfernt, steht dort.
 		</p>
 		<p class="text-base-content/80 mt-2 text-sm">
 			Das Schema ist außerdem per Introspection abfragbar. Editoren und Codegeneratoren finden damit

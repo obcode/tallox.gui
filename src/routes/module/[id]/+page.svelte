@@ -171,8 +171,9 @@
 							type="submit"
 							class="btn btn-sm btn-outline"
 							title="Du bekommst eine Mail, sobald dieses Modul in einem freigegebenen Bedarf steht. Klicken zum Abbestellen."
-							>🔔 Wird gemeldet</button
 						>
+							🔔 Wird gemeldet
+						</button>
 					</form>
 				{:else}
 					<form method="POST" action="?/bellOn" use:enhance>
@@ -180,8 +181,9 @@
 							type="submit"
 							class="btn btn-sm btn-ghost"
 							title="Eine Mail, sobald dieses Modul in einem Semester angeboten wird — also in einem freigegebenen Bedarf steht."
-							>🔕 Benachrichtigen, wenn angeboten</button
 						>
+							🔕 Benachrichtigen, wenn angeboten
+						</button>
 					</form>
 				{/if}
 			{/if}

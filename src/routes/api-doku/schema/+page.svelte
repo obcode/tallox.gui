@@ -13,14 +13,15 @@
 	<div>
 		<h1 class="text-2xl font-semibold">Schema-Referenz</h1>
 		<p class="text-base-content/80 text-sm">
-			Erzeugt aus der Schema-Datei des Servers, Version <span class="font-mono">{data.release}</span
-			>, nicht von Hand geschrieben — sie kann also nicht veralten. Zurück zur
+			Erzeugt aus der Schema-Datei des Servers, Version <span class="font-mono">
+				{data.release}
+			</span>, nicht von Hand geschrieben — sie kann also nicht veralten. Zurück zur
 			<a class="link" href={resolve('/api-doku')}>API-Dokumentation</a>.
 		</p>
 		<p class="text-base-content/80 mt-2 text-sm">
-			An jedem Feld steht, welche Tür es braucht: <span class="badge badge-outline badge-sm"
-				>nur Browser</span
-			>
+			An jedem Feld steht, welche Tür es braucht: <span class="badge badge-outline badge-sm">
+				nur Browser
+			</span>
 			antwortet keinem Token, <span class="badge badge-outline badge-sm">volle Reichweite</span> nur
 			dem Browser und einem Planungs-Token. Der Bereich, etwa
 			<span class="badge badge-ghost badge-sm font-mono">PLANNING · ändern</span>, ist der, den ein
@@ -65,8 +66,10 @@
 				{:else}
 					<p class="text-base-content/90 mt-2 text-sm">
 						{#each inlineSegments(block.text) as segment, part (part)}{#if segment.code}<code
-									class="bg-base-200 rounded px-1 font-mono text-xs">{segment.text}</code
-								>{:else}{segment.text}{/if}{/each}
+									class="bg-base-200 rounded px-1 font-mono text-xs"
+								>
+									{segment.text}
+								</code>{:else}{segment.text}{/if}{/each}
 					</p>
 				{/if}
 			{/each}
@@ -136,8 +139,9 @@
 												<div class="text-base-content/90 not-first:mt-2">
 													{#each inlineSegments(block.text) as segment, part (part)}{#if segment.code}<code
 																class="bg-base-200 rounded px-1 font-mono text-xs"
-																>{segment.text}</code
-															>{:else}{segment.text}{/if}{/each}
+															>
+																{segment.text}
+															</code>{:else}{segment.text}{/if}{/each}
 												</div>
 											{/if}
 										{/each}

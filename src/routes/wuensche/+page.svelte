@@ -381,11 +381,9 @@
 									{/if}
 									{#if closedReason}
 										<!-- The sentence with the repair stands once above the table. -->
-										<span class="badge badge-ghost badge-xs mt-1 align-middle" title={closedReason}
-											>{unreleasedReason
-												? 'Noch nicht freigegeben'
-												: 'Wunschrunde geschlossen'}</span
-										>
+										<span class="badge badge-ghost badge-xs mt-1 align-middle" title={closedReason}>
+											{unreleasedReason ? 'Noch nicht freigegeben' : 'Wunschrunde geschlossen'}
+										</span>
 									{/if}
 									{#if refusalsByInstance[cohort.instanceId]}
 										<!--
@@ -418,10 +416,10 @@
 			ein, was Du halten würdest, und wie gern.
 		</p>
 		<p class="text-base-content/80 mt-2 max-w-3xl text-sm">
-			<strong
-				>Was Du hier einträgst, sehen bis zur Veröffentlichung nur die zuständigen Leitungen und das
-				Dekanat</strong
-			> — die übrigen Kolleginnen und Kollegen auch nicht als Anzahl. Das ist der Zweck der Wunschphase:
+			<strong>
+				Was Du hier einträgst, sehen bis zur Veröffentlichung nur die zuständigen Leitungen und das
+				Dekanat
+			</strong> — die übrigen Kolleginnen und Kollegen auch nicht als Anzahl. Das ist der Zweck der Wunschphase:
 			niemand soll sich fragen müssen, ob ein Fach schon „besetzt“ ist, bevor man sich einträgt. Ab der
 			Veröffentlichung sieht das Kollegium, wer sich wo eingetragen hat, über die Schnittstelle auch mit
 			Stufe. Deine Notiz und wann Du Dich eingetragen hast, bleiben bei den Zuständigen.
@@ -702,14 +700,14 @@
 											<td class="font-medium">
 												{wishRowLabel(wish.instance)}
 												{#if wish.shareHours != null}
-													<span class="block text-xs font-normal"
-														>{shareLabel(wish.shareHours, wish.instance.teachingHours)}</span
-													>
+													<span class="block text-xs font-normal">
+														{shareLabel(wish.shareHours, wish.instance.teachingHours)}
+													</span>
 												{/if}
 												{#if wish.trackLimit != null}
-													<span class="block text-xs font-normal"
-														>{trackLimitLabel(wish.trackLimit)}</span
-													>
+													<span class="block text-xs font-normal">
+														{trackLimitLabel(wish.trackLimit)}
+													</span>
 												{/if}
 											</td>
 											<td>{WISH_PRIORITY_LABELS[wish.priority]}</td>

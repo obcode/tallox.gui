@@ -991,9 +991,9 @@
 				<ul class="mt-2 flex flex-col gap-1">
 					{#each gaps as instance (instance.id)}
 						<li class="text-sm">
-							<span class="font-mono font-medium"
-								>{withTopic(cohortLabel(instance), instance.topic)}</span
-							>
+							<span class="font-mono font-medium">
+								{withTopic(cohortLabel(instance), instance.topic)}
+							</span>
 							<span class="text-base-content/90">— {instance.module.name}</span>
 						</li>
 					{/each}
@@ -1018,15 +1018,16 @@
 				<ul class="mt-2 flex flex-col gap-1">
 					{#each toSettle as item (item.group.instance.id)}
 						<li class="text-sm">
-							<span class="font-mono font-medium"
-								>{withTopic(cohortLabel(item.group.instance), item.group.instance.topic)}</span
-							>
+							<span class="font-mono font-medium">
+								{withTopic(cohortLabel(item.group.instance), item.group.instance.topic)}
+							</span>
 							<span class="text-base-content/90">— {item.group.instance.module.name}:</span>
-							{#if item.contested}<span class="badge badge-warning badge-sm"
-									>mehrfach unbedingt</span
-								>{/if}
-							{#if item.onlyIfNeeded}<span class="badge badge-info badge-sm">nur notfalls</span
-								>{/if}
+							{#if item.contested}<span class="badge badge-warning badge-sm">
+									mehrfach unbedingt
+								</span>{/if}
+							{#if item.onlyIfNeeded}<span class="badge badge-info badge-sm">
+									nur notfalls
+								</span>{/if}
 						</li>
 					{/each}
 				</ul>
@@ -1062,8 +1063,9 @@
 				<div class="card-body">
 					<h2 class="card-title text-base">Nichts zu besetzen</h2>
 					<p>
-						Im Korb <strong>{data.selected.basket.programme} · {data.selected.basket.basket}</strong
-						>
+						Im Korb <strong>
+							{data.selected.basket.programme} · {data.selected.basket.basket}
+						</strong>
 						hat <strong>{data.group?.name ?? shownProgramme?.code ?? 'diese Auswahl'}</strong> mit dieser
 						Auswahl keine Instanz. Mit „alle“ bei „Korb“ stehen die übrigen wieder da.
 					</p>
@@ -1085,14 +1087,14 @@
 				<div class="card-body">
 					<h2 class="card-title text-base">Nichts zu besetzen</h2>
 					<p>
-						Für <strong
-							>{data.group?.name ?? shownProgramme?.code ?? 'Module ohne Fachgruppe'}</strong
-						>
+						Für <strong>
+							{data.group?.name ?? shownProgramme?.code ?? 'Module ohne Fachgruppe'}
+						</strong>
 						ist in diesem Semester keine Instanz mit Teilen angemeldet. Das ist eine Aussage über den
 						Bedarf, nicht über die Zuteilung — auf der
-						<a class="link" href="{resolve('/bedarf')}?semester={data.semester.code}"
-							>Bedarfsseite</a
-						>
+						<a class="link" href="{resolve('/bedarf')}?semester={data.semester.code}">
+							Bedarfsseite
+						</a>
 						steht, was angeboten wird.
 					</p>
 				</div>
@@ -1233,8 +1235,9 @@
 													<span
 														class="badge badge-secondary badge-sm ml-1 align-middle"
 														title="Praxisbegleitende Lehrveranstaltung — wird zuletzt vergeben"
-														>PBLV</span
 													>
+														PBLV
+													</span>
 												{/if}
 												<!-- Which parts the cohort's dropdown stands for. The server writes one
 											     choice onto all of them, and reading them out of the form is what lets
@@ -1253,22 +1256,26 @@
 												{#if showGaps && isWideOpen(wishesHere, held, own.length > 0)}
 													<span
 														class="badge badge-warning badge-sm mt-1 block w-fit"
-														title="Noch kein Wunsch und noch niemand eingeteilt">ganz offen</span
+														title="Noch kein Wunsch und noch niemand eingeteilt"
 													>
+														ganz offen
+													</span>
 												{/if}
 												{#if showGaps && isContested(wishesHere)}
 													<span
 														class="badge badge-warning badge-sm mt-1 block w-fit"
 														title="Mehrere haben sich mit „unbedingt“ eingetragen"
-														>mehrfach unbedingt</span
 													>
+														mehrfach unbedingt
+													</span>
 												{/if}
 												{#if showGaps && own.length > 0 && isOnlyIfNeeded(wishesHere, held)}
 													<span
 														class="badge badge-info badge-sm mt-1 block w-fit"
 														title="Alle Eintragungen sagen „notfalls“, und noch ist niemand eingeteilt"
-														>nur notfalls</span
 													>
+														nur notfalls
+													</span>
 												{/if}
 											</td>
 											<td class="align-top text-right whitespace-nowrap">
@@ -1326,8 +1333,9 @@
 																	wish.priority
 																]}"
 																data-priority={wish.priority}
-																>{wisherLabel(wish)} · {WISH_PRIORITY_LABELS[wish.priority]}</span
 															>
+																{wisherLabel(wish)} · {WISH_PRIORITY_LABELS[wish.priority]}
+															</span>
 														{/each}
 													</p>
 												{/if}
@@ -1338,10 +1346,11 @@
 															<span
 																class="badge {CONFIRMATION_BADGES[h.state]} badge-sm"
 																title={CONFIRMATION_HINTS[h.state]}
-																>{holders.length > 1 ? `${h.name}: ` : ''}{CONFIRMATION_LABELS[
-																	h.state
-																]}</span
 															>
+																{holders.length > 1 ? `${h.name}: ` : ''}{CONFIRMATION_LABELS[
+																	h.state
+																]}
+															</span>
 														{/each}
 													</p>
 												{/if}
@@ -1462,9 +1471,9 @@
 														</label>
 													</div>
 													{#if formatRefusal}
-														<span class="badge badge-error mt-1 whitespace-normal"
-															>{formatRefusal}</span
-														>
+														<span class="badge badge-error mt-1 whitespace-normal">
+															{formatRefusal}
+														</span>
 													{/if}
 												{/if}
 												<!-- Which seminar the cohort is, for an umbrella module planned as one cohort
@@ -1490,9 +1499,9 @@
 														disabled={!open}
 													/>
 													{#if topicRefusal}
-														<span class="badge badge-error mt-1 whitespace-normal"
-															>{topicRefusal}</span
-														>
+														<span class="badge badge-error mt-1 whitespace-normal">
+															{topicRefusal}
+														</span>
 													{/if}
 												{/if}
 											</td>
@@ -1576,8 +1585,9 @@
 															</select>
 														{/if}
 														{#if refusal}
-															<span class="badge badge-error mt-1 whitespace-normal">{refusal}</span
-															>
+															<span class="badge badge-error mt-1 whitespace-normal">
+																{refusal}
+															</span>
 														{/if}
 													</td>
 													<td>

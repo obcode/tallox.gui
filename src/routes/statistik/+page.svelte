@@ -107,9 +107,9 @@
 			<th class="text-right">Instanzen</th>
 			<th class="text-right">davon FWP</th>
 			<th class="text-right font-normal">
-				Vorjahr (zum Vergleich){#if data.previousCode}<span class="block text-xs"
-						>{semesterShortName(data.previousCode)}</span
-					>{/if}
+				Vorjahr (zum Vergleich){#if data.previousCode}<span class="block text-xs">
+						{semesterShortName(data.previousCode)}
+					</span>{/if}
 			</th>
 			<th class="text-right font-normal">Δ</th>
 		</tr>
@@ -263,16 +263,20 @@
 										class="link"
 										href={resolve(
 											`/bedarf?semester=${yearSemesters.winter}&studiengang=${row.programme.code}`
-										)}>{formatHours(row.winterHours)}</a
+										)}
 									>
+										{formatHours(row.winterHours)}
+									</a>
 								</td>
 								<td class="text-right tabular-nums">
 									<a
 										class="link"
 										href={resolve(
 											`/bedarf?semester=${yearSemesters.summer}&studiengang=${row.programme.code}`
-										)}>{formatHours(row.summerHours)}</a
+										)}
 									>
+										{formatHours(row.summerHours)}
+									</a>
 								</td>
 								<td class="text-right tabular-nums">
 									{#if row.remaining === null}

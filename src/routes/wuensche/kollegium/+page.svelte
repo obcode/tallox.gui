@@ -215,9 +215,9 @@
 												visibleLabels={false}
 												size="xs"
 											/>
-											<noscript
-												><button type="submit" class="btn btn-xs">Speichern</button></noscript
-											>
+											<noscript>
+												<button type="submit" class="btn btn-xs">Speichern</button>
+											</noscript>
 										</form>
 									{:else if row.stated}
 										{desiredRangeLabel(row.minHours!, row.maxHours!)}
@@ -245,9 +245,9 @@
 							</tr>
 						{:else}
 							<tr>
-								<td colspan="4" class="text-base-content/80 text-sm"
-									>Niemand passt zu diesem Filter.</td
-								>
+								<td colspan="4" class="text-base-content/80 text-sm">
+									Niemand passt zu diesem Filter.
+								</td>
 							</tr>
 						{/each}
 					</tbody>

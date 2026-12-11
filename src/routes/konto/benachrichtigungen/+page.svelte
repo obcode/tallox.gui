@@ -103,9 +103,9 @@
 							<td>{kindLabel(s.kind)}</td>
 							<td>
 								{#if s.module}
-									<a class="link" href={resolve('/module/[id]', { id: s.module.id })}
-										>{targetLabel(s)}</a
-									>
+									<a class="link" href={resolve('/module/[id]', { id: s.module.id })}>
+										{targetLabel(s)}
+									</a>
 								{:else}
 									{targetLabel(s)}
 								{/if}
@@ -133,8 +133,9 @@
 										type="submit"
 										class="btn btn-ghost btn-xs"
 										aria-label="Abo {kindLabel(s.kind)}, {targetLabel(s)} entfernen"
-										>Entfernen</button
 									>
+										Entfernen
+									</button>
 								</form>
 							</td>
 						</tr>
@@ -232,9 +233,9 @@
 			</label>
 			<button type="submit" class="btn btn-sm">Pausieren</button>
 			{#if paused}
-				<button type="submit" name="resume" value="1" formnovalidate class="btn btn-sm btn-ghost"
-					>Fortsetzen</button
-				>
+				<button type="submit" name="resume" value="1" formnovalidate class="btn btn-sm btn-ghost">
+					Fortsetzen
+				</button>
 			{/if}
 		</form>
 	</section>

@@ -299,9 +299,9 @@
 								: ''}"
 						>
 							<span class="flex items-center gap-2 text-sm">
-								<span class="badge badge-sm {statusBadge(run.status)}"
-									>{STATUS_LABELS[run.status]}</span
-								>
+								<span class="badge badge-sm {statusBadge(run.status)}">
+									{STATUS_LABELS[run.status]}
+								</span>
 								{when(run.startedAt)}
 							</span>
 							<span class="text-base-content/80 text-xs">
@@ -336,9 +336,9 @@
 								<tr>
 									<td>{KIND_LABELS[kind.kind]}</td>
 									<td>
-										<span class="badge badge-sm {statusBadge(kind.status)}"
-											>{STATUS_LABELS[kind.status]}</span
-										>
+										<span class="badge badge-sm {statusBadge(kind.status)}">
+											{STATUS_LABELS[kind.status]}
+										</span>
 										{#if kind.error}
 											<span class="text-base-content/80 text-xs">{kind.error}</span>
 										{/if}
@@ -390,10 +390,9 @@
 											{change.label ?? `${KIND_LABELS[change.kind]} #${change.zpaId}`}
 											<span class="text-base-content/80 text-xs">#{change.zpaId}</span>
 										</td>
-										<td
-											><span class="badge badge-ghost badge-sm">{CHANGE_LABELS[change.change]}</span
-											></td
-										>
+										<td>
+											<span class="badge badge-ghost badge-sm">{CHANGE_LABELS[change.change]}</span>
+										</td>
 										<td class="text-base-content/80 text-xs">
 											{change.changedKeys.join(', ') || '—'}
 										</td>

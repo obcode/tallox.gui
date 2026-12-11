@@ -40,11 +40,11 @@
 		<h1 class="text-2xl font-semibold">Ablauf der Einsatzplanung</h1>
 		<p class="text-base-content/80 max-w-3xl text-sm">
 			Der ganze Prozess Schritt für Schritt: wer etwas macht, wo, und was man dabei wissen muss. Was
-			davon für Dich gerade dran ist, steht kürzer auf der <a class="link" href={resolve('/')}
-				>Startseite</a
-			>; die Schritte der aktuellen Phase sind hier markiert. Kürzer und aus Sicht der Dozierenden
-			erklärt es die <a class="link" href={resolve('/einfuehrung')}>Einführung</a>. Welche Rollen Du
-			hast und wofür sie gelten, denn eine Rolle ohne Zuordnung darf nichts:
+			davon für Dich gerade dran ist, steht kürzer auf der <a class="link" href={resolve('/')}>
+				Startseite
+			</a>; die Schritte der aktuellen Phase sind hier markiert. Kürzer und aus Sicht der
+			Dozierenden erklärt es die <a class="link" href={resolve('/einfuehrung')}>Einführung</a>.
+			Welche Rollen Du hast und wofür sie gelten, denn eine Rolle ohne Zuordnung darf nichts:
 			<a class="link" href={resolve('/konto/rollen')}>Meine Rollen</a>.
 		</p>
 	</div>

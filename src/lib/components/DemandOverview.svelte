@@ -223,9 +223,9 @@
 											</span>
 										{/if}
 										{#each cohort.covers ?? [] as covered, i (i)}
-											<span class="badge badge-outline badge-sm h-auto py-0.5 text-left"
-												>{coversLabel(covered)}</span
-											>
+											<span class="badge badge-outline badge-sm h-auto py-0.5 text-left">
+												{coversLabel(covered)}
+											</span>
 										{/each}
 										<!--
 											And the case that previously had no display at all: the same module,
@@ -254,8 +254,9 @@
 										<a
 											class="link"
 											href="{resolve('/module/[id]', { id: row.module.id })}#split-instances"
-											>Modulseite</a
-										>.
+										>
+											Modulseite
+										</a>.
 									</span>
 								</p>
 							{/if}

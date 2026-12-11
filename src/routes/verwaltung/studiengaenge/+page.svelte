@@ -160,9 +160,9 @@
 													</option>
 												{/each}
 											</select>
-											<noscript
-												><button type="submit" class="btn btn-xs">Speichern</button></noscript
-											>
+											<noscript>
+												<button type="submit" class="btn btn-xs">Speichern</button>
+											</noscript>
 										</form>
 									{:else if programme.degree}
 										{DEGREE_LABELS[programme.degree]}
@@ -220,9 +220,9 @@
 													class="input input-xs w-20 text-right tabular-nums"
 												/>
 												<!-- Saved on leaving the field or Enter; the button is for no JavaScript. -->
-												<noscript
-													><button type="submit" class="btn btn-xs">Speichern</button></noscript
-												>
+												<noscript>
+													<button type="submit" class="btn btn-xs">Speichern</button>
+												</noscript>
 											</form>
 										{:else}
 											<span class="tabular-nums">

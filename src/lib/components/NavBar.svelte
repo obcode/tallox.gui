@@ -186,9 +186,9 @@
 						{#if remoteUser}
 							<span aria-hidden="true">👤</span>{remoteDisplayname ?? remoteUser}
 						{:else}
-							<span class="badge badge-warning badge-sm"
-								><span aria-hidden="true">🔓</span> anonym</span
-							>
+							<span class="badge badge-warning badge-sm">
+								<span aria-hidden="true">🔓</span> anonym
+							</span>
 						{/if}
 					</li>
 

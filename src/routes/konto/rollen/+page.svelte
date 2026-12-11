@@ -64,9 +64,10 @@
 		</p>
 		<p class="text-base-content/80 mt-2 max-w-3xl text-sm">
 			Eine Rolle allein ist selten die ganze Auskunft: Studiengangsleitung gilt für bestimmte
-			Studiengänge, Fachgruppenleitung für bestimmte Fachgruppen. <strong
-				>Ohne Zuordnung darf eine solche Rolle nichts</strong
-			> — nicht alles. Wenn also eine Seite leer bleibt, die voll sein müsste, steht die Erklärung hier.
+			Studiengänge, Fachgruppenleitung für bestimmte Fachgruppen. <strong>
+				Ohne Zuordnung darf eine solche Rolle nichts
+			</strong> — nicht alles. Wenn also eine Seite leer bleibt, die voll sein müsste, steht die Erklärung
+			hier.
 		</p>
 	</div>
 
@@ -130,11 +131,11 @@
 		<div class="border-base-300 bg-base-100 rounded-lg border p-4">
 			<h2 class="font-medium">Geleitete Fachgruppen</h2>
 			<p class="text-base-content/80 mt-1 max-w-3xl text-sm">
-				Deren Instanzen besetzt Du auf der <a class="link" href={resolve('/zuteilung')}
-					>Zuteilungsseite</a
-				>, dort öffnest und schließt Du ihre Wunschrunde, und die Wünsche auf ihren Modulen siehst
-				Du schon <strong>vor</strong> der Veröffentlichung. Module dieser Fachgruppen zuordnen
-				kannst Du im <a class="link" href={resolve('/module')}>Modulkatalog</a>.
+				Deren Instanzen besetzt Du auf der <a class="link" href={resolve('/zuteilung')}>
+					Zuteilungsseite
+				</a>, dort öffnest und schließt Du ihre Wunschrunde, und die Wünsche auf ihren Modulen
+				siehst Du schon <strong>vor</strong> der Veröffentlichung. Module dieser Fachgruppen
+				zuordnen kannst Du im <a class="link" href={resolve('/module')}>Modulkatalog</a>.
 			</p>
 			<ul class="mt-2 flex flex-col gap-1">
 				{#each led as group (group.id)}

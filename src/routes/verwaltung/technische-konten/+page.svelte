@@ -42,10 +42,10 @@
 		<p class="text-base-content/80 text-sm">
 			Für ein anderes System, das Daten aus Tallox abruft — etwa die Stundenplanung im ZPA, die den
 			Stand eines Semesters übernimmt. Ein technisches Konto ist keine Person: Es kann sich nicht
-			anmelden, hat keine Rollen und bekommt keine Mails. Seine Tokens lesen nur den Export (<code
-				>zpaExport</code
-			>) und sonst nichts: Bedarf und, nach der Veröffentlichung, die Zuteilungen; nie Wünsche oder
-			SWS-Angaben aus dem Kollegium. Persönliche Tokens stehen unter
+			anmelden, hat keine Rollen und bekommt keine Mails. Seine Tokens lesen nur den Export (<code>
+				zpaExport
+			</code>) und sonst nichts: Bedarf und, nach der Veröffentlichung, die Zuteilungen; nie Wünsche
+			oder SWS-Angaben aus dem Kollegium. Persönliche Tokens stehen unter
 			<a class="link" href={resolve('/konto/tokens')}>Tokens</a>.
 		</p>
 	</div>
@@ -155,9 +155,9 @@
 							max="365"
 							placeholder="unbefristet"
 						/>
-						<span class="text-base-content/80 text-xs"
-							>Leer lassen: unbefristet. Sonst 1 bis 365.</span
-						>
+						<span class="text-base-content/80 text-xs">
+							Leer lassen: unbefristet. Sonst 1 bis 365.
+						</span>
 					</label>
 					<button class="btn btn-primary self-end">Token anlegen</button>
 				</form>
@@ -187,9 +187,9 @@
 										</td>
 										<td class="text-base-content/90">{describeScopes(token.scopes)}</td>
 										<td>
-											<span class="badge badge-sm {STATUS_BADGE[status]}"
-												>{STATUS_LABEL[status]}</span
-											>
+											<span class="badge badge-sm {STATUS_BADGE[status]}">
+												{STATUS_LABEL[status]}
+											</span>
 										</td>
 										<td class="whitespace-nowrap">
 											{formatExpiry(token.expiresAt)}

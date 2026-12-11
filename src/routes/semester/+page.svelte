@@ -110,9 +110,9 @@
 					nicht
 				{:else if semester.desiredHoursFrozenAt}
 					seit {formatMoment(semester.desiredHoursFrozenAt)} — Korrekturen unter
-					<a class="link" href="{resolve('/wuensche/kollegium')}?semester={semester.code}"
-						>SWS im Kollegium</a
-					>
+					<a class="link" href="{resolve('/wuensche/kollegium')}?semester={semester.code}">
+						SWS im Kollegium
+					</a>
 				{:else}
 					— alle können ihre Angabe noch ändern
 				{/if}

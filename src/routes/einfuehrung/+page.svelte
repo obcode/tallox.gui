@@ -23,9 +23,9 @@
 		<h1 class="text-2xl font-semibold">Einführung in Tallox</h1>
 		<p class="text-base-content/80 max-w-3xl text-sm">
 			Wozu es Tallox gibt, was es verspricht, wie ein Semester abläuft und was Du dabei tust. Den
-			ganzen Prozess für alle Rollen beschreibt der <a class="link" href={resolve('/ablauf')}
-				>Ablauf der Einsatzplanung</a
-			>.
+			ganzen Prozess für alle Rollen beschreibt der <a class="link" href={resolve('/ablauf')}>
+				Ablauf der Einsatzplanung
+			</a>.
 		</p>
 	</div>
 
@@ -193,9 +193,9 @@
 					<li>
 						Fehlt etwas, stimmt etwas nicht, oder bleibt eine Frage offen:
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a class="link" href={data.feedbackUrl} target="_blank" rel="noopener noreferrer"
-							>Feedback</a
-						>
+						<a class="link" href={data.feedbackUrl} target="_blank" rel="noopener noreferrer">
+							Feedback
+						</a>
 						(💬 oben in der Leiste) führt zu den Anliegen der Fakultät. Dort schreibst Du mit Deiner HM-Kennung
 						einen Fehler, einen Wunsch oder eine Frage auf und bekommst eine Rückmeldung.
 					</li>

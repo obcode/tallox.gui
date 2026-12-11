@@ -279,9 +279,9 @@
 		{/if}
 		{#if data.modulesWithoutSubjectGroup > 0}
 			<span>
-				<span class="badge badge-warning badge-sm align-middle"
-					>{data.modulesWithoutSubjectGroup}</span
-				>
+				<span class="badge badge-warning badge-sm align-middle">
+					{data.modulesWithoutSubjectGroup}
+				</span>
 				Module im Katalog ohne Fachgruppe
 			</span>
 		{/if}
@@ -466,9 +466,9 @@
 											{DUTY_LABELS[module.dutyStatus]}
 										</span>
 										{#if module.projectBased}
-											<span class="badge badge-secondary badge-sm" title="wird zuletzt vergeben"
-												>PBLV</span
-											>
+											<span class="badge badge-secondary badge-sm" title="wird zuletzt vergeben">
+												PBLV
+											</span>
 										{/if}
 										{#if basketLabel(module.dutyStatus, module.baskets)}
 											<span class="text-base-content/80 block text-xs">
@@ -496,9 +496,9 @@
 							<td class="text-base-content/90">
 								{COURSE_TYPE_LABELS[module.courseType]}
 								{#if module.contactHoursPerWeek != null}
-									<span class="text-base-content/80"
-										>, {contactHoursLabel(module.contactHoursPerWeek, module.semesterSpan)}</span
-									>
+									<span class="text-base-content/80">
+										, {contactHoursLabel(module.contactHoursPerWeek, module.semesterSpan)}
+									</span>
 								{/if}
 							</td>
 							<td>

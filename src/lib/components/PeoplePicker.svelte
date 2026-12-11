@@ -110,7 +110,7 @@
 			<span class="badge badge-ghost badge-sm align-middle">gespeichert</span>
 		{/if}
 	</p>
-	<noscript
-		><button type="submit" class="btn btn-sm self-start">{legend} speichern</button></noscript
-	>
+	<noscript>
+		<button type="submit" class="btn btn-sm self-start">{legend} speichern</button>
+	</noscript>
 </form>

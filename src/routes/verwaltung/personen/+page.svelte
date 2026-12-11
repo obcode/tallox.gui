@@ -156,16 +156,20 @@
 				value="zpa"
 				role="tab"
 				class="tab {data.view === 'zpa' ? 'tab-active' : ''}"
-				aria-selected={data.view === 'zpa'}>Aus dem ZPA</button
+				aria-selected={data.view === 'zpa'}
 			>
+				Aus dem ZPA
+			</button>
 			<button
 				type="submit"
 				name="ansicht"
 				value="konten"
 				role="tab"
 				class="tab {data.view === 'konten' ? 'tab-active' : ''}"
-				aria-selected={data.view === 'konten'}>Alle Konten</button
+				aria-selected={data.view === 'konten'}
 			>
+				Alle Konten
+			</button>
 		</div>
 	</form>
 
@@ -636,9 +640,9 @@
 								{:else}
 									<div class="flex flex-wrap gap-1">
 										{#each sortRoles(person.roles) as role (role)}
-											<span class="badge badge-ghost badge-sm"
-												>{ROLE_LABELS[role as keyof typeof ROLE_LABELS] ?? role}</span
-											>
+											<span class="badge badge-ghost badge-sm">
+												{ROLE_LABELS[role as keyof typeof ROLE_LABELS] ?? role}
+											</span>
 										{/each}
 										{#if person.roles.includes('PROGRAMME_LEAD')}
 											{#if person.programmes.length > 0}
@@ -657,9 +661,12 @@
 										{#if person.roles.includes('PARTNER_READER')}
 											{#if person.partnerProgrammes.length > 0}
 												{#each person.partnerProgrammes as programme (programme.code)}
-													<span class="badge badge-ghost badge-sm" title="liest als Partnerfakultät"
-														>{programme.code} (Partner)</span
+													<span
+														class="badge badge-ghost badge-sm"
+														title="liest als Partnerfakultät"
 													>
+														{programme.code} (Partner)
+													</span>
 												{/each}
 											{:else}
 												<span
@@ -827,9 +834,9 @@
 											</fieldset>
 
 											<noscript>
-												<button type="submit" class="btn btn-sm"
-													>Partner-Studiengänge speichern</button
-												>
+												<button type="submit" class="btn btn-sm">
+													Partner-Studiengänge speichern
+												</button>
 											</noscript>
 										</form>
 									{/if}
