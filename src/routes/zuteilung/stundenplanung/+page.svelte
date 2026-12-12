@@ -11,6 +11,8 @@
 	import type { DutyStatus } from '#lib/gql/__generated__/graphql.ts';
 	import {
 		DUTY_SHORT,
+		MARKED_KINDS,
+		TEACHER_MARKS,
 		hasOpenNote,
 		hiddenRowsKey,
 		parseHiddenRows,
@@ -33,7 +35,8 @@
 			data.instances,
 			data.assignments,
 			data.timetable?.transfers ?? [],
-			data.timetable?.notes ?? []
+			data.timetable?.notes ?? [],
+			data.teachers
 		)
 	);
 	const openNotes = $derived(rows.filter(hasOpenNote).length);
@@ -205,6 +208,20 @@
 			{/each}
 		</p>
 
+		<p
+			class="text-base-content/80 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+			data-testid="timetable-teacher-legend"
+		>
+			<span>Lehrende laut ZPA, ohne Markierung Professuren der FK07:</span>
+			{#each MARKED_KINDS as kind (kind)}
+				{@const mark = TEACHER_MARKS[kind]}
+				{#if mark}
+					<span class="badge badge-sm {mark.colour}">{mark.short}</span>
+					<span>{mark.label}</span>
+				{/if}
+			{/each}
+		</p>
+
 		{#if rows.length === 0}
 			<p class="text-base-content/80 text-sm">In diesem Semester ist nichts geplant.</p>
 		{:else if shown.length === 0}
@@ -279,7 +296,24 @@
 													{/if}
 													{#if part.holder}
 														<span>{part.holder}</span>
+														{#if part.holderMark}
+															<span
+																class="badge badge-sm {part.holderMark.colour}"
+																title={part.holderMark.title}
+																data-testid="teacher-mark"
+															>
+																{part.holderMark.short}<span class="sr-only">
+																	, {part.holderMark.title}
+																</span>
+															</span>
+														{/if}
 														<CopyButton text={part.holder} label={part.holder} />
+														{#if part.holderMail}
+															<span class="inline-flex items-center" data-testid="teacher-mail">
+																<span class="text-base-content/80 text-xs">Mail</span>
+																<CopyButton text={part.holderMail} label={part.holderMail} />
+															</span>
+														{/if}
 													{:else}
 														<span class="badge badge-warning badge-sm">nicht besetzt</span>
 													{/if}

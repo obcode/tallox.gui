@@ -102,7 +102,17 @@ const TimetableDocument = graphql(`
 			}
 			assignee {
 				name
+				teacherId
+				mail
 			}
+		}
+		# Who is a lecturer on contract or from another faculty: the marker beside a name. The
+		# list every account reads; joined to the assignments by id or address in timetable.ts.
+		teachers(includeInactive: true) @include(if: $withSemester) {
+			id
+			mail
+			kind
+			faculty
 		}
 	}
 `);
@@ -159,7 +169,8 @@ export const load: PageServerLoad = async ({ url }) => {
 		semesters: data.semesters,
 		timetable: data.timetable ?? null,
 		instances: data.courseInstances ?? [],
-		assignments: data.assignments ?? []
+		assignments: data.assignments ?? [],
+		teachers: data.teachers ?? []
 	};
 };
 
