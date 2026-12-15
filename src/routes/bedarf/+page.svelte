@@ -401,6 +401,9 @@
 				code: ''
 			};
 		}
+		if (showResult && form && 'withdrawnTrack' in form && form.withdrawnTrack) {
+			return { badge: 'success', label: 'Zurückgezogen', text: form.withdrawnTrack, code: '' };
+		}
 		if (showResult && form && 'adopted' in form && form.adopted) {
 			return {
 				badge: 'success',
@@ -496,6 +499,20 @@
 		const timer = setTimeout(() => (showResult = false), 5000);
 		return () => clearTimeout(timer);
 	});
+
+	/**
+	 * Closes every open „zurückziehen“ confirmation after one was answered.
+	 *
+	 * The rows' <details> are rendered per track index, so after C went the element that asked
+	 * about C would stand open beside D — a question nobody asked about D.
+	 */
+	function closeWithdrawConfirmations() {
+		for (const el of document.querySelectorAll<HTMLDetailsElement>(
+			'details[data-withdraw-track][open]'
+		)) {
+			el.open = false;
+		}
+	}
 
 	/**
 	 * The module whose split is being corrected, if any.
@@ -1646,6 +1663,18 @@
 		<form method="POST" action="?/applySplit" id="split-apply" use:enhance>
 			<input type="hidden" name="dryRun" value="1" />
 		</form>
+		<!-- What the rows' „Zug … zurückziehen“ buttons submit, for the same reason: only the
+		     pressed button's instance id travels, never the table's draft. -->
+		<form
+			method="POST"
+			action="?/withdrawTrack"
+			id="withdraw-track"
+			use:enhance={() =>
+				async ({ update }) => {
+					await update();
+					closeWithdrawConfirmations();
+				}}
+		></form>
 	{/if}
 
 	{#if !chosen}
@@ -2524,6 +2553,64 @@
 																	{coversLabel(covers)}
 																</span>
 															{/each}
+															<!--
+																Withdraw exactly this track. Only a saved one, of a module with
+																several, and only while the row has nothing unsaved: the button
+																goes to its own form, and a pending „−“ or group change in the
+																same row would be saved over by the reload, or save the wrong
+																letter. A <details> asks first, because this page works without
+																JavaScript and confirm() does not. The confirmation repeats no
+																text of the row: a closed menu still counts for getByText.
+															-->
+															{#if mayPlan && row.planned && letters.length > 1 && row.tracks[i]?.instanceId}
+																{@const label = cohortLabel(
+																	data.selected.programme,
+																	yearOf(row),
+																	letter
+																)}
+																{#if edits[row.module.id]}
+																	<button
+																		type="button"
+																		class="btn btn-ghost btn-xs"
+																		disabled
+																		aria-label="Zug {label} von {moduleName(
+																			row.module
+																		)} zurückziehen — erst die Änderungen speichern"
+																		title="Erst die Änderungen in dieser Zeile speichern"
+																	>
+																		zurückziehen
+																	</button>
+																{:else}
+																	<details data-withdraw-track>
+																		<summary
+																			class="btn btn-ghost btn-xs"
+																			aria-label="Zug {label} von {moduleName(
+																				row.module
+																			)} zurückziehen"
+																		>
+																			zurückziehen
+																		</summary>
+																		<div
+																			class="border-base-300 bg-base-200 mt-1 flex max-w-xs flex-col gap-2 rounded border p-2 text-xs whitespace-normal"
+																		>
+																			<p>
+																				Nur dieser Zug fällt weg. Die anderen behalten Buchstaben,
+																				Thema und Besetzung; Wünsche gehen auf einen anderen Zug
+																				über.
+																			</p>
+																			<button
+																				type="submit"
+																				form="withdraw-track"
+																				name="instanceId"
+																				value={row.tracks[i].instanceId}
+																				class="btn btn-error btn-xs self-start"
+																			>
+																				Ja, diesen Zug zurückziehen
+																			</button>
+																		</div>
+																	</details>
+																{/if}
+															{/if}
 															<!-- How the track is held. The same fields as on the
 															     assignment page; only a track whose fields differ from the
 															     initial values sent along is saved. -->

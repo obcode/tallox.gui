@@ -1,8 +1,14 @@
-import { wishedRefusals, withDroppedWishes } from '#lib/demandRefusals.ts';
+import {
+	trackWithdrawalRefusal,
+	trackWithdrawnLine,
+	wishedRefusals,
+	withDroppedWishes
+} from '#lib/demandRefusals.ts';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { ALL_PART_KINDS, frequenciesForTerm, localCourseGroupOptions } from '#lib/catalogue.ts';
 import {
 	cieChangesAroundFormat,
+	cohortLabel,
 	formatChanges,
 	previousComparableSemester,
 	topicChanges,
@@ -429,6 +435,32 @@ const SetReviewCompleteDocument = graphql(`
 		setReviewComplete(semester: $semester, programme: $programme, complete: $complete) {
 			completedAt
 		}
+	}
+`);
+
+/**
+ * The track a „zurückziehen“ is about, read before it goes, so that the answer can say which one
+ * it was — afterwards there is nothing left to read.
+ */
+const TrackToWithdrawDocument = graphql(`
+	query TrackToWithdraw($id: ID!) {
+		courseInstance(id: $id) {
+			id
+			track
+			programmeSemester
+			programme {
+				code
+			}
+			module {
+				name
+			}
+		}
+	}
+`);
+
+const WithdrawTrackDocument = graphql(`
+	mutation WithdrawTrackFromTable($id: ID!) {
+		withdrawCourseInstance(id: $id)
 	}
 `);
 
@@ -1070,6 +1102,48 @@ export const actions: Actions = {
 			return fail(400, refusalFor(err));
 		}
 		return { shared: id };
+	},
+
+	/**
+	 * Withdraw one chosen track of a module with several, from the row it is in.
+	 *
+	 * `withdrawCourseInstance` rather than a save with one track fewer: a save can only say how
+	 * many tracks there are, and fewer means the last letters go. Here the others keep their
+	 * letter, topic and whoever holds them, and a later „+“ fills the gap. The backend hands the
+	 * track's wishes and a lecture it holds for the others to a remaining track.
+	 *
+	 * A form of its own (`withdraw-track`), so the table's draft does not travel along.
+	 */
+	withdrawTrack: async ({ request }) => {
+		const form = await request.formData();
+		const id = String(form.get('instanceId') ?? '');
+
+		let subject;
+		try {
+			subject = (await backendRequest(TrackToWithdrawDocument, { id })).courseInstance;
+		} catch (err) {
+			return fail(400, refusalFor(err));
+		}
+		if (!subject) {
+			return fail(404, {
+				error: 'Diesen Zug gibt es nicht mehr. Lade die Seite neu.',
+				code: 'INSTANCE_NOT_FOUND',
+				generic: false
+			});
+		}
+		const label = cohortLabel(subject.programme.code, subject.programmeSemester, subject.track);
+
+		try {
+			await backendRequest(WithdrawTrackDocument, { id });
+		} catch (err) {
+			const refusal = refusalFor(err);
+			if (refusal.generic) return fail(400, refusal);
+			return fail(400, {
+				...refusal,
+				error: trackWithdrawalRefusal(refusal.code, refusal.error, label, subject.module.name)
+			});
+		}
+		return { withdrawnTrack: trackWithdrawnLine(label, subject.module.name) };
 	},
 
 	/**

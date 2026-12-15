@@ -712,6 +712,102 @@ test.describe('the demand table', () => {
 		await expect(page.getByRole('row', { name: /E2E Sammelseminar/ })).toHaveCount(2);
 	});
 
+	// One chosen track out of the middle, not only the last one: „−“ takes the last letter, and a
+	// seminar with many tracks needs to lose C and keep D as it is. The letters do not move up, a
+	// track somebody holds is refused with the repair, and „+“ fills the gap again.
+	test('withdraws one chosen track, and the others keep their letter, topic and assignee', async ({
+		asPersona,
+		checkA11y
+	}) => {
+		const name = 'E2E Seminar mit Lücke';
+		const moduleOf = `(SELECT id FROM module WHERE name = ${quoted(name)} AND source = 'LOCAL')`;
+		const page = await asPersona(PERSONAS.vier);
+		await gotoRendered(page, DEMAND_URL);
+
+		await page.getByText('Eigene Lehrveranstaltung oder FWP-Platzhalter anlegen').click();
+		await page.getByRole('textbox', { name: 'Name' }).fill(name);
+		await page.getByRole('button', { name: 'Anlegen und anmelden' }).click();
+
+		const row = () => page.getByRole('row', { name: new RegExp(name) });
+		const planned = page.waitForResponse(
+			(r) => r.request().method() === 'POST' && r.url().includes('/plan'),
+			{ timeout: 15_000 }
+		);
+		await row()
+			.getByRole('spinbutton', { name: /^Züge von/ })
+			.fill('4');
+		await planned;
+
+		try {
+			// A topic on every track and somebody on B's first part, set in the database: how they
+			// got there is other tests' business, that they survive is this one's.
+			runSql(
+				`UPDATE course_instance SET topic = 'Thema ' || track WHERE module_id = ${moduleOf};
+				 INSERT INTO assignment (instance_part_id, person_id)
+				 SELECT ip.id, p.id FROM instance_part ip
+				   JOIN course_instance c ON c.id = ip.course_instance_id, person p
+				  WHERE c.module_id = ${moduleOf} AND c.track = 'B' AND p.mail = 'dekanat@example.org'
+				  ORDER BY ip.position LIMIT 1;`,
+				'topics on the tracks and somebody on track B'
+			);
+			await gotoRendered(page, DEMAND_URL);
+
+			const topic = (track: string) =>
+				row().getByRole('textbox', { name: `Thema von ${name} in E2E?${track}` });
+			await expect(topic('C')).toHaveValue('Thema C');
+
+			// Asks first, without JavaScript's confirm().
+			await row().getByLabel(`Zug E2E?C von ${name} zurückziehen`, { exact: true }).click();
+			const confirm = row().getByRole('button', { name: 'Ja, diesen Zug zurückziehen' });
+			await expect(confirm).toBeVisible();
+			await checkA11y(page);
+			await confirm.click();
+
+			await expect(page.getByText(`E2E?C (${name}) ist zurückgezogen`)).toBeVisible({
+				timeout: 15_000
+			});
+			await expect(topic('C')).toHaveCount(0);
+			// The question about C does not stay open beside D, which now sits where C was.
+			await expect(row().getByRole('button', { name: 'Ja, diesen Zug zurückziehen' })).toHaveCount(
+				0
+			);
+			for (const track of ['A', 'B', 'D']) {
+				await expect(topic(track)).toHaveValue(`Thema ${track}`);
+			}
+			await expect(row().getByRole('spinbutton', { name: /^Züge von/ })).toHaveValue('3');
+
+			// B is held by somebody: refused, with the repair, and nothing moves.
+			await row().getByLabel(`Zug E2E?B von ${name} zurückziehen`, { exact: true }).click();
+			await row().getByRole('button', { name: 'Ja, diesen Zug zurückziehen' }).click();
+			await expect(page.getByText(/E2E\?B .* wurde nicht zurückgezogen/)).toBeVisible({
+				timeout: 15_000
+			});
+			await expect(page.getByText(/Löse zuerst die Zuteilung/)).toBeVisible();
+			await expect(topic('B')).toHaveValue('Thema B');
+
+			// „+“ fills the gap: C comes back empty, D keeps its topic.
+			const again = page.waitForResponse(
+				(r) => r.request().method() === 'POST' && r.url().includes('/plan'),
+				{ timeout: 15_000 }
+			);
+			await row()
+				.getByRole('button', { name: `Ein Zug mehr für ${name}` })
+				.click();
+			await again;
+			await gotoRendered(page, DEMAND_URL);
+			await expect(topic('C')).toHaveValue('');
+			await expect(topic('D')).toHaveValue('Thema D');
+		} finally {
+			runSql(
+				`DELETE FROM assignment WHERE instance_part_id IN
+				   (SELECT ip.id FROM instance_part ip
+				      JOIN course_instance c ON c.id = ip.course_instance_id
+				     WHERE c.module_id = ${moduleOf});`,
+				'taking track B off again'
+			);
+		}
+	});
+
 	// The hole this whole round of feedback uncovered, walked end to end.
 	//
 	// A locally created course is how a short-notice FWP is declared, and it arrives in **no**

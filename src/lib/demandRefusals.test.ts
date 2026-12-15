@@ -3,6 +3,8 @@ import {
 	refusalLine,
 	refusalSummary,
 	refusedModules,
+	trackWithdrawalRefusal,
+	trackWithdrawnLine,
 	wishedRefusals,
 	withDroppedWishes
 } from './demandRefusals';
@@ -70,5 +72,42 @@ describe('refusal wording', () => {
 	});
 	it('never counts', () => {
 		expect(refusalSummary([{ ...wished, moduleName: 'Platzhalter' }, assigned])).not.toMatch(/\d/);
+	});
+});
+
+describe('trackWithdrawalRefusal', () => {
+	it('names the assignment as the reason a single track stays, and the repair', () => {
+		const line = trackWithdrawalRefusal(
+			'INSTANCE_IN_USE',
+			'diese Instanz kann nicht mehr zurückgezogen werden, es hängt bereits etwas daran',
+			'IF2C',
+			'Softwareentwicklung II'
+		);
+		expect(line).toContain('IF2C (Softwareentwicklung II) wurde nicht zurückgezogen');
+		expect(line).toContain('Löse zuerst die Zuteilung');
+	});
+
+	it('passes any other sentence through after the track', () => {
+		expect(
+			trackWithdrawalRefusal(
+				'DEMAND_PHASE_CLOSED',
+				'das Semester ist abgeschlossen',
+				'IF2C',
+				'SE II'
+			)
+		).toBe('IF2C (SE II) wurde nicht zurückgezogen: das Semester ist abgeschlossen');
+	});
+
+	it('counts nothing', () => {
+		const line = trackWithdrawalRefusal('INSTANCE_IN_USE', '', 'IF2C', 'SE II');
+		expect(line).not.toMatch(/\d+ (Wünsche|Personen|Kolleg)/);
+	});
+});
+
+describe('trackWithdrawnLine', () => {
+	it('says which track went and that the others stay', () => {
+		expect(trackWithdrawnLine('IF2C', 'SE II')).toBe(
+			'IF2C (SE II) ist zurückgezogen. Die anderen Züge bleiben, wie sie sind.'
+		);
 	});
 });
