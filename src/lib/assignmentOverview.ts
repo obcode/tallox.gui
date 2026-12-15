@@ -6,7 +6,7 @@ import {
 	firstOf,
 	type CohortOrder
 } from '#lib/basket.ts';
-import { cohortLabel } from '#lib/demand.ts';
+import { cohortLabel, coverageHostLabel } from '#lib/demand.ts';
 
 /** An instance as the overview asks for it. */
 export type OverviewInstance = {
@@ -30,6 +30,8 @@ export type OverviewInstance = {
 	/** Set when another programme's cohort holds this one's teaching. */
 	coveredBy?: {
 		acceptedAt?: string | null;
+		allTracks?: boolean | null;
+		tracks?: readonly string[] | null;
 		instance: { track: string; programmeSemester?: number | null; programme: { code: string } };
 	} | null;
 };
@@ -121,11 +123,11 @@ export function assignmentOverview(
 			programme.modules.push(module);
 		}
 		module.hours += instance.teachingHours ?? 0;
-		const host = instance.coveredBy?.acceptedAt ? instance.coveredBy.instance : null;
+		const host = instance.coveredBy?.acceptedAt ? instance.coveredBy : null;
 		module.cohorts.push({
 			instanceId: instance.id,
 			label: cohortLabel(p.code, instance.programmeSemester, instance.track),
-			heldWith: host ? cohortLabel(host.programme.code, host.programmeSemester, host.track) : null,
+			heldWith: host ? coverageHostLabel(host) : null,
 			rows: instance.parts.map((part) => ({
 				partId: part.id,
 				kind: part.kind,

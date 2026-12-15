@@ -98,6 +98,10 @@ export function borrowedFromLabel(
  */
 export type CoverageLike = {
 	acceptedAt?: string | null;
+	/** A pool: every cohort of the holding programme, not only `instance`. */
+	allTracks?: boolean | null;
+	/** The holding programme's cohorts the link spans, by letter. */
+	tracks?: readonly string[] | null;
 	instance: {
 		id: string;
 		track: string;
@@ -105,6 +109,61 @@ export type CoverageLike = {
 		programme: { code: string };
 	};
 };
+
+/**
+ * Cohort letters as a short range: `A–O` for a run, `A, B` for two, runs and gaps mixed as
+ * `A–C, E`. Letters are compared by character, which is how cohorts are lettered.
+ */
+export function trackRange(tracks: readonly string[]): string {
+	const letters = [...new Set(tracks.filter((t) => t !== ''))].sort();
+	const runs: string[][] = [];
+	for (const letter of letters) {
+		const run = runs.at(-1);
+		const last = run?.at(-1);
+		if (
+			run &&
+			last &&
+			last.length === 1 &&
+			letter.length === 1 &&
+			letter.charCodeAt(0) === last.charCodeAt(0) + 1
+		) {
+			run.push(letter);
+		} else {
+			runs.push([letter]);
+		}
+	}
+	return runs
+		.map((run) => (run.length > 2 ? `${run[0]}–${run.at(-1)}` : run.join(', ')))
+		.join(', ');
+}
+
+/**
+ * The holding side of a link as it reads in a label.
+ *
+ * For a pool the label names the holder's cohorts rather than the one cohort the backend anchors
+ * the link at — the anchor is an implementation detail and moves when that cohort is withdrawn:
+ * `WT6 A–O (Pool)`.
+ */
+export function coverageHostLabel(coverage: {
+	allTracks?: boolean | null;
+	tracks?: readonly string[] | null;
+	instance: { track: string; programmeSemester?: number | null; programme: { code: string } };
+}): string {
+	if (!coverage.allTracks) {
+		return cohortLabel(
+			coverage.instance.programme.code,
+			coverage.instance.programmeSemester,
+			coverage.instance.track
+		);
+	}
+	const range = trackRange(coverage.tracks ?? []);
+	const programme = cohortLabel(
+		coverage.instance.programme.code,
+		coverage.instance.programmeSemester,
+		''
+	);
+	return range ? `${programme} ${range} (Pool)` : `${programme} (Pool)`;
+}
 
 function coverageCohort(coverage: CoverageLike): string {
 	return cohortLabel(
@@ -116,14 +175,57 @@ function coverageCohort(coverage: CoverageLike): string {
 
 /** The badge on a cohort whose teaching another study programme holds. */
 export function coverageLabel(coverage: CoverageLike): string {
-	const who = coverageCohort(coverage);
+	const who = coverageHostLabel(coverage);
 	return coverage.acceptedAt ? `gemeinsam mit ${who}, dort gehalten` : `Anfrage an ${who} läuft`;
 }
 
-/** The badge on the cohort that holds the event for somebody else. */
+/**
+ * The badge on the cohort that holds the event for somebody else. A pool stands on every cohort
+ * of the holder, and says that it is one.
+ */
 export function coversLabel(coverage: CoverageLike): string {
 	const who = coverageCohort(coverage);
-	return coverage.acceptedAt ? `hält auch für ${who}` : `Anfrage von ${who}`;
+	const pool = coverage.allTracks ? ' (Pool über alle Züge)' : '';
+	return coverage.acceptedAt ? `hält auch für ${who}${pool}` : `Anfrage von ${who}${pool}`;
+}
+
+/** One holding programme in the picker: all of its cohorts at once, anchored at the first. */
+export type PoolOffer = {
+	anchorId: string;
+	label: string;
+	tracks: string[];
+};
+
+/**
+ * The pool choices for the coverage picker: one per programme that offers the module in two or
+ * more cohorts the picker lists. A single cohort is already all of them, so it gets no pool.
+ */
+export function poolOffers(
+	candidates: readonly {
+		id: string;
+		track: string;
+		programmeSemester?: number | null;
+		programme: { code: string };
+	}[]
+): PoolOffer[] {
+	const byProgramme = new Map<string, (typeof candidates)[number][]>();
+	for (const c of candidates) {
+		const list = byProgramme.get(c.programme.code) ?? [];
+		list.push(c);
+		byProgramme.set(c.programme.code, list);
+	}
+	const out: PoolOffer[] = [];
+	for (const list of byProgramme.values()) {
+		if (list.length < 2) continue;
+		const sorted = [...list].sort((a, b) => a.track.localeCompare(b.track));
+		const tracks = sorted.map((c) => c.track);
+		out.push({
+			anchorId: sorted[0].id,
+			tracks,
+			label: coverageHostLabel({ allTracks: true, tracks, instance: sorted[0] })
+		});
+	}
+	return out.sort((a, b) => a.label.localeCompare(b.label, 'de'));
 }
 
 /**

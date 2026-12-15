@@ -61,6 +61,8 @@ const OverviewDocument = graphql(`
 			}
 			coveredBy {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					track
 					programmeSemester

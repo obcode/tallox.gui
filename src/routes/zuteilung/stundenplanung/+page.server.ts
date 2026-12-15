@@ -87,6 +87,8 @@ const TimetableDocument = graphql(`
 			}
 			coveredBy {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					track
 					programmeSemester

@@ -49,6 +49,8 @@ const ExportDocument = graphql(`
 			}
 			coveredBy {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					id
 					track
@@ -60,6 +62,8 @@ const ExportDocument = graphql(`
 			}
 			covers {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					id
 					track

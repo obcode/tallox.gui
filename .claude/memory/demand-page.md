@@ -308,3 +308,19 @@ dürfen, und bietet jede aktive Gruppe (`localCourseGroupOptions`); Regel und Ko
 [[subject-group-pages]]. E2E: „a programme lead files an own course into another subject group“
 (Prof. Vier legt an, Prof. Drei sieht es unter Zuteilung) räumt die Zeile im `finally` selbst weg,
 weil die Gruppe dem Zuteilungs-Datensatz gehört.
+
+## Pool: alle Züge des anderen Studiengangs (2026-12-15, Issue 76)
+
+Backend in `tallox.go/.claude/memory/instance-coverage.md` (Abschnitt „Pool“). In der GUI:
+
+- **Picker:** hat ein Studiengang das Modul in ≥ 2 Zügen, bietet `poolOffers` je Studiengang
+  „alle Züge (Pool) anfragen“ (Knopf `name="pool"`, Wert = erster Zug als Anker); die Einzelknöpfe
+  heißen dann „nur Zug X anfragen“. Die Action schickt `allTracks: pool !== null`.
+- **Label wird in der GUI gebaut**, nie gespeichert: `coverageHostLabel` → „E2C1 A–O (Pool)“ aus
+  `tracks` (Bereiche per `trackRange`), nicht aus dem Anker, der beim Rückzug wandert. Am
+  Gastgeber `coversLabel` mit „(Pool über alle Züge)“ an **jedem** Zug.
+- **„Anfragen anderer Studiengänge“ dedupliziert nach Gast:** eine Pool-Anfrage hängt an jedem Zug
+  des Gastgebers; ohne Filter stand sie doppelt da und der `#each`-Key kollidierte.
+- Übersicht der Zuteilung und Stundenplanung nutzen dasselbe Label (`heldWith`, `coveredBy`).
+- E2E `coverage by every cohort of another programme` in `demand.spec.ts`: eigener Studiengang
+  `E2C`, IDs …0761–0763 — die ersten gewählten (…0093–0095, `E2P`) waren schon vergeben.

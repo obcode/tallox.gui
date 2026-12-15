@@ -20,7 +20,10 @@ import {
 	alsoPlannedShort,
 	cohortCount,
 	coverageLabel,
+	coverageHostLabel,
 	coversLabel,
+	poolOffers,
+	trackRange,
 	formatBadges,
 	formatChanges,
 	cieChanges,
@@ -204,6 +207,58 @@ describe('coverageLabel and coversLabel', () => {
 	it('says it the other way round on the side that holds the event', () => {
 		expect(coversLabel(agreed)).toBe('hält auch für DE3A');
 		expect(coversLabel(asked)).toBe('Anfrage von DE3A');
+	});
+});
+
+describe('pools: coverage by every cohort of the holder', () => {
+	const pool = (acceptedAt: string | null, tracks: string[]) => ({
+		acceptedAt,
+		allTracks: true,
+		tracks,
+		instance: { id: 'i', track: 'A', programmeSemester: 6, programme: { code: 'PA' } }
+	});
+
+	it('writes cohort letters as runs', () => {
+		expect(trackRange(['A', 'B', 'C', 'D'])).toBe('A–D');
+		expect(trackRange(['B', 'A'])).toBe('A, B');
+		expect(trackRange(['A', 'B', 'C', 'E'])).toBe('A–C, E');
+		expect(trackRange(['C'])).toBe('C');
+		expect(trackRange([''])).toBe('');
+	});
+
+	it('names the holder by its cohorts, not by the anchor', () => {
+		expect(coverageHostLabel(pool(null, ['A', 'B', 'C']))).toBe('PA6 A–C (Pool)');
+		expect(coverageLabel(pool('2026-12-15T10:00:00Z', ['A', 'B', 'C']))).toBe(
+			'gemeinsam mit PA6 A–C (Pool), dort gehalten'
+		);
+		expect(coverageLabel(pool(null, ['A', 'B']))).toBe('Anfrage an PA6 A, B (Pool) läuft');
+		// An ordinary link still names its one cohort.
+		expect(coverageHostLabel({ ...pool(null, ['A']), allTracks: false })).toBe('PA6A');
+	});
+
+	it('says on each holding cohort that it is a pool', () => {
+		const guest = {
+			acceptedAt: '2026-12-15T10:00:00Z',
+			allTracks: true,
+			tracks: ['A', 'B'],
+			instance: { id: 'g', track: '', programmeSemester: 6, programme: { code: 'PB' } }
+		};
+		expect(coversLabel(guest)).toBe('hält auch für PB6 (Pool über alle Züge)');
+		expect(coversLabel({ ...guest, acceptedAt: null })).toBe(
+			'Anfrage von PB6 (Pool über alle Züge)'
+		);
+	});
+
+	it('offers a pool for each programme with two or more cohorts', () => {
+		const c = (id: string, code: string, track: string) => ({
+			id,
+			track,
+			programmeSemester: 6,
+			programme: { code }
+		});
+		expect(
+			poolOffers([c('b', 'PA', 'B'), c('a', 'PA', 'A'), c('z', 'PZ', ''), c('c', 'PA', 'C')])
+		).toEqual([{ anchorId: 'a', tracks: ['A', 'B', 'C'], label: 'PA6 A–C (Pool)' }]);
 	});
 });
 

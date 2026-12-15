@@ -1348,6 +1348,124 @@ test.describe('coverage across study programmes', () => {
 });
 
 /**
+ * A pool: the cohort is held by every cohort of another programme, not by one.
+ *
+ * The case is a seminar the other programme runs in several cohorts, whose students choose freely
+ * among them. One request, one agreement, and the pool follows the holder's cohorts afterwards.
+ */
+test.describe('coverage by every cohort of another programme', () => {
+	// Ids in the 760s and a code nobody else uses: grepped before choosing, both are free.
+	const POOL = {
+		programme: 'E2C',
+		trackA: '0e2e0000-0000-4000-8000-000000000761',
+		trackB: '0e2e0000-0000-4000-8000-000000000762',
+		guest: '0e2e0000-0000-4000-8000-000000000763'
+	} as const;
+
+	// Every instance of the module in the semester goes, guests first: the foreign key refuses to
+	// drop a holder somebody's demand hangs off.
+	const clear = [
+		`DELETE FROM wish WHERE course_instance_id IN
+		   (SELECT id FROM course_instance WHERE module_id = '${CATALOGUE.split}');`,
+		`DELETE FROM course_instance WHERE module_id = '${CATALOGUE.split}'
+		   AND covered_by_instance_id IS NOT NULL
+		   AND semester_id = (SELECT id FROM semester WHERE code = ${quoted(DEMAND.semester)});`,
+		`DELETE FROM course_instance WHERE module_id = '${CATALOGUE.split}'
+		   AND semester_id = (SELECT id FROM semester WHERE code = ${quoted(DEMAND.semester)});`
+	];
+
+	test.beforeAll(() => {
+		const cohort = (id: string, code: string, track: string) =>
+			`INSERT INTO course_instance (id, semester_id, module_id, programme_id, track, programme_semester)
+			 SELECT '${id}', s.id, '${CATALOGUE.split}', p.id, ${quoted(track)}, 1
+			   FROM semester s, programme p
+			  WHERE s.code = ${quoted(DEMAND.semester)} AND p.code = ${quoted(code)};
+			 INSERT INTO instance_part (course_instance_id, kind, position, teaching_hours)
+			 VALUES ('${id}', 'LECTURE', 0, 2), ('${id}', 'LAB', 1, 2);`;
+		runSql(
+			[
+				`INSERT INTO programme (code, title) VALUES (${quoted(POOL.programme)},
+				        'Teststudiengang Pool')
+				 ON CONFLICT (code) DO UPDATE SET planning_status = 'PLANNED';`,
+				...clear,
+				cohort(POOL.trackA, POOL.programme, 'A'),
+				cohort(POOL.trackB, POOL.programme, 'B'),
+				cohort(POOL.guest, CATALOGUE.programme, '')
+			].join('\n'),
+			'declaring two cohorts of the holder and the asking cohort'
+		);
+	});
+	test.afterAll(() => {
+		runSql(clear.join('\n'), 'removing the pool fixture');
+	});
+
+	test('asks for all cohorts, is agreed once, and follows a withdrawn cohort', async ({
+		asPersona,
+		request
+	}) => {
+		const page = await asPersona(PERSONAS.vier);
+		await gotoRendered(page, DEMAND_URL);
+
+		const row = page.getByRole('row', { name: /E2E Modul mit Aufteilung/ }).first();
+		await openRowMenu(row);
+		await row.getByRole('button', { name: 'gemeinsam planen' }).first().click();
+
+		// One cohort or the pool: both are offered once the other programme runs two cohorts.
+		await expect(page.getByRole('button', { name: 'nur Zug A anfragen' })).toBeVisible();
+		await page.getByRole('button', { name: 'alle Züge (Pool) anfragen' }).click();
+
+		const asked = page.getByRole('row', { name: /E2E Modul mit Aufteilung/ }).first();
+		await expect(asked.getByText('Anfrage an E2C1 A, B (Pool) läuft')).toBeVisible();
+
+		// The holding side answers it once, although the request stands on both of its cohorts.
+		const dean = await asPersona(PERSONAS.fuenf);
+		await gotoRendered(
+			dean,
+			`/bedarf?semester=${DEMAND.semester}&studiengang=${POOL.programme}&bearbeiten=1`
+		);
+		const requests = dean.getByRole('button', { name: 'bestätigen', exact: true });
+		await expect(dean.getByText(/angefragt von/)).toHaveCount(1);
+		await expect(dean.getByText('E2C1 A, B (Pool)')).toBeVisible();
+		await requests.click();
+		await expect(dean.getByText(/angefragt von/)).toHaveCount(0);
+
+		await gotoRendered(page, DEMAND_URL);
+		await expect(
+			page
+				.getByRole('row', { name: /E2E Modul mit Aufteilung/ })
+				.first()
+				.getByText('gemeinsam mit E2C1 A, B (Pool), dort gehalten')
+		).toBeVisible();
+
+		// Every cohort of the holder says it holds the pool.
+		await gotoRendered(dean, `/bedarf?semester=${DEMAND.semester}&studiengang=${POOL.programme}`);
+		await expect(dean.getByText('hält auch für E2E1 (Pool über alle Züge)')).toHaveCount(2);
+
+		// The holder withdraws the first cohort; the pool stays, now with the remaining one.
+		const response = await request.post(
+			process.env.TALLOX_SERVER ?? 'http://localhost:8080/query',
+			{
+				headers: { 'X-Remote-User': PERSONAS.fuenf.mail },
+				data: {
+					query: `mutation($id: ID!) { withdrawCourseInstance(id: $id) }`,
+					variables: { id: POOL.trackA }
+				}
+			}
+		);
+		expect(response.ok()).toBe(true);
+		expect((await response.json()).errors).toBeUndefined();
+
+		await gotoRendered(page, DEMAND_URL);
+		await expect(
+			page
+				.getByRole('row', { name: /E2E Modul mit Aufteilung/ })
+				.first()
+				.getByText('gemeinsam mit E2C1 B (Pool), dort gehalten')
+		).toBeVisible();
+	});
+});
+
+/**
  * The role preview and the filing field (GUI audit 2026-10-28, F4).
  *
  * Which subject groups the create form offers used to be computed from the *held* roles, so a

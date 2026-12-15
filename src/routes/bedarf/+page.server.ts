@@ -214,6 +214,8 @@ const DemandDocument = graphql(`
 			# proposed as an ordinary one would silently offer to plan teaching twice.
 			coveredBy {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					id
 					track
@@ -225,6 +227,8 @@ const DemandDocument = graphql(`
 			}
 			covers {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					id
 					track
@@ -296,6 +300,8 @@ const DemandDocument = graphql(`
 			# proposed as an ordinary one would silently offer to plan teaching twice.
 			coveredBy {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					id
 					track
@@ -307,6 +313,8 @@ const DemandDocument = graphql(`
 			}
 			covers {
 				acceptedAt
+				allTracks
+				tracks
 				instance {
 					id
 					track
@@ -433,8 +441,8 @@ const SharePartDocument = graphql(`
 `);
 
 const RequestCoverageDocument = graphql(`
-	mutation RequestCoverageFromTable($id: ID!, $coveredBy: ID!) {
-		requestInstanceCoverage(id: $id, coveredBy: $coveredBy) {
+	mutation RequestCoverageFromTable($id: ID!, $coveredBy: ID!, $allTracks: Boolean!) {
+		requestInstanceCoverage(id: $id, coveredBy: $coveredBy, allTracks: $allTracks) {
 			id
 		}
 	}
@@ -1085,9 +1093,13 @@ export const actions: Actions = {
 			} else if (accept) {
 				await backendRequest(AcceptCoverageDocument, { id: String(accept) });
 			} else {
+				// `pool` is the button that asks for every cohort of the other programme; its value is
+				// one of them, which the backend keeps as the anchor.
+				const pool = form.get('pool');
 				await backendRequest(RequestCoverageDocument, {
 					id: String(ask ?? ''),
-					coveredBy: String(form.get('coveredBy') ?? '')
+					coveredBy: String(pool ?? form.get('coveredBy') ?? ''),
+					allTracks: pool !== null
 				});
 			}
 		} catch (err) {
