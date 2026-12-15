@@ -56,6 +56,7 @@
 	} from '#lib/catalogue.ts';
 	import { askBeforeLeave, trackSaves } from '#lib/saveOnLeave.ts';
 	import { basketValue, cohortBasketOptions, cohortsInBasket, orderParam } from '#lib/basket.ts';
+	import CohortLanguage from '#lib/components/CohortLanguage.svelte';
 	import GearIcon from '#lib/components/GearIcon.svelte';
 	import { facultiesElsewhere } from '#lib/demand.ts';
 	import {
@@ -74,10 +75,9 @@
 	} from '#lib/confirmation.ts';
 	import { PHASE_HINTS, PHASE_LABELS, semesterName, semesterShortName } from '#lib/semester.ts';
 	import {
+		CIE_HINT,
 		DELIVERY_LABELS,
-		ENGLISH_NOT_OFFERED,
 		MAX_TOPIC_LENGTH,
-		englishClosed,
 		hoursLabel,
 		withTopic
 	} from '#lib/demand.ts';
@@ -839,6 +839,8 @@
 			</label>
 			<noscript><button type="submit" class="btn btn-sm">Anzeigen</button></noscript>
 		</form>
+		<!-- What CiE means, once above the table rather than only as a tooltip on every box. -->
+		<p class="text-base-content/80 text-sm" data-testid="cie-hint">{CIE_HINT}</p>
 
 		{#if data.selected.order === 'size'}
 			<p class="text-base-content/80 mt-2 max-w-prose text-sm">
@@ -1416,59 +1418,15 @@
 																<option {value}>{label}</option>
 															{/each}
 														</select>
-														<label
-															class="flex items-center gap-1 text-xs"
-															title={englishClosed(
-																group.instance.module.englishPossible,
-																group.instance.taughtInEnglish
-															)
-																? ENGLISH_NOT_OFFERED
-																: group.instance.taughtInEnglishOverridden
-																	? 'Für diesen Zug festgelegt.'
-																	: 'Wie im Modulkatalog des ZPA angegeben, sonst Deutsch.'}
-														>
-															<input
-																type="checkbox"
-																name="en:{group.instance.id}"
-																value="true"
-																class="checkbox checkbox-xs"
-																aria-label="{block.name} in {group.label} auf Englisch"
-																disabled={!open ||
-																	englishClosed(
-																		group.instance.module.englishPossible,
-																		group.instance.taughtInEnglish
-																	)}
-																checked={group.instance.taughtInEnglish}
-															/>
-															Englisch
-															{#if !group.instance.taughtInEnglishOverridden}
-																<span class="text-base-content/70">(Standard)</span>
-															{/if}
-														</label>
-														<label
-															class="flex items-center gap-1 text-xs"
-															title={englishClosed(
-																group.instance.module.englishPossible,
-																group.instance.cie
-															)
-																? ENGLISH_NOT_OFFERED
-																: 'Als Course in English (CiE) angeboten. Eigene Kennzeichnung, unabhängig von der Unterrichtssprache.'}
-														>
-															<input
-																type="checkbox"
-																name="cie:{group.instance.id}"
-																value="true"
-																class="checkbox checkbox-xs"
-																aria-label="{block.name} in {group.label} als CiE"
-																disabled={!open ||
-																	englishClosed(
-																		group.instance.module.englishPossible,
-																		group.instance.cie
-																	)}
-																checked={group.instance.cie}
-															/>
-															CiE
-														</label>
+														<CohortLanguage
+															id={group.instance.id}
+															subject="{block.name} in {group.label}"
+															englishPossible={group.instance.module.englishPossible}
+															taughtInEnglish={group.instance.taughtInEnglish}
+															taughtInEnglishOverridden={group.instance.taughtInEnglishOverridden}
+															cie={group.instance.cie}
+															disabled={!open}
+														/>
 													</div>
 													{#if formatRefusal}
 														<span class="badge badge-error mt-1 whitespace-normal">

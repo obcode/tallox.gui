@@ -249,6 +249,9 @@ const PASS_THROUGH = new Set([
 	// English, or CiE, where the module description does not name English. A fact about the
 	// catalogue, which everybody reads, and none about anybody's interest.
 	'ENGLISH_NOT_OFFERED',
+	// German on a cohort listed as a course in English. About the cohort's own listing, which
+	// everybody reads.
+	'CIE_NEEDS_ENGLISH',
 	// The two planning marks. Nothing confidential on this path at all: which programmes have
 	// settled their demand and which subjects take entries is public to anybody with an account,
 	// and the refusals name which lead to go and see.

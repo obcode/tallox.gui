@@ -35,8 +35,7 @@
 		coverageHostLabel,
 		poolOffers,
 		DELIVERY_LABELS,
-		ENGLISH_NOT_OFFERED,
-		englishClosed,
+		CIE_HINT,
 		sharingState,
 		separatelyPlannedIn,
 		splitDrift,
@@ -47,6 +46,7 @@
 		rowListsCie
 	} from '#lib/demand.ts';
 	import DemandOverview from '#lib/components/DemandOverview.svelte';
+	import CohortLanguage from '#lib/components/CohortLanguage.svelte';
 	import GearIcon from '#lib/components/GearIcon.svelte';
 	import SplitApplicationReport from '#lib/components/SplitApplicationReport.svelte';
 	import NoteIcon from '#lib/components/NoteIcon.svelte';
@@ -1170,6 +1170,8 @@
 				<button type="submit" class="btn btn-primary btn-sm">Anzeigen</button>
 			</form>
 		{/if}
+		<!-- What CiE means, once above the table rather than only as a tooltip on every box. -->
+		<p class="text-base-content/80 text-sm" data-testid="cie-hint">{CIE_HINT}</p>
 
 		<!--
 			Basket and order, in both views. A programme like one whose modules all sit in the first
@@ -2556,60 +2558,21 @@
 																		<option {value}>{label}</option>
 																	{/each}
 																</select>
-																<label
-																	class="flex items-center gap-1 text-xs"
-																	title={englishClosed(
-																		row.module.englishPossible,
-																		format.taughtInEnglish
-																	)
-																		? ENGLISH_NOT_OFFERED
-																		: format.taughtInEnglishOverridden
-																			? 'Für diesen Zug festgelegt.'
-																			: 'Wie im Modulkatalog des ZPA angegeben, sonst Deutsch.'}
-																>
-																	<input
-																		type="checkbox"
-																		name="en:{format.id}"
-																		value="true"
-																		class="checkbox checkbox-xs"
-																		aria-label="{moduleName(row.module)} in {cohortLabel(
-																			data.selected.programme,
-																			yearOf(row),
-																			letter
-																		)} auf Englisch"
-																		disabled={!mayPlan ||
-																			englishClosed(
-																				row.module.englishPossible,
-																				format.taughtInEnglish
-																			)}
-																		checked={format.taughtInEnglish}
-																		onchange={scheduleSave}
-																	/>
-																	EN
-																</label>
-																<label
-																	class="flex items-center gap-1 text-xs"
-																	title={englishClosed(row.module.englishPossible, format.cie)
-																		? ENGLISH_NOT_OFFERED
-																		: 'Als Course in English (CiE) angeboten. Eigene Kennzeichnung, unabhängig von der Unterrichtssprache.'}
-																>
-																	<input
-																		type="checkbox"
-																		name="cie:{format.id}"
-																		value="true"
-																		class="checkbox checkbox-xs"
-																		aria-label="{moduleName(row.module)} in {cohortLabel(
-																			data.selected.programme,
-																			yearOf(row),
-																			letter
-																		)} als CiE"
-																		disabled={!mayPlan ||
-																			englishClosed(row.module.englishPossible, format.cie)}
-																		checked={format.cie}
-																		onchange={scheduleSave}
-																	/>
-																	CiE
-																</label>
+																<CohortLanguage
+																	id={format.id}
+																	subject="{moduleName(row.module)} in {cohortLabel(
+																		data.selected.programme,
+																		yearOf(row),
+																		letter
+																	)}"
+																	englishPossible={row.module.englishPossible}
+																	taughtInEnglish={format.taughtInEnglish}
+																	taughtInEnglishOverridden={format.taughtInEnglishOverridden}
+																	cie={format.cie}
+																	disabled={!mayPlan}
+																	englishLabel="EN"
+																	onchange={scheduleSave}
+																/>
 																<!-- Which seminar this cohort is, for an umbrella module planned as
 																     one cohort per seminar. Only where there are several cohorts or a
 																     topic is already set, so the ordinary row does not carry one more
