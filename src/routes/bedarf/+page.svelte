@@ -32,6 +32,8 @@
 		alsoPlannedShort,
 		coverageLabel,
 		coversLabel,
+		coverageHostLabel,
+		poolOffers,
 		DELIVERY_LABELS,
 		ENGLISH_NOT_OFFERED,
 		englishClosed,
@@ -254,21 +256,28 @@
 	 * in their own selection. Without collecting them here the request would be invisible on the
 	 * only screen that can answer it.
 	 */
+	//
+	// A request for a pool hangs off every cohort it spans, so it is listed once, by its guest, and
+	// names the holder's cohorts as a range.
 	const openCoverageRequests = $derived(
-		data.instances.flatMap((instance) =>
-			(instance.covers ?? [])
-				.filter((c) => !c.acceptedAt)
-				.map((c) => ({
-					guestId: c.instance.id,
-					guest: cohortLabel(
-						c.instance.programme.code,
-						c.instance.programmeSemester,
-						c.instance.track
-					),
-					host: cohortLabel(instance.programme.code, instance.programmeSemester, instance.track),
-					module: instance.module.name
-				}))
-		)
+		data.instances
+			.flatMap((instance) =>
+				(instance.covers ?? [])
+					.filter((c) => !c.acceptedAt)
+					.map((c) => ({
+						guestId: c.instance.id,
+						guest: cohortLabel(
+							c.instance.programme.code,
+							c.instance.programmeSemester,
+							c.instance.track
+						),
+						host: c.allTracks
+							? coverageHostLabel({ allTracks: true, tracks: c.tracks, instance })
+							: cohortLabel(instance.programme.code, instance.programmeSemester, instance.track),
+						module: instance.module.name
+					}))
+			)
+			.filter((r, i, all) => all.findIndex((o) => o.guestId === r.guestId) === i)
 	);
 
 	/**
@@ -281,6 +290,9 @@
 	const coverageSubject = $derived(
 		data.instances.find((i) => i.id === data.selected.coverageFor) ?? null
 	);
+
+	/** The pool choices of the picker: other programmes running the module in several cohorts. */
+	const coveragePools = $derived(poolOffers(data.coverageCandidates));
 
 	/**
 	 * Why the toggle cannot be used here, or empty when it can.
@@ -1761,7 +1773,9 @@
 				<p class="text-base-content/80 text-sm">
 					Der Bedarf bleibt bestehen und zählt weiter für Deinen Studiengang. Was sich ändert: die
 					Veranstaltung findet einmal statt, der andere Studiengang hält sie, und ihre SWS zählen
-					dort. Wirksam wird das erst, wenn die dortige Leitung zustimmt. Anfragen bei:
+					dort. Wirksam wird das erst, wenn die dortige Leitung zustimmt. Wählen Deine Studierenden
+					frei aus allen Zügen des anderen Studiengangs (etwa bei Seminaren), frag „alle Züge
+					(Pool)“ an. Anfragen bei:
 				</p>
 
 				{#if data.coverageCandidates.length === 0}
@@ -1798,7 +1812,30 @@
 									value={candidate.id}
 									class="btn btn-primary btn-xs"
 								>
-									anfragen
+									{coveragePools.length > 0 && candidate.track !== ''
+										? `nur Zug ${candidate.track} anfragen`
+										: 'anfragen'}
+								</button>
+							</div>
+						{/each}
+						<!--
+							A pool: every cohort of the other programme at once, for modules whose students
+							choose freely among that programme's parallel cohorts (seminars, electives). Offered
+							where the programme runs the module in two or more cohorts.
+						-->
+						{#each coveragePools as pool (pool.anchorId)}
+							<div class="flex flex-wrap items-center gap-2">
+								<span class="badge badge-neutral badge-sm">{pool.label}</span>
+								<span class="text-base-content/80 text-sm">
+									alle Züge gemeinsam, auch später dazukommende
+								</span>
+								<button
+									type="submit"
+									name="pool"
+									value={pool.anchorId}
+									class="btn btn-primary btn-xs"
+								>
+									alle Züge (Pool) anfragen
 								</button>
 							</div>
 						{/each}

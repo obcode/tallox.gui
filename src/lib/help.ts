@@ -148,7 +148,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wie halten zwei Studiengänge eine Vorlesung gemeinsam?',
 		answer:
-			'Bietet ein anderer Studiengang dasselbe Modul an, wird es automatisch gemeinsam gehalten, und es zahlt der Studiengang, der die Veranstaltung hält. Wer eine eigene Variante will, plant sie separat und zahlt sie selbst.',
+			'Bietet ein anderer Studiengang dasselbe Modul an, wird es automatisch gemeinsam gehalten, und es zahlt der Studiengang, der die Veranstaltung hält. Wer eine eigene Variante will, plant sie separat und zahlt sie selbst. Nachträglich zusammenlegen geht beim Bearbeiten mit „gemeinsam planen“: Du wählst den Zug des anderen Studiengangs, und dessen Leitung bestätigt. Wählen Deine Studierenden frei aus allen Zügen des anderen Studiengangs, etwa bei Seminaren, fragst Du dort „alle Züge (Pool)“ an. Dann steht bei Dir „gemeinsam mit … A–O (Pool)“, bei jedem Zug des anderen Studiengangs „hält auch für … (Pool über alle Züge)“, und Dein Studiengang zahlt nichts dafür. Kommt dort ein Zug dazu oder fällt einer weg, gilt der Pool ohne neue Zustimmung für die Züge, die es dann gibt.',
 		who: ['PROGRAMME_LEAD', 'DEANS_OFFICE'],
 		where: [{ href: '/bedarf', label: 'Bedarf' }]
 	},

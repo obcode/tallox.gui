@@ -1,6 +1,6 @@
 import type { DutyStatus, InstancePartKind, TeacherKind } from '#lib/gql/__generated__/graphql.ts';
 import { PART_KIND_LABELS, formatHours } from '#lib/catalogue.ts';
-import { cohortLabel } from '#lib/demand.ts';
+import { cohortLabel, coverageHostLabel } from '#lib/demand.ts';
 
 /**
  * The timetabling view (`/zuteilung/stundenplanung`): every cohort of a semester with who holds
@@ -48,6 +48,8 @@ export type TimetableInstance = {
 	}[];
 	coveredBy?: {
 		acceptedAt?: string | null;
+		allTracks?: boolean | null;
+		tracks?: readonly string[] | null;
 		instance: { track: string; programmeSemester?: number | null; programme: { code: string } };
 	} | null;
 };
@@ -312,7 +314,7 @@ export function timetableRows(
 				teachers.push(part.holder);
 			}
 		}
-		const host = instance.coveredBy?.acceptedAt ? instance.coveredBy.instance : null;
+		const host = instance.coveredBy?.acceptedAt ? instance.coveredBy : null;
 		const mark = markOf.get(instance.id);
 		const topic = instance.topic?.trim() || null;
 		return {
@@ -328,9 +330,7 @@ export function timetableRows(
 			block: instance.delivery === 'BLOCK',
 			cie: instance.cie,
 			english: instance.taughtInEnglish,
-			coveredBy: host
-				? `gemeinsam mit ${cohortLabel(host.programme.code, host.programmeSemester, host.track)}`
-				: null,
+			coveredBy: host ? `gemeinsam mit ${coverageHostLabel(host)}` : null,
 			parts,
 			teachers,
 			state: !mark ? 'open' : mark.changedSince ? 'changed' : 'transferred',
