@@ -61,3 +61,32 @@ export function refusalSummary(refused: readonly RefusalLike[]): string {
 	if (refused.length === 0) return '';
 	return ` Nicht möglich — ${refused.map(refusalLine).join('; ')}.`;
 }
+
+/**
+ * Withdrawing one chosen track from the demand table, „Zug C zurückziehen“.
+ *
+ * The backend's INSTANCE_IN_USE says only that something hangs off the cohort, and on purpose. A
+ * single track of a module with several is a different case from the module's last cohort: its
+ * wishes move to a remaining track instead of refusing, so what is left to refuse is a part
+ * somebody already holds. Saying so is what the save's refusal says too (cause ASSIGNMENT), to the
+ * same people, and it names the repair. Nothing here counts anything or names anybody.
+ */
+export function trackWithdrawalRefusal(
+	code: string,
+	message: string,
+	label: string,
+	moduleName: string
+): string {
+	if (code === 'INSTANCE_IN_USE') {
+		return (
+			`${label} (${moduleName}) wurde nicht zurückgezogen: Dort ist bereits jemand zugeteilt. ` +
+			`Löse zuerst die Zuteilung.`
+		);
+	}
+	return `${label} (${moduleName}) wurde nicht zurückgezogen: ${message}`;
+}
+
+/** The toast after a track was withdrawn. */
+export function trackWithdrawnLine(label: string, moduleName: string): string {
+	return `${label} (${moduleName}) ist zurückgezogen. Die anderen Züge bleiben, wie sie sind.`;
+}

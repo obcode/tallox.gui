@@ -324,3 +324,28 @@ Backend in `tallox.go/.claude/memory/instance-coverage.md` (Abschnitt „Pool“
 - Übersicht der Zuteilung und Stundenplanung nutzen dasselbe Label (`heldWith`, `coveredBy`).
 - E2E `coverage by every cohort of another programme` in `demand.spec.ts`: eigener Studiengang
   `E2C`, IDs …0761–0763 — die ersten gewählten (…0093–0095, `E2P`) waren schon vergeben.
+
+## Einen bestimmten Zug zurückziehen (2026-12-15, GitLab #77)
+
+„−“ bei den Zügen nimmt immer den letzten Buchstaben weg (`planDemand` kennt nur die Anzahl). Für
+Seminare mit vielen Zügen steht jetzt in der Spalte „Gruppen“ neben jedem **gespeicherten** Zug
+eines Moduls mit mehreren Zügen „zurückziehen“ → Action `withdrawTrack` →
+`withdrawCourseInstance`. Entscheidungen (Ollis Freigabe des Plans):
+
+- **Lücke statt Nachrücken.** `trackLetters(count, existing)` behält die vorhandenen Buchstaben,
+  ein späteres „+“ füllt die erste Lücke.
+- **Eigenes Formular `withdraw-track`** außerhalb der Tabelle, der Knopf per `form=` — dieselbe
+  Regel wie Deckungs-Picker und `split-apply`. Rückfrage als `<details>` (geht ohne JS), nicht
+  `confirm()`.
+- **Gesperrt, solange die Zeile ungespeicherte Änderungen hat** (`edits[row.module.id]`): sonst
+  stimmt Index und Buchstabe nicht mehr, und das Neuladen überschriebe den Entwurf.
+- **Nach der Antwort alle `details[data-withdraw-track]` schließen** (im `enhance`-Callback): die
+  Zeilen sind nach Index gerendert, nach dem Rückzug von C stünde die offene Rückfrage sonst
+  neben D. Erst E2E hat das gezeigt (zwei sichtbare „Ja, diesen Zug zurückziehen“).
+- Die Action liest den Zug vorher (`courseInstance`), damit Erfolg und Absage den Zug nennen.
+  `INSTANCE_IN_USE` heißt bei einem von mehreren Zügen „zugeteilt“ (Wünsche wandern ja), deshalb
+  `trackWithdrawalRefusal` mit „Löse zuerst die Zuteilung“; keine Zahl, kein Name.
+- Eine gemeinsame Vorlesung am zurückgezogenen Zug hängt das Backend an den verbleibenden Zug um
+  (`go/instance-coverage.md`, Nachtrag).
+- E2E: „withdraws one chosen track, and the others keep their letter, topic and assignee“ in
+  `demand.spec.ts`, räumt die Zuteilung im `finally` weg (sonst blockiert sie `demandResetSql`).
