@@ -277,6 +277,61 @@ describe('notes', () => {
 	});
 });
 
+describe('notes from the assignment', () => {
+	const noted = [
+		{ id: 'a-v', part: { id: 'ifa-v' }, assignee: { name: 'Prof. Eins' }, note: ' nur dienstags ' },
+		{ id: 'a-p1', part: { id: 'ifa-p1' }, assignee: { name: 'Prof. Zwei' }, note: '' },
+		{
+			id: 'a-p2',
+			part: { id: 'ifa-p2' },
+			assignee: { name: 'Prof. Eins' },
+			note: 'vertretungsweise'
+		},
+		{ id: 'a-b', part: { id: 'ifb-p1' }, assignee: { name: 'Prof. Drei' }, note: 'Block im März' }
+	];
+	const rows = timetableRows(
+		[ifa, ifb, math],
+		noted,
+		[],
+		[],
+		[],
+		[
+			{ assignmentId: 'a-v', done: true },
+			{ assignmentId: 'a-p2', done: false },
+			{ assignmentId: 'a-b', done: true }
+		]
+	);
+	const byId = new Map(rows.map((r) => [r.instanceId, r]));
+
+	it('lists every non-empty note with its part, and the tick the backend answers', () => {
+		expect(byId.get('ifa')?.assignmentNotes).toEqual([
+			{ assignmentId: 'a-v', partLabel: 'Vorlesung 2 SWS', body: 'nur dienstags', done: true },
+			{ assignmentId: 'a-p2', partLabel: 'Praktikum 2 SWS', body: 'vertretungsweise', done: false }
+		]);
+		expect(byId.get('ma')?.assignmentNotes).toEqual([]);
+	});
+
+	it("carries a shared lecture's note into the sibling cohort as well", () => {
+		expect(byId.get('ifb')?.assignmentNotes.map((n) => n.assignmentId)).toEqual(['a-b', 'a-v']);
+	});
+
+	it('counts a note not ticked off as an open note, for the filter too', () => {
+		expect(rows.filter(hasOpenNote).map((r) => r.instanceId)).toEqual(['ifa']);
+		const shown = visibleGroups(timetableGroups(rows, 'programme'), {
+			hideTransferred: false,
+			hidden: new Set(),
+			onlyOpenNotes: true
+		});
+		expect(shown.flatMap((g) => g.rows.map((r) => r.instanceId))).toEqual(['ifa']);
+	});
+
+	it('reads a note without a tick as open', () => {
+		const [row] = timetableRows([ifa], noted, []);
+		expect(row.assignmentNotes.every((n) => !n.done)).toBe(true);
+		expect(hasOpenNote(row)).toBe(true);
+	});
+});
+
 describe('the address and the browser', () => {
 	it('reads and writes the order', () => {
 		expect(parseTimetableOrder(null)).toBe('course');

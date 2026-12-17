@@ -49,3 +49,13 @@ Veranstaltung verlinkt auf `/module/[id]`; die Gruppenüberschrift nur, wenn all
 dasselbe Modul sind (`TimetableGroup.moduleId`) — gleichnamige eigene und ZPA-Module wären sonst ein
 geratener Link. E2E-Seed: zweiter Studiengang E2J mit Wahlpflicht-Angebot. Lokaler E2E-Lauf: Backend
 aus einem detached Worktree von `origin/main` bauen und mit `-addr 127.0.0.1:8080` starten.
+
+**Notizen aus der Zuteilung (2026-12-17):** In der Spalte „Anmerkung“ stehen unter der eigenen
+Anmerkung die nicht leeren `Assignment.note` der Teile der Zeile („Aus der Zuteilung“, je Teil mit
+Label), mit einem Umschalter „erledigt“ (`?/assignmentNote`, `setTimetableAssignmentNoteDone`). Ob
+erledigt, sagt `Timetable.assignmentNotes` — das Backend vergleicht einen Digest, eine umgeschriebene
+Notiz ist wieder offen. „Nur offene Anmerkungen“ zählt beide Arten (`hasOpenNote`). Eine geteilte
+Vorlesung (`borrowedParts`) zeigt ihre Notiz in beiden Zügen. Wunschnotizen nie: Auf der
+Zuteilungsseite holt „übernehmen“ (`wishNoteToAdopt`) die Wunschnotiz der Person, die alle Teile des
+Zugs hält, ins Notizfeld — fokussiert zuerst, sonst speichert das Focusout des Knopfs den langen Text
+und der Re-Render überschreibt das Kürzen.

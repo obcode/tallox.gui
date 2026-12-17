@@ -7,7 +7,8 @@ import type { Actions, PageServerLoad } from './$types';
 
 /**
  * The timetabling view: every cohort of a semester with who holds which part, and the tick „ins ZPA
- * übernommen“. For the timetabling office and the dean's office; the backend refuses everybody else
+ * übernommen“. Beside the office's own note per cohort it shows the notes the subject group leads
+ * wrote on the assignments, each with a tick „erledigt“. For the timetabling office and the dean's office; the backend refuses everybody else
  * (`timetable` is behind policy.MayReadTimetable), and that refusal is the page's 403.
  *
  * Instances and assignments come from the ordinary queries. The timetabling office reads every
@@ -40,6 +41,10 @@ const TimetableDocument = graphql(`
 				done
 				updatedAt
 				updatedBy
+			}
+			assignmentNotes {
+				assignmentId
+				done
 			}
 		}
 		courseInstances(semester: $semester) @include(if: $withSemester) {
@@ -99,6 +104,9 @@ const TimetableDocument = graphql(`
 			}
 		}
 		assignments(semester: $semester) @include(if: $withSemester) {
+			id
+			# The subject group lead's note, read by whoever reads the assignment. Never a wish's note.
+			note
 			part {
 				id
 			}
@@ -147,6 +155,14 @@ const NoteDocument = graphql(`
 			done: $done
 		) {
 			courseInstanceId
+		}
+	}
+`);
+
+const AssignmentNoteDocument = graphql(`
+	mutation SetTimetableAssignmentNoteDone($semester: String!, $assignment: ID!, $done: Boolean!) {
+		setTimetableAssignmentNoteDone(semester: $semester, assignment: $assignment, done: $done) {
+			assignmentId
 		}
 	}
 `);
@@ -211,8 +227,30 @@ async function note(request: Request) {
 	return { id: courseInstance, error: null };
 }
 
+/**
+ * The tick on a note from the assignment. Answers with the row's id, so that a refusal is shown in
+ * its row.
+ */
+async function assignmentNote(request: Request) {
+	const form = await request.formData();
+	const semester = String(form.get('semester') ?? '');
+	const courseInstance = String(form.get('courseInstance') ?? '');
+	const assignment = String(form.get('assignment') ?? '');
+	const done = form.get('done') === 'true';
+	if (semester === '' || assignment === '') {
+		return fail(400, { id: courseInstance, error: 'Diese Zuteilung gibt es nicht.' });
+	}
+	try {
+		await backendRequest(AssignmentNoteDocument, { semester, assignment, done });
+	} catch (err) {
+		return fail(400, { id: courseInstance, error: toRefusal(err).message });
+	}
+	return { id: courseInstance, error: null };
+}
+
 export const actions: Actions = {
 	mark: async ({ request }) => toggle(request, true),
 	clear: async ({ request }) => toggle(request, false),
-	note: async ({ request }) => note(request)
+	note: async ({ request }) => note(request),
+	assignmentNote: async ({ request }) => assignmentNote(request)
 };

@@ -11,6 +11,7 @@
 		candidateSections,
 		candidatesFor,
 		commonNote,
+		wishNoteToAdopt,
 		commonValue,
 		moduleBlocks,
 		pooledInstances,
@@ -379,6 +380,22 @@
 
 	function saveIfDirty() {
 		if (dirty) saveNow();
+	}
+
+	/**
+	 * „aus dem Wunsch übernehmen“: puts the wish's note into the cohort's note field and hands the
+	 * field the focus, so that the lead can shorten it. Saved like any typing, when the field is left.
+	 */
+	function adoptWishNote(instanceId: string, note: string) {
+		const field = formElement?.querySelector<HTMLInputElement>(
+			`input[name="allnote:${CSS.escape(instanceId)}"]`
+		);
+		if (!field) return;
+		// Focus first: moving the focus off the button is a focusout, and with the field already
+		// dirty that would save the long note at once and the re-render would undo the shortening.
+		field.focus();
+		field.value = note.slice(0, 500);
+		field.dispatchEvent(new Event('input', { bubbles: true }));
 	}
 
 	/**
@@ -1150,7 +1167,12 @@
 					the cohort — "Softwareentwicklung II" three times over is three chances to read it as
 					three different things. The parts are rows too, hidden until somebody asks for them.
 				-->
-				<div class="mt-6 overflow-x-auto">
+				<p class="text-base-content/80 mt-6 text-sm">
+					Die Notiz zu einer Zuteilung liest auch die Stundenplanung, nach der Veröffentlichung
+					alle, die die Zuteilung sehen. Steht im Wunsch der eingeteilten Person eine Notiz, lässt
+					sie sich mit „übernehmen“ in die Notiz holen und dort kürzen.
+				</p>
+				<div class="mt-2 overflow-x-auto">
 					<table class="table-stack table" use:stackedTable>
 						<thead>
 							<tr>
@@ -1209,6 +1231,10 @@
 									{@const elsewhere = facultiesElsewhere(group.instance.parts)}
 									{@const shared = commonValue(own)}
 									{@const sharedNote = commonNote(own)}
+									{@const adoptable =
+										sharedNote !== null
+											? wishNoteToAdopt(own, data.wishes, group.instance.id)
+											: null}
 									{@const refusals = group.rows
 										.map((row) => refusalFor.get(row.part.id))
 										.filter((message) => message !== undefined)}
@@ -1383,6 +1409,19 @@
 													/>
 												{:else}
 													<span class="text-base-content/80 text-xs">Notizen stehen je Teil.</span>
+												{/if}
+												{#if adoptable && open}
+													<p class="text-base-content/80 mt-1 text-xs" data-testid="wish-note">
+														Notiz im Wunsch: „{adoptable}“
+														<button
+															type="button"
+															class="btn btn-ghost btn-xs"
+															aria-label="Notiz aus dem Wunsch für {block.name} in {group.label} übernehmen"
+															onclick={() => adoptWishNote(group.instance.id, adoptable)}
+														>
+															übernehmen
+														</button>
+													</p>
 												{/if}
 												<!-- How the cohort is taught, for all of its parts. The originals travel
 											     beside the controls: an unticked box sends nothing, and the save only

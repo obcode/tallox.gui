@@ -8,6 +8,7 @@ import {
 	contractLecturersFrom,
 	isContractLecturer,
 	commonNote,
+	wishNoteToAdopt,
 	commonValue,
 	moduleBlocks,
 	mergeCombined,
@@ -497,6 +498,38 @@ describe('the cohort as one unit', () => {
 		it('is the shared note where they agree', () => {
 			const all = rows(eins('p1', 'gemeinsam'), eins('p2', 'gemeinsam'), eins('p3', 'gemeinsam'));
 			expect(commonNote(all)).toBe('gemeinsam');
+		});
+	});
+
+	describe('wishNoteToAdopt', () => {
+		const wish = (personId: string, note: string, instanceId = instance().id) => ({
+			note,
+			person: { id: personId, name: personId },
+			instance: { id: instanceId }
+		});
+		const id = instance().id;
+
+		it('offers the note of the wish whose owner holds every part', () => {
+			const all = rows(eins('p1'), eins('p2'), eins('p3'));
+			expect(
+				wishNoteToAdopt(all, [wish('per2', 'anders'), wish('per1', ' nur die Vorlesung ')], id)
+			).toBe('nur die Vorlesung');
+		});
+
+		it('offers nothing where nobody, or different people, hold the parts', () => {
+			expect(wishNoteToAdopt(rows(), [wish('per1', 'x')], id)).toBeNull();
+			expect(wishNoteToAdopt(rows(eins('p1'), zwei('p2')), [wish('per1', 'x')], id)).toBeNull();
+		});
+
+		it('offers nothing for an empty note, a wish on another cohort, or a note already taken over', () => {
+			const all = rows(
+				eins('p1', 'nur dienstags'),
+				eins('p2', 'nur dienstags'),
+				eins('p3', 'nur dienstags')
+			);
+			expect(wishNoteToAdopt(all, [wish('per1', '  ')], id)).toBeNull();
+			expect(wishNoteToAdopt(all, [wish('per1', 'x', 'other')], id)).toBeNull();
+			expect(wishNoteToAdopt(all, [wish('per1', 'nur dienstags')], id)).toBeNull();
 		});
 	});
 

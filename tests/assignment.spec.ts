@@ -547,6 +547,53 @@ test.describe('the cohorts nobody has registered interest in', () => {
  * or a cohort that only has „notfalls“ offers and nobody in it yet. The same gate as the gap list
  * above — the lead reads those entries anyway — and the second test is again the one that matters.
  */
+test.describe('a note from the wish, taken over into the assignment', () => {
+	test.beforeAll(reset);
+	test.afterAll(reset);
+
+	const cohort = (page: Page) => page.locator(`tbody[data-cohort="${ASSIGNMENTS.instance}"]`);
+	const noteField = (page: Page) =>
+		page.getByRole('textbox', {
+			name: new RegExp(`^Notiz zu allen Teilen von ${ASSIGNMENTS.moduleName}`)
+		});
+
+	// The fixture's only wish is the dean's office's, with a note; the cohort goes to that person.
+	test('the lead takes the holder’s wish note over and shortens it, and it is saved', async ({
+		asPersona
+	}) => {
+		const page = await asPersona(PERSONAS.drei);
+		await gotoRendered(page, URL);
+		await expect(page.getByText(/liest auch die Stundenplanung/)).toBeVisible();
+		await expect(cohort(page).getByTestId('wish-note')).toHaveCount(0);
+
+		await cohortChooser(page).selectOption({ index: 2 });
+		await expect(page.getByText(/3 Änderungen gespeichert/)).toBeVisible();
+		await gotoRendered(page, URL);
+
+		await expect(cohort(page).getByTestId('wish-note')).toContainText('gerne die Vorlesung');
+		await cohort(page)
+			.getByRole('button', { name: /Notiz aus dem Wunsch .* übernehmen/ })
+			.click();
+		await expect(noteField(page)).toHaveValue('gerne die Vorlesung');
+		await expect(noteField(page)).toBeFocused();
+		await noteField(page).fill('nur die Vorlesung');
+		await noteField(page).blur();
+		await expect(page.getByText(/Änderungen? gespeichert/)).toBeVisible();
+
+		await gotoRendered(page, URL);
+		await expect(noteField(page)).toHaveValue('nur die Vorlesung');
+	});
+
+	test('somebody who does not lead this group is offered nothing to take over', async ({
+		asPersona
+	}) => {
+		const page = await asPersona(PERSONAS.vier);
+		await gotoRendered(page, URL);
+		await expect(page.getByTestId('wish-note')).toHaveCount(0);
+		await expect(page.getByText('gerne die Vorlesung')).toHaveCount(0);
+	});
+});
+
 test.describe('the cohorts a lead should settle', () => {
 	test.beforeAll(reset);
 	test.afterAll(reset);

@@ -56,8 +56,27 @@ export type TimetableInstance = {
 
 /** An assignment as the page asks for it. */
 export type TimetableAssignment = {
+	/** The assignment's id: what a tick on its note refers to. */
+	id?: string;
 	part: { id: string };
 	assignee: { name: string; teacherId?: string | null; mail?: string | null };
+	/** The subject group lead's note on the assignment; empty for none. */
+	note?: string | null;
+};
+
+/**
+ * The timetabling office's tick on an assignment's note, as the backend answers it. The backend
+ * decides whether it still holds: a note rewritten after the tick is open again.
+ */
+export type TimetableAssignmentTick = { assignmentId: string; done: boolean };
+
+/** A note from the assignment, as a line under the office's own note in the row. */
+export type AssignmentNoteLine = {
+	assignmentId: string;
+	/** „Vorlesung 2 SWS“: the part the note belongs to. */
+	partLabel: string;
+	body: string;
+	done: boolean;
 };
 
 /**
@@ -251,6 +270,8 @@ export type TimetableRow = {
 	transferredBy: string | null;
 	/** The office's note, or null when there is none. */
 	note: TimetableNote | null;
+	/** The notes the subject group lead wrote on the assignments of the row's parts. */
+	assignmentNotes: AssignmentNoteLine[];
 };
 
 function partLabel(kind: InstancePartKind, hours: number | null | undefined): string {
@@ -265,8 +286,25 @@ export function timetableRows(
 	assignments: readonly TimetableAssignment[],
 	marks: readonly TimetableMark[],
 	notes: readonly TimetableNote[] = [],
-	teachers: readonly TimetableTeacher[] = []
+	teachers: readonly TimetableTeacher[] = [],
+	ticks: readonly TimetableAssignmentTick[] = []
 ): TimetableRow[] {
+	const doneOf = new Map(ticks.map((t) => [t.assignmentId, t.done]));
+	const byPart = new Map(assignments.map((a) => [a.part.id, a]));
+	const noteLines = (parts: readonly TimetablePart[]): AssignmentNoteLine[] =>
+		parts.flatMap((part) => {
+			const assignment = byPart.get(part.id);
+			const body = assignment?.note?.trim() ?? '';
+			if (!assignment?.id || body === '' || part.elsewhere) return [];
+			return [
+				{
+					assignmentId: assignment.id,
+					partLabel: part.label,
+					body,
+					done: doneOf.get(assignment.id) ?? false
+				}
+			];
+		});
 	const holder = new Map(assignments.map((a) => [a.part.id, a.assignee.name]));
 	const assigneeOf = new Map(assignments.map((a) => [a.part.id, a.assignee]));
 	// An assignment names the ZPA record, or an account; an account is the same human as the
@@ -337,7 +375,8 @@ export function timetableRows(
 			changes: mark?.changedSince ? mark.changes.map((c) => CHANGE_LABELS[c] ?? c) : [],
 			transferredAt: mark?.transferredAt ?? null,
 			transferredBy: mark?.transferredBy ?? null,
-			note: noteOf.get(instance.id) ?? null
+			note: noteOf.get(instance.id) ?? null,
+			assignmentNotes: noteLines(parts)
 		};
 	});
 }
@@ -425,7 +464,7 @@ export type TimetableFilter = {
 	hideTransferred: boolean;
 	/** Rows the reader hid one by one. */
 	hidden: ReadonlySet<string>;
-	/** Show only rows whose note is not done yet. */
+	/** Show only rows with a note not done yet: the office's own, or one from the assignment. */
 	onlyOpenNotes?: boolean;
 };
 
@@ -447,9 +486,12 @@ export function visibleGroups(
 		.filter((group) => group.rows.length > 0);
 }
 
-/** Whether a row carries a note that is not done yet — a todo still open. */
+/**
+ * Whether a row carries a note that is not done yet — a todo still open: the office's own note, or
+ * a note from the assignment it has not ticked off.
+ */
 export function hasOpenNote(row: TimetableRow): boolean {
-	return row.note !== null && !row.note.done;
+	return (row.note !== null && !row.note.done) || row.assignmentNotes.some((n) => !n.done);
 }
 
 /** How many rows stand where: for the line above the table. */
