@@ -807,8 +807,14 @@ test.describe('English where the module description names it, and CiE by who tea
 		await gotoRendered(page, '/konto/zuteilungen');
 		await expect(cie(page)).toHaveCount(1);
 		await expect(cie(page)).not.toBeChecked();
-		// The column is spelled out, and a sentence above says that ticking is optional.
-		await expect(page.getByRole('columnheader', { name: 'Course in English (CiE)' })).toBeVisible();
+		// The column is spelled out, and a sentence above says that ticking is optional. The page
+		// lists one table per semester, so ask the table that holds the box.
+		await expect(
+			page
+				.getByRole('table')
+				.filter({ has: cie(page) })
+				.getByRole('columnheader', { name: 'Course in English (CiE)' })
+		).toBeVisible();
 		await expect(page.getByTestId('cie-offer-hint')).toContainText('Nötig ist es nicht');
 
 		await cie(page).check();
