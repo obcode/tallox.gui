@@ -2,7 +2,7 @@ import { wishedRefusals, withDroppedWishes } from '#lib/demandRefusals.ts';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { ALL_PART_KINDS, frequenciesForTerm, localCourseGroupOptions } from '#lib/catalogue.ts';
 import {
-	cieChanges,
+	cieChangesAroundFormat,
 	formatChanges,
 	previousComparableSemester,
 	topicChanges,
@@ -842,6 +842,13 @@ export const actions: Actions = {
 		// set it too, on the assignment screen. A cohort the plan then withdraws loses it with
 		// everything else.
 		try {
+			// The CiE listing beside it, under the same rule: a listing taken off before the
+			// format, a listing set after it — a course in English runs in English, and German is
+			// refused while the cohort is still listed.
+			const cie = cieChangesAroundFormat(form);
+			for (const change of cie.off) {
+				await backendRequest(SetCieDocument, { id: change.instanceId, cie: change.cie });
+			}
 			for (const change of formatChanges(form)) {
 				await backendRequest(SetFormatDocument, {
 					id: change.instanceId,
@@ -849,8 +856,7 @@ export const actions: Actions = {
 					english: change.taughtInEnglish
 				});
 			}
-			// The CiE listing beside it, under the same rule.
-			for (const change of cieChanges(form)) {
+			for (const change of cie.on) {
 				await backendRequest(SetCieDocument, { id: change.instanceId, cie: change.cie });
 			}
 			// Which seminar a cohort of an umbrella module is — the same pattern, and the same

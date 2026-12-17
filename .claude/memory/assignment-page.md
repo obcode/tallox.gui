@@ -178,6 +178,24 @@ Lehrenden, unter „Meine Zuteilungen“ (Action `?/cie`, autosave, ein Kästche
 und -Name, `cie`/`delivery`/`englishPossible` waren dort immer Standardwerte — im Backend behoben,
 E2E prüft es über „Meine Zuteilungen“.
 
+**CiE heißt Englisch (2026-12-15, Issue #78).** Ein Course in English läuft auf Englisch; das
+Backend setzt beim Listen die Sprache mit und lehnt Deutsch auf einem CiE-Zug mit
+`CIE_NEEDS_ENGLISH` ab (Allowlist). In der GUI eine gemeinsame Komponente
+`CohortLanguage.svelte` für Zuteilung und Bedarf: Label „Course in English (CiE)“, CiE ankreuzen
+hakt „Englisch“ sofort an und sperrt es (Hinweis darunter, Titel `ENGLISH_HELD_BY_CIE`), Satz
+`CIE_HINT` einmal über der Tabelle. Drei Fallen:
+
+- Ein gesperrtes Kästchen schickt nichts — deshalb `formatChanges` liest `cie:<id>` als Englisch,
+  und solange CiE gehalten ist, steht ein verstecktes `en:<id>=true` daneben (ohne JS würde
+  CiE abnehmen sonst Deutsch speichern).
+- Reihenfolge der Schreibwege: `cieChangesAroundFormat` — CiE abnehmen vor dem Format, CiE setzen
+  danach, sonst trifft Deutsch einen noch gelisteten Zug.
+- Svelte fasst die Attribute einer Komponente in einem Effekt zusammen: ein Kästchen mit
+  `checked={cie}` sprang nach dem Klick zurück, sobald sich irgendetwas anderes änderte. Es liest
+  deshalb den beschreibbaren `$derived` `cieTicked`.
+  „Meine Lehre → Zuteilungen“: Spaltenkopf ausgeschrieben, Satz `CIE_OFFER_HINT` (ankreuzen ist
+  freiwillig).
+
 ## Aufteilen und andere Fakultät (seit 2026-10-17)
 
 Für die Ausnahme „4 + 4 SWS, je zur Hälfte bei einer anderen Fakultät“ (Collab-Anforderung).

@@ -4,6 +4,8 @@
 	import SortHeader from '#lib/components/SortHeader.svelte';
 	import { formatHours } from '#lib/catalogue.ts';
 	import {
+		CIE_LABEL,
+		CIE_OFFER_HINT,
 		ENGLISH_NOT_OFFERED,
 		cohortLabel,
 		englishClosed,
@@ -61,6 +63,9 @@
 			veröffentlicht ist, ist sie ein Entwurf. Ändern kann sie sich bis zum Ende des Semesters, auch
 			nach der Veröffentlichung, etwa wenn jemand ausfällt.
 		</p>
+		{#if semesters.length > 0}
+			<p class="text-base-content/90 mt-2 text-sm" data-testid="cie-offer-hint">{CIE_OFFER_HINT}</p>
+		{/if}
 	</div>
 
 	{#if semesters.length === 0}
@@ -152,7 +157,7 @@
 								onsort={onAssignmentSort}
 							/>
 							<SortHeader label="Teil" key="part" sort={assignmentSort} onsort={onAssignmentSort} />
-							<th>CiE</th>
+							<th>Course in English (CiE)</th>
 							<th>Notiz</th>
 						</tr>
 					</thead>
@@ -195,7 +200,7 @@
 												class="flex items-center gap-1 text-sm"
 												title={closed
 													? ENGLISH_NOT_OFFERED
-													: 'Als Course in English (CiE) angeboten. Das kannst Du für jeden Zug setzen, den Du hältst.'}
+													: 'Als Course in English (CiE) anbieten; der Zug läuft dann auf Englisch. Das kannst Du für jeden Zug setzen, den Du hältst.'}
 											>
 												<input
 													type="checkbox"
@@ -210,7 +215,7 @@
 													checked={a.instance.cie}
 													disabled={closed || finished.has(semester.code)}
 												/>
-												CiE
+												{CIE_LABEL}
 											</label>
 											<noscript>
 												<button type="submit" class="btn btn-xs">Speichern</button>

@@ -1363,6 +1363,34 @@ export function formatBadges(
 /** Why the English and CiE boxes of a cohort cannot be ticked. */
 export const ENGLISH_NOT_OFFERED = 'Laut Modulhandbuch nicht auf Englisch angeboten.';
 
+/** The CiE box's label, spelled out: „CiE“ alone told nobody what it stands for. */
+export const CIE_LABEL = 'Course in English (CiE)';
+
+/** What the CiE listing means, in one sentence — shown beside the boxes, not only as a tooltip. */
+export const CIE_HINT =
+	'Course in English (CiE): Der Zug steht im englischsprachigen Lehrangebot und läuft deshalb immer auf Englisch. Ankreuzen setzt „Englisch“ mit.';
+
+/**
+ * Above the lecturer's own assignments: the CiE box there is an offer, and nobody has to tick it.
+ * Asked for after a colleague saw only empty boxes and wondered whether something was missing.
+ */
+export const CIE_OFFER_HINT =
+	'Das Häkchen „Course in English (CiE)“ setzt Du nur, wenn Du einen Zug als Course in English anbieten möchtest; er läuft dann auf Englisch. Nötig ist es nicht, ein leeres Kästchen ist kein Versäumnis.';
+
+/** Why the English box of a cohort listed as CiE cannot be unticked. */
+export const ENGLISH_HELD_BY_CIE =
+	'Als Course in English (CiE) gelistet, läuft deshalb auf Englisch. Zum Abwählen zuerst CiE abnehmen.';
+
+/**
+ * Whether a cohort's English box is held by its CiE box: a course in English runs in English, so
+ * while CiE is ticked the language is English and the box cannot be unticked. The backend refuses
+ * the same with `CIE_NEEDS_ENGLISH`, and lists a cohort as English when CiE is ticked; this only
+ * shows it before the save.
+ */
+export function englishHeldByCie(cie: boolean | null | undefined): boolean {
+	return cie === true;
+}
+
 /**
  * Whether a cohort's English or CiE box is closed: the module description does not name English
  * (`Module.englishPossible`) and the box is not ticked already. A box ticked before the rule existed
@@ -1406,6 +1434,17 @@ export function cieChanges(form: FormData): CieChange[] {
 	return out;
 }
 
+/**
+ * The CiE changes split around the format writes: a listing taken off goes first, so that the
+ * language may then become German, and a listing set goes last, after the language — a course in
+ * English runs in English, and the backend refuses German on a cohort that is still listed
+ * (`CIE_NEEDS_ENGLISH`).
+ */
+export function cieChangesAroundFormat(form: FormData): { off: CieChange[]; on: CieChange[] } {
+	const all = cieChanges(form);
+	return { off: all.filter((c) => !c.cie), on: all.filter((c) => c.cie) };
+}
+
 /** What one cohort's controls say, if it differs from what the page rendered. */
 export type FormatChange = {
 	instanceId: string;
@@ -1417,7 +1456,8 @@ export type FormatChange = {
  * The cohorts whose format controls changed, read out of a submitted form.
  *
  * Each cohort renders `fmt0:<id>` and `en0:<id>` with the values it was drawn with, beside the
- * controls `fmt:<id>` (a select) and `en:<id>` (a checkbox, absent when unticked). The originals
+ * controls `fmt:<id>` (a select) and `en:<id>` (a checkbox, absent when unticked or disabled; a ticked
+ * CiE box `cie:<id>` counts as English). The originals
  * are what makes the checkbox readable at all — an unticked box sends nothing — and they keep a
  * save of the whole table from restating every cohort's format: only a cohort somebody touched is
  * written, so a colleague's change to another cohort is not overwritten with a stale page.
@@ -1429,7 +1469,9 @@ export function formatChanges(form: FormData): FormatChange[] {
 		const id = key.slice('fmt0:'.length);
 		const chosen = String(form.get(`fmt:${id}`) ?? original);
 		if (chosen !== 'WEEKLY' && chosen !== 'BLOCK') continue;
-		const english = form.get(`en:${id}`) === 'true';
+		// A course in English runs in English: a ticked CiE box holds the language, whatever the
+		// English box sent (a disabled box sends nothing).
+		const english = form.get(`en:${id}`) === 'true' || form.get(`cie:${id}`) === 'true';
 		const wasEnglish = form.get(`en0:${id}`) === 'true';
 		if (chosen === String(original) && english === wasEnglish) continue;
 		out.push({ instanceId: id, delivery: chosen, taughtInEnglish: english });

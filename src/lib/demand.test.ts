@@ -27,6 +27,8 @@ import {
 	formatBadges,
 	formatChanges,
 	cieChanges,
+	cieChangesAroundFormat,
+	englishHeldByCie,
 	rowListsCie,
 	partGroupLabel,
 	partLabel,
@@ -1274,6 +1276,64 @@ describe('cieChanges', () => {
 
 	it('ignores a box without its original', () => {
 		expect(cieChanges(formOf([['cie:a', 'true']]))).toEqual([]);
+	});
+});
+
+// A course in English runs in English: the CiE box holds the language, the English box of a listed
+// cohort is disabled (and sends nothing), and the writes are ordered so that German never meets a
+// cohort that is still listed.
+describe('a course in English runs in English', () => {
+	const formOf = (entries: [string, string][]) => {
+		const form = new FormData();
+		for (const [k, v] of entries) form.append(k, v);
+		return form;
+	};
+
+	it('holds the English box only while CiE is ticked', () => {
+		expect(englishHeldByCie(true)).toBe(true);
+		expect(englishHeldByCie(false)).toBe(false);
+		expect(englishHeldByCie(undefined)).toBe(false);
+	});
+
+	it('reads a ticked CiE box as English, whatever the disabled English box sent', () => {
+		// Ticking CiE on a German cohort: the language moves with it.
+		const ticked = formOf([
+			['fmt0:a', 'WEEKLY'],
+			['fmt:a', 'WEEKLY'],
+			['en0:a', 'false'],
+			['cie0:a', 'false'],
+			['cie:a', 'true']
+		]);
+		expect(formatChanges(ticked)).toEqual([
+			{ instanceId: 'a', delivery: 'WEEKLY', taughtInEnglish: true }
+		]);
+
+		// A listed cohort whose delivery changes keeps English, though its English box is disabled.
+		const listed = formOf([
+			['fmt0:b', 'WEEKLY'],
+			['fmt:b', 'BLOCK'],
+			['en0:b', 'true'],
+			['en:b', 'true'],
+			['cie0:b', 'true'],
+			['cie:b', 'true']
+		]);
+		expect(formatChanges(listed)).toEqual([
+			{ instanceId: 'b', delivery: 'BLOCK', taughtInEnglish: true }
+		]);
+	});
+
+	it('takes a listing off before the format and sets one after it', () => {
+		const form = formOf([
+			['cie0:a', 'true'],
+			['cie0:b', 'false'],
+			['cie:b', 'true'],
+			['cie0:c', 'true'],
+			['cie:c', 'true']
+		]);
+		expect(cieChangesAroundFormat(form)).toEqual({
+			off: [{ instanceId: 'a', cie: false }],
+			on: [{ instanceId: 'b', cie: true }]
+		});
 	});
 });
 

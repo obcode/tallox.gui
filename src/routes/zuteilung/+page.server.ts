@@ -13,7 +13,12 @@ import {
 } from '#lib/assignment.ts';
 import { parseDegreeParam } from '#lib/catalogue.ts';
 import { parseBasketChoice, parseCohortOrder } from '#lib/basket.ts';
-import { cieChanges, formatChanges, topicChanges, withoutEmptyParams } from '#lib/demand.ts';
+import {
+	cieChangesAroundFormat,
+	formatChanges,
+	topicChanges,
+	withoutEmptyParams
+} from '#lib/demand.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -612,6 +617,20 @@ export const actions: Actions = {
 			}
 		}
 
+		// Whether a cohort is listed as CiE: only the cohorts whose box changed. A listing taken off
+		// goes before the format and a listing set after it, because a course in English runs in
+		// English and German is refused while the cohort is still listed.
+		const cie = cieChangesAroundFormat(form);
+		const writeCie = async (change: { instanceId: string; cie: boolean }) => {
+			try {
+				await backendRequest(SetCieDocument, { id: change.instanceId, cie: change.cie });
+				saved += 1;
+			} catch (err) {
+				refusals.push({ partId: `cie:${change.instanceId}`, message: toRefusal(err).message });
+			}
+		};
+		for (const change of cie.off) await writeCie(change);
+
 		// How each cohort is taught. Its own mutation per cohort, and only for the cohorts whose
 		// controls differ from what the page rendered: the table is saved as a whole on every
 		// change, and restating every cohort's format would write a stale page over a colleague's
@@ -629,15 +648,7 @@ export const actions: Actions = {
 			}
 		}
 
-		// Whether a cohort is listed as CiE, the same way: only the cohorts whose box changed.
-		for (const change of cieChanges(form)) {
-			try {
-				await backendRequest(SetCieDocument, { id: change.instanceId, cie: change.cie });
-				saved += 1;
-			} catch (err) {
-				refusals.push({ partId: `cie:${change.instanceId}`, message: toRefusal(err).message });
-			}
-		}
+		for (const change of cie.on) await writeCie(change);
 
 		// Which seminar a cohort is, the same way: only the cohorts whose field changed.
 		for (const change of topicChanges(form)) {

@@ -687,8 +687,9 @@ test.describe('how a cohort is taught', () => {
 	});
 });
 
-// The CiE listing, set beside the language and independent of it. Set by the lead of the subject
-// group here, read back on the demand screen as a badge, and kept by the filter "nur CiE" on both.
+// The CiE listing, set beside the language: a course in English runs in English, so ticking CiE
+// ticks „Englisch“ and holds it until CiE is off again. Set by the lead of the subject group here,
+// read back on the demand screen as badges, and kept by the filter "nur CiE" on both.
 test.describe('a cohort listed as a course in English', () => {
 	test.beforeAll(reset);
 	test.afterAll(reset);
@@ -709,6 +710,10 @@ test.describe('a cohort listed as a course in English', () => {
 		const page = await asPersona(PERSONAS.drei);
 		await gotoRendered(page, URL);
 		await expect(cie(page)).not.toBeChecked();
+		await expect(english(page)).not.toBeChecked();
+		// Spelled out, and explained above the table rather than only as a tooltip.
+		await expect(page.getByText('Course in English (CiE)', { exact: true }).first()).toBeVisible();
+		await expect(page.getByTestId('cie-hint')).toContainText('läuft deshalb immer auf Englisch');
 
 		// Before anything is listed, the filter keeps nothing of this module.
 		await gotoRendered(page, `${URL}&cie=1`);
@@ -716,12 +721,16 @@ test.describe('a cohort listed as a course in English', () => {
 
 		await gotoRendered(page, URL);
 		await cie(page).check();
-		await expect(page.getByText(/1 Änderung gespeichert/)).toBeVisible();
+		// Ticking CiE ticks „Englisch“ at once, and holds it.
+		await expect(english(page)).toBeChecked();
+		await expect(english(page)).toBeDisabled();
+		await expect(page.getByText(/Änderungen? gespeichert/)).toBeVisible();
 
 		await gotoRendered(page, URL);
 		await expect(cie(page)).toBeChecked();
-		// The language is a separate statement and has not moved.
-		await expect(english(page)).not.toBeChecked();
+		// Saved too: a course in English runs in English.
+		await expect(english(page)).toBeChecked();
+		await expect(english(page)).toBeDisabled();
 
 		await gotoRendered(page, `${URL}&cie=1`);
 		await expect(cie(page)).toBeChecked();
@@ -730,7 +739,7 @@ test.describe('a cohort listed as a course in English', () => {
 		await gotoRendered(page, `${demand}&cie=1`);
 		const row = page.getByRole('row', { name: new RegExp(ASSIGNMENTS.moduleName) });
 		await expect(row.getByText('CiE', { exact: true })).toBeVisible();
-		await expect(row.getByText('Englisch', { exact: true })).toHaveCount(0);
+		await expect(row.getByText('Englisch', { exact: true })).toBeVisible();
 	});
 
 	test('unticking takes the cohort off the list', async ({ asPersona }) => {
@@ -740,6 +749,12 @@ test.describe('a cohort listed as a course in English', () => {
 
 		await cie(page).uncheck();
 		await expect(page.getByText(/1 Änderung gespeichert/)).toBeVisible();
+
+		await gotoRendered(page, URL);
+		await expect(cie(page)).not.toBeChecked();
+		// The language stays English, and may now be unticked.
+		await expect(english(page)).toBeChecked();
+		await expect(english(page)).toBeEnabled();
 
 		await gotoRendered(page, `${URL}&cie=1`);
 		await expect(cie(page)).toHaveCount(0);
@@ -792,6 +807,15 @@ test.describe('English where the module description names it, and CiE by who tea
 		await gotoRendered(page, '/konto/zuteilungen');
 		await expect(cie(page)).toHaveCount(1);
 		await expect(cie(page)).not.toBeChecked();
+		// The column is spelled out, and a sentence above says that ticking is optional. The page
+		// lists one table per semester, so ask the table that holds the box.
+		await expect(
+			page
+				.getByRole('table')
+				.filter({ has: cie(page) })
+				.getByRole('columnheader', { name: 'Course in English (CiE)' })
+		).toBeVisible();
+		await expect(page.getByTestId('cie-offer-hint')).toContainText('Nötig ist es nicht');
 
 		await cie(page).check();
 		// Saved once the page has its data back: the cohort then carries the CiE badge.
@@ -800,10 +824,12 @@ test.describe('English where the module description names it, and CiE by who tea
 		await gotoRendered(page, '/konto/zuteilungen');
 		await expect(cie(page)).toBeChecked();
 
-		// The lead sees the same listing where the cohort is staffed.
+		// The lead sees the same listing where the cohort is staffed — and the cohort in English,
+		// which the lecturer set by listing it.
 		const lead = await asPersona(PERSONAS.drei);
 		await gotoRendered(lead, URL);
 		await expect(cie(lead)).toBeChecked();
+		await expect(english(lead)).toBeChecked();
 	});
 
 	test('a CiE offer rides on the wish, and the lead reads it beside the name', async ({
