@@ -521,6 +521,32 @@ export function commonValue(rows: readonly PartRow[]): string | null {
 	return rows.every((row) => currentValue(row.assignment) === first) ? first : null;
 }
 
+/**
+ * The note of the wish whose owner holds every part of the cohort the page lets the lead fill, for
+ * the button „aus dem Wunsch übernehmen“ beside the cohort's note. Null where the parts are held by
+ * nobody, by a teacher without an account, or by different people, where that person wished without
+ * a note, and where the cohort's note already says exactly that.
+ *
+ * The wish's note is whatever the backend handed this page: it is empty for a reader who may not
+ * see it, so nothing here widens who reads it. Copying it into the assignment's note is the lead's
+ * deliberate act, and that note is read by the timetabling office too.
+ */
+export function wishNoteToAdopt(
+	rows: readonly PartRow[],
+	wishes: readonly Pick<WishLike, 'note' | 'person' | 'instance'>[],
+	instanceId: string
+): string | null {
+	if (rows.length === 0) return null;
+	const personId = rows[0].assignment?.assignee.personId;
+	if (!personId) return null;
+	if (!rows.every((row) => row.assignment?.assignee.personId === personId)) return null;
+	const note = wishes
+		.find((w) => w.instance.id === instanceId && w.person.id === personId)
+		?.note?.trim();
+	if (!note) return null;
+	return commonNote(rows)?.trim() === note ? null : note;
+}
+
 /** The note every part of a cohort carries, or null where they do not all carry the same. */
 export function commonNote(rows: readonly PartRow[]): string | null {
 	if (rows.length === 0) return null;

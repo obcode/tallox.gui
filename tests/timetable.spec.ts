@@ -147,6 +147,44 @@ test.describe('the timetabling view', () => {
 		await expect(page.getByText('1 offene Anmerkungen')).toHaveCount(0);
 	});
 
+	test('shows the notes from the assignment and ticks each off, open again once rewritten', async ({
+		asPersona
+	}) => {
+		await runSql(
+			`UPDATE assignment SET note = 'nur dienstags' WHERE instance_part_id = '${TIMETABLE.lecture}';`,
+			'a note on the lecture’s assignment'
+		);
+		const page = await asPersona(PERSONAS.timetabler);
+		await gotoRendered(page, URL);
+
+		const notes = row(page).getByTestId('timetable-assignment-notes');
+		await expect(notes).toContainText('Aus der Zuteilung');
+		await expect(notes).toContainText('Vorlesung');
+		await expect(notes).toContainText('nur dienstags');
+		const done = row(page).getByRole('switch', { name: /^Notiz zu Vorlesung .* erledigt$/ });
+		await expect(done).toHaveAttribute('aria-checked', 'false');
+		await expect(page.getByText('1 offene Anmerkungen')).toBeVisible();
+
+		await page.getByLabel('Nur offene Anmerkungen').check();
+		await expect(row(page)).toHaveCount(1);
+		await page.getByLabel('Nur offene Anmerkungen').uncheck();
+
+		await done.click();
+		await expect(done).toHaveAttribute('aria-checked', 'true');
+		await expect(page.getByText('1 offene Anmerkungen')).toHaveCount(0);
+
+		await runSql(
+			`UPDATE assignment SET note = 'nur dienstags, ab 10 Uhr' WHERE instance_part_id = '${TIMETABLE.lecture}';`,
+			'the subject group lead rewrites the note'
+		);
+		await gotoRendered(page, URL);
+		await expect(notes).toContainText('ab 10 Uhr');
+		await expect(done).toHaveAttribute('aria-checked', 'false');
+
+		await done.click();
+		await expect(done).toHaveAttribute('aria-checked', 'true');
+	});
+
 	test('hides a row in this browser and shows it again', async ({ asPersona }) => {
 		const page = await asPersona(PERSONAS.timetabler);
 		await gotoRendered(page, URL);
@@ -169,6 +207,9 @@ test.describe('the timetabling view', () => {
 		await expect(tick(page)).toHaveCount(0);
 		await expect(row(page).getByTestId('timetable-note')).toContainText('Raum klären');
 		await expect(row(page).getByText('Anmerkung bearbeiten')).toHaveCount(0);
+		// The notes from the assignment, read along, with their tick and no switch.
+		await expect(row(page).getByTestId('timetable-assignment-notes')).toContainText('erledigt');
+		await expect(row(page).getByRole('switch', { name: /erledigt$/ })).toHaveCount(0);
 	});
 
 	// Last, because it hands both parts to other people; afterAll puts the fixture back.

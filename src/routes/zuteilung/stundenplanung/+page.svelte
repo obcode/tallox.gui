@@ -36,7 +36,8 @@
 			data.assignments,
 			data.timetable?.transfers ?? [],
 			data.timetable?.notes ?? [],
-			data.teachers
+			data.teachers,
+			data.timetable?.assignmentNotes ?? []
 		)
 	);
 	const openNotes = $derived(rows.filter(hasOpenNote).length);
@@ -112,7 +113,8 @@
 			daneben kopieren, der Name einer Veranstaltung führt auf ihre Seite unter Module, und der
 			Haken „übernommen“ in der Spalte „ZPA“ hält fest, was schon drüben ist. Ändert sich danach
 			etwas, steht dort „geändert seit Übernahme“ mit dem, was sich geändert hat. Zu jeder Zeile
-			gibt es eine Anmerkung für Eure eigenen Todos, und unter
+			gibt es eine Anmerkung für Eure eigenen Todos; darunter stehen die Notizen, die die
+			Fachgruppenleitung zur Zuteilung geschrieben hat, je Teil zum Abhaken. Unter
 			<a class="link" href={resolve('/konto/benachrichtigungen')}>Benachrichtigungen</a> lässt sich eine
 			Mail abonnieren, sobald sich etwas Übernommenes ändert.
 		</p>
@@ -444,7 +446,7 @@
 													? ` · ${row.note.updatedBy}`
 													: ''}
 											</p>
-										{:else if !mayMark}
+										{:else if !mayMark && row.assignmentNotes.length === 0}
 											<span class="text-base-content/80 text-sm">–</span>
 										{/if}
 										{#if mayMark}
@@ -489,6 +491,60 @@
 													</p>
 												</form>
 											</details>
+										{/if}
+										{#if row.assignmentNotes.length > 0}
+											<div
+												class="mt-2 flex flex-col gap-1"
+												data-testid="timetable-assignment-notes"
+											>
+												<p class="text-base-content/80 text-xs font-medium">Aus der Zuteilung</p>
+												<ul class="flex flex-col gap-1">
+													{#each row.assignmentNotes as n (n.assignmentId)}
+														<li data-testid="timetable-assignment-note">
+															<p class="text-sm {n.done ? 'line-through opacity-70' : ''}">
+																<span class="text-base-content/80 text-xs">{n.partLabel}:</span>
+																{n.body}
+															</p>
+															{#if mayMark}
+																<form
+																	method="POST"
+																	action="?/assignmentNote"
+																	use:enhance={save(`anote:${n.assignmentId}`)}
+																>
+																	<input
+																		type="hidden"
+																		name="semester"
+																		value={data.selected.semester}
+																	/>
+																	<input
+																		type="hidden"
+																		name="courseInstance"
+																		value={row.instanceId}
+																	/>
+																	<input type="hidden" name="assignment" value={n.assignmentId} />
+																	<input
+																		type="hidden"
+																		name="done"
+																		value={n.done ? 'false' : 'true'}
+																	/>
+																	<button
+																		type="submit"
+																		role="switch"
+																		aria-checked={n.done}
+																		aria-label={`Notiz zu ${n.partLabel} in ${row.cohort} erledigt`}
+																		disabled={saving.has(`anote:${n.assignmentId}`)}
+																		class="btn btn-xs {n.done ? 'btn-success' : 'btn-outline'}"
+																	>
+																		erledigt
+																	</button>
+																</form>
+															{:else if n.done}
+																<span class="badge badge-success badge-sm">erledigt</span>
+															{/if}
+														</li>
+													{/each}
+												</ul>
+											</div>
 										{/if}
 									</td>
 									<td class="align-top" data-label="">
