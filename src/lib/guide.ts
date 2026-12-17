@@ -94,7 +94,7 @@ export const GUIDE: readonly GuideSection[] = [
 				title: 'Technische Konten für andere Systeme einrichten',
 				who: ['ADMIN'],
 				where: [{ href: '/verwaltung/technische-konten', label: 'Technische Konten' }],
-				text: 'Ein anderes System, das Daten aus Tallox abruft, etwa die Stundenplanung im ZPA, bekommt ein technisches Konto und je Umgebung ein Token. Das Token liest nur den Export eines Semesters: den Bedarf und, sobald die Zuteilung veröffentlicht ist, wer was hält. Wünsche und SWS-Angaben aus dem Kollegium nie. Es ist unbefristet, steht jede Nacht im Zugriffsbericht und endet nur durch Widerrufen oder Abschalten des Kontos.'
+				text: 'Ein anderes System, das Daten aus Tallox abruft, etwa die Stundenplanung im ZPA, bekommt ein technisches Konto und je Umgebung ein Token. Das Token liest nur den Export eines Semesters: den Bedarf und, sobald die Zuteilung veröffentlicht ist, wer was hält, ob jemand lehrbeauftragt ist und, bei von Hand angelegten Lehrpersonen, wer sie angelegt hat. Wünsche und SWS-Angaben aus dem Kollegium nie. Es ist unbefristet, steht jede Nacht im Zugriffsbericht und endet nur durch Widerrufen oder Abschalten des Kontos.'
 			},
 			{
 				title: 'Festlegen, welche Studiengänge die Fakultät plant',
