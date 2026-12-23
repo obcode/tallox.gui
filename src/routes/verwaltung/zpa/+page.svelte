@@ -230,7 +230,7 @@
 							{#each data.projection.notes as note (note.finding)}
 								<tr>
 									<td>
-										{FINDING_LABELS[note.finding]}
+										{FINDING_LABELS[note.finding] ?? note.finding}
 										{#if findingIsAlarming(note.finding)}
 											<!--
 												Exactly one finding is a warning, and that is the point of the
