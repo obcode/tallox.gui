@@ -32,7 +32,7 @@
 	<svelte:element
 		this={`h${headingLevel}`}
 		id={titleId}
-		class="flex flex-wrap items-center gap-2 font-medium"
+		class="flex flex-wrap items-center gap-2 text-lg font-semibold"
 	>
 		<span aria-hidden="true">📌</span> Jetzt dran für Dich
 	</svelte:element>

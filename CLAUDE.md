@@ -161,6 +161,11 @@ schema reference gets its door badges from (`#lib/schemaDoc.ts`).
     unreadable, whatever they signal. Use `badge badge-error`, which daisyUI pairs with its
     `*-content` foreground, and keep the sentence itself in `text-base-content/80`.
 
+- **The work comes before the explanations.** A planning page opens with `PageIntro`
+  (`#lib/components/PageIntro.svelte`): a sentence or two in `lead`, the background folded into
+  `more`. Never fold what somebody could regret not having read — who sees a wish stays in `lead`.
+  Solid badges are for what needs attention; an attribute every row has ("Pflicht", the cohort)
+  is outlined or plain text.
 - **Responsive at every width, from 320px up** (asked for on 2026-10-23: "das muss es immer
   sein"). Not only no sideways scroll of the page — nothing may hide behind a sideways scroll of
   its own either. Horizontal padding comes from `+layout.svelte`; pages do not add their own.
@@ -276,8 +281,9 @@ Same for the viewport widths in `tests/responsive.spec.ts`. Deleting such a test
 it to a comfortable value, is how a suite quietly stops meaning anything — mark it `fixme`
 with a reason instead.
 
-Currently open: nothing. Both findings from the first run — contrast and the nav-bar
-overflow — are fixed, and `KNOWN_A11Y_DEBT` is empty.
+Currently open: colour pairs daisyUI ships below 4.5:1 on `winter`, `emerald`, `retro` and
+`business` (`WEAK_PAIRS` in `tests/contrast.spec.ts`). `corporate` is corrected in `app.css`.
+`KNOWN_A11Y_DEBT` is empty.
 
 `tests/contrast.spec.ts` runs axe's contrast rule against **all twelve themes**, because the
 regular a11y check only ever sees the default one. Contrast here is a property of the pair

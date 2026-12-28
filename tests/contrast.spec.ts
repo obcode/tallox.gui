@@ -380,3 +380,120 @@ test.describe('the wish table across all themes', () => {
 		});
 	}
 });
+
+/**
+ * daisyUI's colour pairs, measured from the theme's own variables.
+ *
+ * axe cannot be asked: buttons and badges carry a `background-image`, so it reports them as
+ * `incomplete`. White on the primary of `corporate` stood at 4.1:1 for months that way.
+ */
+const PAIRS = [
+	'primary',
+	'secondary',
+	'accent',
+	'neutral',
+	'info',
+	'success',
+	'warning',
+	'error'
+] as const;
+
+/** Pairs below 4.5:1 as daisyUI ships them, and not corrected yet. */
+const WEAK_PAIRS: Partial<Record<string, readonly string[]>> = {
+	emerald: ['secondary'],
+	winter: ['primary'],
+	retro: ['accent', 'info', 'warning', 'error'],
+	business: ['error']
+};
+
+async function pairRatios(page: Page): Promise<Record<string, number>> {
+	return page.evaluate((names) => {
+		const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+		const luminance = (color: string): number => {
+			ctx.fillStyle = color;
+			ctx.fillRect(0, 0, 1, 1);
+			const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((channel) => {
+				const s = channel / 255;
+				return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const root = getComputedStyle(document.documentElement);
+		return Object.fromEntries(
+			names.map((name) => {
+				const a = luminance(root.getPropertyValue(`--color-${name}`));
+				const b = luminance(root.getPropertyValue(`--color-${name}-content`));
+				return [name, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)];
+			})
+		);
+	}, PAIRS);
+}
+
+test.describe('colour pairs of buttons and badges', () => {
+	for (const theme of THEMES) {
+		const weak = WEAK_PAIRS[theme.value] ?? [];
+
+		test(`${theme.label} (${theme.value})`, async ({ page, context }) => {
+			await context.addCookies([
+				{ name: THEME_COOKIE, value: theme.value, url: 'http://localhost:4173' }
+			]);
+			await gotoRendered(page, '/');
+			await expect(page.locator('html')).toHaveAttribute('data-theme', theme.value);
+
+			const ratios = await pairRatios(page);
+			for (const name of PAIRS.filter((n) => !weak.includes(n))) {
+				expect(ratios[name], `${theme.value}: ${name}`).toBeGreaterThanOrEqual(4.5);
+			}
+		});
+
+		for (const name of weak) {
+			// Known and open: the theme's own pair is too weak, as `corporate`'s was.
+			test.fixme(`${theme.label}: ${name} reaches 4.5:1`, () => {});
+		}
+	}
+
+	// "System" has no data-theme, so the correction of `corporate` needs a selector of its own.
+	test('System, in a light environment', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await gotoRendered(page, '/');
+		for (const [name, ratio] of Object.entries(await pairRatios(page))) {
+			expect(ratio, name).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+});
+
+test.describe('placeholders across all themes', () => {
+	for (const theme of THEMES) {
+		test(`${theme.label} (${theme.value})`, async ({ asPersona }) => {
+			const page = await asPersona(PERSONAS.eins);
+			await page
+				.context()
+				.addCookies([{ name: THEME_COOKIE, value: theme.value, url: 'http://localhost:4173' }]);
+			await gotoRendered(page, '/module');
+			await expect(page.locator('html')).toHaveAttribute('data-theme', theme.value);
+
+			const ratio = await page
+				.getByPlaceholder('Name oder Modulcode')
+				.first()
+				.evaluate((node) => {
+					const ctx = document.createElement('canvas').getContext('2d')!;
+					const luminance = (): number => {
+						const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((channel) => {
+							const s = channel / 255;
+							return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+						});
+						return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+					};
+					// Painted on top of each other, because the placeholder is translucent.
+					ctx.fillStyle = getComputedStyle(node).backgroundColor;
+					ctx.fillRect(0, 0, 1, 1);
+					const field = luminance();
+					ctx.fillStyle = getComputedStyle(node, '::placeholder').color;
+					ctx.fillRect(0, 0, 1, 1);
+					const text = luminance();
+					return (Math.max(field, text) + 0.05) / (Math.min(field, text) + 0.05);
+				});
+			expect(ratio).toBeGreaterThanOrEqual(4.5);
+		});
+	}
+});

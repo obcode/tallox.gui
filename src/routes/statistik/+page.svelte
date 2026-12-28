@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageIntro from '#lib/components/PageIntro.svelte';
 	import { stackedTable } from '#lib/stackedTable.ts';
 	import { resolve } from '$app/paths';
 	import {
@@ -147,28 +148,34 @@
 {/snippet}
 
 <div class="flex flex-col gap-4">
-	<div class="max-w-3xl">
-		<h1 class="text-2xl font-semibold">SWS-Controlling</h1>
-		<p class="text-base-content/80 mt-1 text-sm">
-			Was der <a class="link" href={resolve('/bedarf')}>Bedarf</a> eines Semesters an Lehre kostet,
-			je Studiengang. <strong>Es zahlt, wer die Veranstaltung hält:</strong> Plant DC eine eigene Analysis,
-			zählt sie bei DC, auch wenn das Modul im Katalog IF gehört. Hängt sich ein Zug an die Veranstaltung
-			eines anderen Studiengangs an (mitbetreut), kostet er nichts; es zahlt der Studiengang, der sie
-			hält. Daran lässt sich ablesen, wie viele FWP sich ein Studiengang leisten kann.
-		</p>
-		<p class="text-base-content/80 mt-2 text-sm">
-			Gezählt wird Lehre, nicht die Modul-SWS: eine Vorlesung und jede Praktikumsgruppe einzeln,
-			eine für mehrere Züge gemeinsame Vorlesung einmal, ein von einem anderen Studiengang
-			mitbetreuter Zug gar nicht. „Fremde Module“ ist der Teil, der in eigenen Instanzen für Module
-			mit fremder Heimat ausgegeben wird. Am Rand steht zum Vergleich dasselbe Semester ein Jahr
-			zuvor.
-		</p>
-	</div>
+	<PageIntro title="SWS-Controlling">
+		{#snippet lead()}
+			<p>
+				Was der <a class="link" href={resolve('/bedarf')}>Bedarf</a> eines Semesters an Lehre
+				kostet, je Studiengang. <strong>Es zahlt, wer die Veranstaltung hält.</strong>
+			</p>
+		{/snippet}
+		{#snippet more()}
+			<p>
+				Plant DC eine eigene Analysis, zählt sie bei DC, auch wenn das Modul im Katalog IF gehört.
+				Hängt sich ein Zug an die Veranstaltung eines anderen Studiengangs an (mitbetreut), kostet
+				er nichts; es zahlt der Studiengang, der sie hält. Daran lässt sich ablesen, wie viele FWP
+				sich ein Studiengang leisten kann.
+			</p>
+			<p>
+				Gezählt wird Lehre, nicht die Modul-SWS: eine Vorlesung und jede Praktikumsgruppe einzeln,
+				eine für mehrere Züge gemeinsame Vorlesung einmal, ein von einem anderen Studiengang
+				mitbetreuter Zug gar nicht. „Fremde Module“ ist der Teil, der in eigenen Instanzen für
+				Module mit fremder Heimat ausgegeben wird. Am Rand steht zum Vergleich dasselbe Semester ein
+				Jahr zuvor.
+			</p>
+		{/snippet}
+	</PageIntro>
 
 	<div class="border-base-300 bg-base-100 flex flex-col gap-3 rounded-lg border p-4">
 		<form method="GET" class="flex flex-col gap-1">
 			<span class="label-text text-sm">Semester</span>
-			<div role="tablist" class="tabs tabs-box w-fit max-w-full flex-wrap">
+			<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
 				{#each semesterTabs as semester (semester.code)}
 					{@const active = semester.code === data.selected}
 					<button
@@ -210,7 +217,7 @@
 
 	{#if year && yearSemesters && data.studyYear}
 		<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-labelledby="year">
-			<h2 id="year" class="font-medium">Studienjahr {studyYearLabel(data.studyYear)}</h2>
+			<h2 id="year" class="text-lg font-semibold">Studienjahr {studyYearLabel(data.studyYear)}</h2>
 			<p class="text-base-content/80 mt-1 max-w-3xl text-sm">
 				Das Kontingent ist die verfügbare Lehrleistung eines Studiengangs für das ganze Studienjahr,
 				wie das Dekanat es aus der Kapazitätsrechnung einträgt. Daneben steht, was Winter- und
@@ -302,7 +309,9 @@
 
 	{#if table}
 		<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-labelledby="quota">
-			<h2 id="quota" class="font-medium">Dieses Semester · {semesterName(data.selected)}</h2>
+			<h2 id="quota" class="text-lg font-semibold">
+				Dieses Semester · {semesterName(data.selected)}
+			</h2>
 			<p class="text-base-content/80 mt-1 max-w-3xl text-sm">
 				{semesterQuotaRule(data.selected)}
 			</p>
@@ -345,7 +354,7 @@
 		</p>
 	{:else}
 		<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-labelledby="load">
-			<h2 id="load" class="font-medium">
+			<h2 id="load" class="text-lg font-semibold">
 				SWS je Studiengang · {semesterName(data.selected)}
 			</h2>
 			<div class="mt-3 overflow-x-auto">
@@ -378,7 +387,7 @@
 	{/if}
 	{#if table}
 		<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-labelledby="imports">
-			<h2 id="imports" class="font-medium">
+			<h2 id="imports" class="text-lg font-semibold">
 				{importsHeading}
 			</h2>
 			<p class="text-base-content/80 mt-1 max-w-3xl text-sm">
@@ -462,7 +471,9 @@
 		</section>
 		{#if baskets !== null}
 			<section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-labelledby="baskets">
-				<h2 id="baskets" class="font-medium">Wahlpflicht nach Korb · {data.importsFor}</h2>
+				<h2 id="baskets" class="text-lg font-semibold">
+					Wahlpflicht nach Korb · {data.importsFor}
+				</h2>
 				<p class="text-base-content/80 mt-1 max-w-3xl text-sm">
 					Welche Wahlpflichtmodule eines Korbs der Prüfungsordnung in diesem Semester laufen, eigene
 					wie fremde. Ein Modul in zwei Körben steht in beiden; die Summen der Körbe zusammen zählen

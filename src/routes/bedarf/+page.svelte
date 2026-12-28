@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageIntro from '#lib/components/PageIntro.svelte';
 	import { stackedTable } from '#lib/stackedTable.ts';
 	import { enhance } from '#lib/enhance.ts';
 	import type { SubmitFunction } from '$app/forms';
@@ -847,31 +848,35 @@
 <div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<!-- Limited so the switch stays at the top right and does not slip under the paragraph. -->
-		<div class="max-w-2xl">
-			<h1 class="text-2xl font-semibold">Bedarf</h1>
-			<p class="text-base-content/80 text-sm">
-				{#if editing}
-					Welche Instanzen muss ein Studiengang in einem Semester anbieten? Eine Zeile je Modul:
-					anhaken, Züge und Praktikumsgruppen setzen. Zugeteilt werden später die Teile — Vorlesung
-					und Praktikum können verschiedene Personen halten.
-				{:else}
-					Was in diesem Semester angeboten wird — eine Zeile je Modul, mit den Zügen, in denen es
-					läuft. Zugeteilt und gewünscht wird später der einzelne Teil eines Zuges: Vorlesung und
-					Praktikum können verschiedene Personen halten.
-				{/if}
-			</p>
-			<p class="text-base-content/80 mt-2 max-w-3xl text-sm">
-				Den Bedarf legt die <strong>Studiengangsleitung</strong> für ihren Studiengang fest, das
-				Dekanat für alle. Voraussetzung je Modul ist die SWS-Aufteilung aus dem
-				<a class="link" href={resolve('/module')}>Modulkatalog</a>; fehlt sie, steht hier ein
-				Vorschlag, und das Modul lässt sich erst planen, wenn er bestätigt ist. Wer fertig ist, gibt
-				den Bedarf oben rechts für Wünsche frei: erst danach können sich Dozierende auf die Module
-				des Studiengangs eintragen. Der Bedarf bleibt dabei änderbar. Was der Bedarf je Studiengang
-				an SWS kostet und wie viel davon das Kontingent hergibt, zeigt das SWS-Controlling unter
-				<a class="link" href={resolve('/statistik')}>Statistik</a>. Der ganze Ablauf steht auf der
-				<a class="link" href={resolve('/')}>Startseite</a>.
-			</p>
-		</div>
+		<PageIntro title="Bedarf">
+			{#snippet lead()}
+				<p>
+					{#if editing}
+						Welche Instanzen muss ein Studiengang in einem Semester anbieten? Eine Zeile je Modul:
+						anhaken, Züge und Praktikumsgruppen setzen. Zugeteilt werden später die Teile —
+						Vorlesung und Praktikum können verschiedene Personen halten.
+					{:else}
+						Was in diesem Semester angeboten wird — eine Zeile je Modul, mit den Zügen, in denen es
+						läuft. Zugeteilt und gewünscht wird später der einzelne Teil eines Zuges: Vorlesung und
+						Praktikum können verschiedene Personen halten.
+					{/if}
+				</p>
+			{/snippet}
+			{#snippet more()}
+				<p>
+					Den Bedarf legt die <strong>Studiengangsleitung</strong> für ihren Studiengang fest, das
+					Dekanat für alle. Voraussetzung je Modul ist die SWS-Aufteilung aus dem
+					<a class="link" href={resolve('/module')}>Modulkatalog</a>; fehlt sie, steht hier ein
+					Vorschlag, und das Modul lässt sich erst planen, wenn er bestätigt ist. Wer fertig ist,
+					gibt den Bedarf oben rechts für Wünsche frei: erst danach können sich Dozierende auf die
+					Module des Studiengangs eintragen. Der Bedarf bleibt dabei änderbar. Was der Bedarf je
+					Studiengang an SWS kostet und wie viel davon das Kontingent hergibt, zeigt das
+					SWS-Controlling unter
+					<a class="link" href={resolve('/statistik')}>Statistik</a>. Der ganze Ablauf steht auf der
+					<a class="link" href={resolve('/')}>Startseite</a>.
+				</p>
+			{/snippet}
+		</PageIntro>
 
 		<!--
 			The toggle, as in Moodle: top right, and it lives in the address.
@@ -1009,7 +1014,7 @@
 
 			<div class="flex flex-col gap-1">
 				<span class="label-text text-sm">Semester</span>
-				<div role="tablist" class="tabs tabs-box w-fit max-w-full flex-wrap">
+				<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
 					{#each semesterTabs as semester (semester.code)}
 						{@const active = semester.code === data.selected.semester}
 						<button
@@ -1044,7 +1049,7 @@
 					the rest from the ZPA, which somebody else runs or which have expired, are not in it at
 					all any more.
 				-->
-				<div role="tablist" class="tabs tabs-box w-fit max-w-full flex-wrap">
+				<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
 					<!-- „alle“ exists only in the read view: planDemand writes exactly one. -->
 					{#if !data.selected.editing}
 						{@const active = data.selected.programme === ''}
@@ -1689,7 +1694,7 @@
 			class="border-base-300 bg-base-100 flex flex-wrap items-center gap-3 rounded-lg border p-4"
 		>
 			<div class="grow">
-				<h2 class="font-medium">
+				<h2 class="text-lg font-semibold">
 					{semesterName(data.selected.semester)} · {data.selected.programme || 'alle Studiengänge'}
 				</h2>
 				<p class="text-base-content/80 text-sm">
@@ -1739,7 +1744,7 @@
 		{#if mayPlan && openCoverageRequests.length > 0}
 			<form method="POST" action="?/coverage" use:enhance class="flex flex-col gap-2">
 				<div class="border-base-300 bg-base-100 flex flex-col gap-2 rounded-lg border p-4">
-					<h2 class="font-medium">Anfragen anderer Studiengänge</h2>
+					<h2 class="text-lg font-semibold">Anfragen anderer Studiengänge</h2>
 					<p class="text-base-content/80 text-sm">
 						Ein anderer Studiengang möchte ein Modul gemeinsam mit Dir anbieten. Bestätigen heißt:
 						die Veranstaltung findet einmal statt, Dein Studiengang hält sie, und ihre SWS zählen
@@ -1794,7 +1799,7 @@
 		-->
 		{#if mayPlan && coverageSubject}
 			<div class="border-base-300 bg-base-100 flex flex-col gap-2 rounded-lg border p-4">
-				<h2 class="font-medium">
+				<h2 class="text-lg font-semibold">
 					{cohortLabel(
 						coverageSubject.programme.code,
 						coverageSubject.programmeSemester,

@@ -108,7 +108,7 @@ export function basketLabel(
 function dutyBadgeColour(status: DutyStatus | null | undefined): string {
 	switch (status) {
 		case 'COMPULSORY':
-			return 'badge-primary';
+			return 'badge-outline';
 		case 'ELECTIVE':
 			return 'badge-ghost';
 		case 'MIXED':

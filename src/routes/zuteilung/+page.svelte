@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageIntro from '#lib/components/PageIntro.svelte';
 	import { resolve } from '$app/paths';
 	import { stackedTable } from '#lib/stackedTable.ts';
 	import { flushSync } from 'svelte';
@@ -495,32 +496,37 @@
 
 <svelte:head><title>Zuteilung · Tallox</title></svelte:head>
 
-<h1 class="text-2xl font-semibold">Zuteilung</h1>
-
-<p class="text-base-content/80 mt-2 max-w-prose">
-	Wer hält eine Instanz — im Regelfall eine Person für alle ihre Teile. Getrennt wird, wo es so
-	abgesprochen ist. Die Eintragungen aus der Wunschphase stehen bei der Instanz, zu der sie gehören.
-</p>
-<p class="text-base-content/80 mt-2 max-w-prose">
-	Besetzt wird nach <strong>Fachgruppe</strong>: zuständig ist deren Leitung, daneben die
-	Studiengangsleitung des Studiengangs und das Dekanat. Welcher Fachgruppe ein Modul gehört, steht
-	im <a class="link" href={resolve('/module')}>Modulkatalog</a>. Auch Lehrende ohne Tallox-Konto
-	sind zuteilbar; wer noch nicht im ZPA steht, legst Du unter
-	<a class="link" href={resolve('/zuteilung/lehrpersonen')}>Lehrpersonen</a> an. Der Zwischenstand bleibt
-	vertraulich, bis das Dekanat die Zuteilung veröffentlicht.
-</p>
-<p class="text-base-content/80 mt-2 max-w-prose">
-	Nach den Wünschen bietet jede Auswahl an, wer das Modul laut
-	<a class="link" href={resolve('/zuteilung/kompetenzen')}>Kompetenzen</a> halten kann oder sich dafür
-	interessiert. Dort steht auch, welche Module niemand abdeckt.
-</p>
+<PageIntro title="Zuteilung">
+	{#snippet lead()}
+		<p>
+			Wer hält eine Instanz — im Regelfall eine Person für alle ihre Teile. Getrennt wird, wo es so
+			abgesprochen ist. Die Eintragungen aus der Wunschphase stehen bei der Instanz, zu der sie
+			gehören.
+		</p>
+	{/snippet}
+	{#snippet more()}
+		<p>
+			Besetzt wird nach <strong>Fachgruppe</strong>: zuständig ist deren Leitung, daneben die
+			Studiengangsleitung des Studiengangs und das Dekanat. Welcher Fachgruppe ein Modul gehört,
+			steht im <a class="link" href={resolve('/module')}>Modulkatalog</a>. Auch Lehrende ohne
+			Tallox-Konto sind zuteilbar; wer noch nicht im ZPA steht, legst Du unter
+			<a class="link" href={resolve('/zuteilung/lehrpersonen')}>Lehrpersonen</a> an. Der Zwischenstand
+			bleibt vertraulich, bis das Dekanat die Zuteilung veröffentlicht.
+		</p>
+		<p>
+			Nach den Wünschen bietet jede Auswahl an, wer das Modul laut
+			<a class="link" href={resolve('/zuteilung/kompetenzen')}>Kompetenzen</a> halten kann oder sich dafür
+			interessiert. Dort steht auch, welche Module niemand abdeckt.
+		</p>
+	{/snippet}
+</PageIntro>
 
 <!-- One form per bar. A GET form submits only the button that was clicked, so a bar that shared
      its form with another would send its own field and nothing else. -->
-<form method="GET" class="mt-6 flex flex-col gap-1">
+<form method="GET" class="mt-4 flex flex-col gap-1">
 	<span class="label-text text-sm">Semester</span>
 	{@render carriedOver(['semester'])}
-	<div role="tablist" class="tabs tabs-box w-fit max-w-full flex-wrap">
+	<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
 		{#each semesterTabs as semester (semester.code)}
 			{@const active = semester.code === data.semester?.code}
 			<button
@@ -572,10 +578,10 @@
 		</div>
 	{/if}
 
-	<form method="GET" class="mt-5 flex flex-col gap-1">
+	<form method="GET" class="mt-3 flex flex-col gap-1">
 		<span class="label-text text-sm">Fachgruppe</span>
 		{@render carriedOver(['fachgruppe', 'studiengang'])}
-		<div role="tablist" class="tabs tabs-box w-fit max-w-full flex-wrap">
+		<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
 			{#each groupTabs as group (group.id)}
 				{@const active = group.id === data.group?.id}
 				<button
@@ -992,90 +998,94 @@
 			{/if}
 		</form>
 
-		{#if showGaps && gaps.length > 0}
-			<!--
+		<!-- Side by side from lg: three notes about the table, not three steps before it. -->
+		<div class="mt-5 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+			{#if showGaps && gaps.length > 0}
+				<!--
 				No number, no colouring, no sorting by it — the names of the tracks and nothing
 				else. Visible only to the lead of this subject group, who reads the entries on
 				them anyway.
 			-->
-			<div class="border-base-300 bg-base-100 mt-5 max-w-prose rounded-lg border p-4">
-				<h2 class="font-medium">Noch ganz offen</h2>
-				<p class="text-base-content/80 mt-1 text-sm">
-					Diese Züge sind noch nicht besetzt, und gewünscht hat sie sich bisher niemand — dieselben,
-					die unten als „ganz offen“ markiert sind, nur zusammengefasst. Was Du besetzt, fällt aus
-					der Liste heraus, auch ohne Wunsch. Sichtbar ist er Dir, weil Du die Eintragungen
-					{programmeView ? 'dieses Studiengangs' : 'dieser Fachgruppe'} ohnehin liest; für alle anderen
-					bleiben sie bis zur Veröffentlichung unsichtbar.
-				</p>
-				<ul class="mt-2 flex flex-col gap-1">
-					{#each gaps as instance (instance.id)}
-						<li class="text-sm">
-							<span class="font-mono font-medium">
-								{withTopic(cohortLabel(instance), instance.topic)}
-							</span>
-							<span class="text-base-content/90">— {instance.module.name}</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		{/if}
+				<div class="border-base-300 bg-base-100 rounded-lg border p-4">
+					<h2 class="text-lg font-semibold">Noch ganz offen</h2>
+					<p class="text-base-content/80 mt-1 text-sm">
+						Diese Züge sind noch nicht besetzt, und gewünscht hat sie sich bisher niemand —
+						dieselben, die unten als „ganz offen“ markiert sind, nur zusammengefasst. Was Du
+						besetzt, fällt aus der Liste heraus, auch ohne Wunsch. Sichtbar ist er Dir, weil Du die
+						Eintragungen
+						{programmeView ? 'dieses Studiengangs' : 'dieser Fachgruppe'} ohnehin liest; für alle anderen
+						bleiben sie bis zur Veröffentlichung unsichtbar.
+					</p>
+					<ul class="mt-2 flex flex-col gap-1">
+						{#each gaps as instance (instance.id)}
+							<li class="text-sm">
+								<span class="font-mono font-medium">
+									{withTopic(cohortLabel(instance), instance.topic)}
+								</span>
+								<span class="text-base-content/90">— {instance.module.name}</span>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
 
-		{#if showGaps && toSettle.length > 0}
-			<!--
+			{#if showGaps && toSettle.length > 0}
+				<!--
 				The twin of the gap list: names of tracks and what is to be settled there, no number,
 				no sorting by interest. Only for the lead of this subject group.
 			-->
-			<div class="border-base-300 bg-base-100 mt-5 max-w-prose rounded-lg border p-4">
-				<h2 class="font-medium">Zu klären</h2>
-				<p class="text-base-content/80 mt-1 text-sm">
-					„mehrfach unbedingt“: mehrere haben sich mit „unbedingt“ eingetragen. „nur notfalls“: alle
-					Eintragungen sagen „notfalls“, und noch ist niemand eingeteilt — vielleicht lohnt es sich,
-					eine lehrbeauftragte Person anzusprechen. Sichtbar ist das nur der Leitung
-					{programmeView ? 'dieses Studiengangs' : 'dieser Fachgruppe'} und dem Dekanat, die diese Eintragungen
-					ohnehin lesen.
-				</p>
-				<ul class="mt-2 flex flex-col gap-1">
-					{#each toSettle as item (item.group.instance.id)}
-						<li class="text-sm">
-							<span class="font-mono font-medium">
-								{withTopic(cohortLabel(item.group.instance), item.group.instance.topic)}
-							</span>
-							<span class="text-base-content/90">— {item.group.instance.module.name}:</span>
-							{#if item.contested}<span class="badge badge-warning badge-sm">
-									mehrfach unbedingt
-								</span>{/if}
-							{#if item.onlyIfNeeded}<span class="badge badge-info badge-sm">
-									nur notfalls
-								</span>{/if}
-						</li>
-					{/each}
-				</ul>
-			</div>
-		{/if}
-
-		{#if progress.parts > 0}
-			<!-- What is shown, filled so far: the filter above decides what "shown" is. -->
-			<div class="border-base-300 bg-base-100 mt-5 max-w-xl rounded-lg border p-4">
-				<h2 class="font-medium">Stand der Besetzung</h2>
-				<p class="text-base-content/90 mt-1 text-sm">
-					<strong>{progress.filledParts}</strong> von {progress.parts}
-					{progress.parts === 1 ? 'Teil' : 'Teilen'} besetzt · {formatHours(progress.filledHours)} von
-					{formatHours(progress.hours)} SWS
-				</p>
-				<progress
-					class="progress progress-primary mt-2 h-2 w-full"
-					value={progress.filledParts}
-					max={progress.parts}
-					aria-label="Besetzte Teile"
-				></progress>
-				{#if counted.partial}
-					<p class="text-base-content/80 mt-2 text-sm">
-						Gezählt sind nur die Züge, deren Besetzung Du vor der Veröffentlichung schon siehst —
-						etwa die Deiner Studiengänge.
+				<div class="border-base-300 bg-base-100 rounded-lg border p-4">
+					<h2 class="text-lg font-semibold">Zu klären</h2>
+					<p class="text-base-content/80 mt-1 text-sm">
+						„mehrfach unbedingt“: mehrere haben sich mit „unbedingt“ eingetragen. „nur notfalls“:
+						alle Eintragungen sagen „notfalls“, und noch ist niemand eingeteilt — vielleicht lohnt
+						es sich, eine lehrbeauftragte Person anzusprechen. Sichtbar ist das nur der Leitung
+						{programmeView ? 'dieses Studiengangs' : 'dieser Fachgruppe'} und dem Dekanat, die diese Eintragungen
+						ohnehin lesen.
 					</p>
-				{/if}
-			</div>
-		{/if}
+					<ul class="mt-2 flex flex-col gap-1">
+						{#each toSettle as item (item.group.instance.id)}
+							<li class="text-sm">
+								<span class="font-mono font-medium">
+									{withTopic(cohortLabel(item.group.instance), item.group.instance.topic)}
+								</span>
+								<span class="text-base-content/90">— {item.group.instance.module.name}:</span>
+								{#if item.contested}<span class="badge badge-warning badge-sm">
+										mehrfach unbedingt
+									</span>{/if}
+								{#if item.onlyIfNeeded}<span class="badge badge-info badge-sm">
+										nur notfalls
+									</span>{/if}
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+
+			{#if progress.parts > 0}
+				<!-- What is shown, filled so far: the filter above decides what "shown" is. -->
+				<div class="border-base-300 bg-base-100 rounded-lg border p-4">
+					<h2 class="text-lg font-semibold">Stand der Besetzung</h2>
+					<p class="text-base-content/90 mt-1 text-sm">
+						<strong>{progress.filledParts}</strong> von {progress.parts}
+						{progress.parts === 1 ? 'Teil' : 'Teilen'} besetzt · {formatHours(progress.filledHours)} von
+						{formatHours(progress.hours)} SWS
+					</p>
+					<progress
+						class="progress progress-primary mt-2 h-2 w-full"
+						value={progress.filledParts}
+						max={progress.parts}
+						aria-label="Besetzte Teile"
+					></progress>
+					{#if counted.partial}
+						<p class="text-base-content/80 mt-2 text-sm">
+							Gezählt sind nur die Züge, deren Besetzung Du vor der Veröffentlichung schon siehst —
+							etwa die Deiner Studiengänge.
+						</p>
+					{/if}
+				</div>
+			{/if}
+		</div>
 
 		{#if groups.length === 0 && data.selected.basket !== null && tabInstances.length > 0}
 			<div class="card bg-base-200 mt-4 max-w-prose">
@@ -1176,11 +1186,11 @@
 					<table class="table-stack table" use:stackedTable>
 						<thead>
 							<tr>
-								<th class="w-64">Modul</th>
-								<th class="w-24">Zug</th>
+								<th class="w-48">Modul</th>
+								<th class="w-20">Zug</th>
 								<th class="w-20 text-right">SWS</th>
-								<th class="w-80">Wer</th>
-								<th>Notiz</th>
+								<th class="w-80 xl:min-w-72">Wer</th>
+								<th class="xl:min-w-60">Notiz und Durchführung</th>
 								<th class="w-24 text-right">Teile</th>
 							</tr>
 						</thead>
@@ -1309,7 +1319,7 @@
 											<td class="align-top text-right whitespace-nowrap">
 												{hoursLabel(group.instance.teachingHours)}
 											</td>
-											<td>
+											<td class="align-top">
 												{#if own.length === 0}
 													<!-- Nothing here is ours to fill. Said rather than left blank, or the
 												     cohort reads as one nobody has staffed yet. -->
@@ -1390,7 +1400,7 @@
 													{/each}
 												{/if}
 											</td>
-											<td>
+											<td class="align-top">
 												<!-- Only where the parts carry the same note: where they do not, there is
 											     no one note to edit, and a field showing an empty one would claim
 											     otherwise. -->
@@ -1445,10 +1455,10 @@
 														name="cie0:{group.instance.id}"
 														value={String(group.instance.cie ?? false)}
 													/>
-													<div class="mt-1 flex flex-wrap items-center gap-3">
+													<div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
 														<select
 															name="fmt:{group.instance.id}"
-															class="select select-bordered select-xs"
+															class="select select-bordered select-xs w-40"
 															aria-label="Durchführung von {block.name} in {group.label}"
 															disabled={!open}
 															value={group.instance.delivery}

@@ -67,3 +67,11 @@ ungelayerte Regel schlägt daisyUIs gelayerte). `contrast.spec.ts` misst die Ste
 ihr Feld über alle zwölf Themes — das kann den Ausgangsfehler nicht nachstellen, hält aber die
 Regel fest und fängt einen falschen Override auf einem dunklen Theme. **Verallgemeinerung: eine
 Farbe, die vom Desktop-Thema der Leserin abhängt, hat dieses Stylesheet nicht gewählt.**
+
+**Nachtrag 2026-12-28, Farbpaare und Platzhalter:** Auch daisyUIs eigene Paare sind nicht
+automatisch lesbar: Weiß auf `primary` stand im Standard-Theme `corporate` bei 4,1:1, `success` bei
+3,3:1, Platzhalter bei 3,3:1. axe schwieg wieder (`background-image`), gefunden hat es der Detektor
+von impeccable.style (`npx impeccable detect <url>`), der Pixel misst. Der Override für `corporate`
+steht ungelayert in `app.css`; über `@plugin "daisyui/theme"` verliert er gegen daisyUIs eigene
+`[data-theme]`-Regel. „System“ hat kein `data-theme` und braucht deshalb einen zweiten Selektor.
+Offen: `WEAK_PAIRS` in `tests/contrast.spec.ts`.

@@ -10,7 +10,7 @@
 	itself once everything is there — no dismissing, which would be a state to store.
 	-->
 <section class="border-base-300 bg-base-100 rounded-lg border p-4" aria-labelledby="setup-title">
-	<h2 id="setup-title" class="flex flex-wrap items-center gap-2 font-medium">
+	<h2 id="setup-title" class="flex flex-wrap items-center gap-2 text-lg font-semibold">
 		<span aria-hidden="true">🧭</span> Dein Stand
 		{#if card.complete}
 			<span class="badge badge-success badge-sm">Alles angegeben</span>
