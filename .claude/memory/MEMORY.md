@@ -11,7 +11,7 @@ Kolleginnen und Kollegen.
 - [Security-Audit 2026-10](security-audit-2026-10.md) — F1–F4/H1–H7 und die Regel „ClientError verlässt backend.ts nie“; nach dem Deploy ein GlitchTip-Event prüfen
 - [Identität über AsyncLocalStorage](auth-header-relay.md) — warum der SSR-Hop X-Remote-User selbst mitschicken muss
 - [Keine Aggregate über unveröffentlichte Wünsche](no-wish-aggregates.md) — der Leckkanal, den Zeilenfilterung nicht schließt
-- [Themewahl im Cookie](theme-cookie.md) — warum nicht localStorage, und warum die Allowlist eine Sicherheitsgrenze ist
+- [Themewahl im Cookie](theme-cookie.md) — warum nicht localStorage, und warum die Allowlist eine Sicherheitsgrenze ist; seit 2026-12-28 nur noch System, Hell, Dunkel
 - [Toolchain-Stolperfallen](toolchain-gotchas.md) — pnpm allowBuilds, vitest.config, resolve() bei Links
 - [Die Bedarfsseite](demand-page.md) — zwei Sichten unter einer Adresse, die Formularregel, an der drei Fehler an einem Tag hingen, und die Deckung über Studiengänge
 - [Aufteilung übertragen (Modulseite)](module-split-ui.md) — Vorschau gleich nach dem Speichern, Übertragen als zweiter Submit; E2E-IDs und Kürzel vor dem Anlegen greppen

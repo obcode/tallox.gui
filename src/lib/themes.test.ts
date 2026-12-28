@@ -1,9 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { resolveTheme, SYSTEM_THEME, themeAttribute, THEMES } from './themes';
 
 describe('resolveTheme', () => {
 	it('accepts a known theme name', () => {
-		expect(resolveTheme('dracula')).toBe('dracula');
+		expect(resolveTheme('dim')).toBe('dim');
+	});
+
+	// Twelve themes were on offer until 2026-12-28, and the cookie lives for a year.
+	it('falls back to the system setting for a theme that was removed', () => {
+		expect(resolveTheme('nord')).toBe(SYSTEM_THEME);
+		expect(resolveTheme('dracula')).toBe(SYSTEM_THEME);
 	});
 
 	it('falls back to the system setting without a cookie', () => {
@@ -17,14 +24,14 @@ describe('resolveTheme', () => {
 	// an escaper, this would be an injection point.
 	it('rejects everything that is not on the list', () => {
 		expect(resolveTheme('gibtsnicht')).toBe(SYSTEM_THEME);
-		expect(resolveTheme('nord" onload="alert(1)')).toBe(SYSTEM_THEME);
+		expect(resolveTheme('dim" onload="alert(1)')).toBe(SYSTEM_THEME);
 		expect(resolveTheme(SYSTEM_THEME)).toBe(SYSTEM_THEME);
 	});
 });
 
 describe('themeAttribute', () => {
 	it('produces data-theme for a choice that was made', () => {
-		expect(themeAttribute('nord')).toBe('data-theme="nord"');
+		expect(themeAttribute('dim')).toBe('data-theme="dim"');
 	});
 
 	// Not `data-theme=""`: daisyUI only evaluates --default and --prefersdark when the attribute
@@ -35,9 +42,12 @@ describe('themeAttribute', () => {
 });
 
 describe('THEMES', () => {
-	it('contains light and dark themes', () => {
-		expect(THEMES.some((t) => t.dark)).toBe(true);
-		expect(THEMES.some((t) => !t.dark)).toBe(true);
+	// Two lists that have to agree: an entry only one side knows visibly switches to nothing.
+	it('is exactly what app.css generates', () => {
+		const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
+		const block = /themes:([^;]+);/.exec(css)?.[1] ?? '';
+		const generated = block.split(',').map((entry) => entry.trim().split(/\s+/)[0]);
+		expect(generated).toEqual(THEMES.map((t) => t.value));
 	});
 
 	it('has no duplicate values', () => {

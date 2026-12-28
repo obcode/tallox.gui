@@ -32,9 +32,6 @@
 		// development the app runs over http.
 		document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${THEME_COOKIE_MAX_AGE}; samesite=lax${secureCookieAttribute(location.protocol)}`;
 	}
-
-	const light = THEMES.filter((t) => !t.dark);
-	const dark = THEMES.filter((t) => t.dark);
 </script>
 
 <div class="dropdown dropdown-top dropdown-end">
@@ -46,27 +43,17 @@
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<ul
 		tabindex="0"
-		class="dropdown-content menu bg-base-100 rounded-box border-base-300 z-10 mb-2 max-h-[70vh] w-52 flex-nowrap overflow-y-auto border p-2 shadow-lg"
+		class="dropdown-content menu bg-base-100 rounded-box border-base-300 z-10 mb-2 w-40 border p-2 shadow-lg"
 	>
 		<li>
 			<button class:menu-active={selected === SYSTEM_THEME} onclick={() => choose(SYSTEM_THEME)}>
 				<span aria-hidden="true">🖥️</span> System
 			</button>
 		</li>
-
-		<li class="menu-title">Hell</li>
-		{#each light as theme (theme.value)}
+		{#each THEMES as theme (theme.value)}
 			<li>
 				<button class:menu-active={selected === theme.value} onclick={() => choose(theme.value)}>
-					{theme.label}
-				</button>
-			</li>
-		{/each}
-
-		<li class="menu-title">Dunkel</li>
-		{#each dark as theme (theme.value)}
-			<li>
-				<button class:menu-active={selected === theme.value} onclick={() => choose(theme.value)}>
+					<span aria-hidden="true">{theme.icon}</span>
 					{theme.label}
 				</button>
 			</li>
