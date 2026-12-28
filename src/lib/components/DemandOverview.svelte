@@ -185,7 +185,7 @@
 								{#each row.cohorts as cohort (cohort.instanceId)}
 									<span class="flex flex-wrap items-baseline gap-1">
 										{#if row.cohorts.length > 1}
-											<span class="badge badge-neutral badge-sm">{cohort.label}</span>
+											<span class="font-mono text-xs font-medium">{cohort.label}</span>
 										{/if}
 										{#each cohort.parts as part, i (i)}
 											<span>{partGroupLabel(part)}{i < cohort.parts.length - 1 ? ' ·' : ''}</span>

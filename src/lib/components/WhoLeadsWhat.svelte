@@ -22,7 +22,7 @@
 
 <section class="flex flex-col gap-2" aria-labelledby="who-leads-what">
 	<div>
-		<h2 id="who-leads-what" class="flex items-center gap-2 font-medium">
+		<h2 id="who-leads-what" class="flex items-center gap-2 text-lg font-semibold">
 			<span aria-hidden="true">🧑‍🏫</span> Wer leitet was
 		</h2>
 		<p class="text-base-content/80 max-w-3xl text-sm">

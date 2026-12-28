@@ -330,7 +330,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wer liest die Notiz zu einer Zuteilung?',
 		answer:
-			'Die Notiz in der Spalte „Notiz“ der Zuteilung lesen alle, die die Zuteilung sehen: vor der Veröffentlichung die zuständigen Leitungen, das Dekanat und die Stundenplanung, danach das ganze Kollegium. Die Stundenplanung sieht sie auf ihrer Seite unter „Aus der Zuteilung“ und hakt sie ab, wenn sie erledigt ist; ändert sich die Notiz danach, ist sie für die Stundenplanung wieder offen. Die Notiz aus einem Wunsch, etwa „nur die Vorlesung“, bleibt dagegen bei Dir und den anderen Zuständigen. Hält eine Person alle Teile eines Zugs und hat sie im Wunsch eine Notiz geschrieben, steht diese unter dem Notizfeld des Zugs; „übernehmen“ setzt sie ins Feld, wo Du sie kürzen kannst. Gespeichert wird sie wie jede Notiz, sobald Du das Feld verlässt.',
+			'Die Notiz in der Spalte „Notiz und Durchführung“ der Zuteilung lesen alle, die die Zuteilung sehen: vor der Veröffentlichung die zuständigen Leitungen, das Dekanat und die Stundenplanung, danach das ganze Kollegium. Die Stundenplanung sieht sie auf ihrer Seite unter „Aus der Zuteilung“ und hakt sie ab, wenn sie erledigt ist; ändert sich die Notiz danach, ist sie für die Stundenplanung wieder offen. Die Notiz aus einem Wunsch, etwa „nur die Vorlesung“, bleibt dagegen bei Dir und den anderen Zuständigen. Hält eine Person alle Teile eines Zugs und hat sie im Wunsch eine Notiz geschrieben, steht diese unter dem Notizfeld des Zugs; „übernehmen“ setzt sie ins Feld, wo Du sie kürzen kannst. Gespeichert wird sie wie jede Notiz, sobald Du das Feld verlässt.',
 		who: ['SUBJECT_GROUP_LEAD', 'PROGRAMME_LEAD', 'DEANS_OFFICE'],
 		where: [{ href: '/zuteilung', label: 'Zuteilung' }]
 	},

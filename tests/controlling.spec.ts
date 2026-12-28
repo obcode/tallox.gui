@@ -418,6 +418,7 @@ test.describe('the SWS controlling', () => {
 		const page = await asPersona(PERSONAS.eins);
 		await gotoRendered(page, `/bedarf?semester=${CONTROLLING.semester}`);
 
+		await page.getByText('So funktioniert diese Seite').click();
 		await page.getByRole('main').getByRole('link', { name: 'Statistik' }).click();
 		await expect(page.getByRole('heading', { level: 1, name: 'SWS-Controlling' })).toBeVisible();
 	});

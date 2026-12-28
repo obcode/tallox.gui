@@ -37,6 +37,64 @@
 @plugin "@tailwindcss/typography";
 
 /*
+ * `corporate` pairs white text with four colours too light for it: primary 4.1:1, accent and info
+ * 3.7:1, success 3.3:1. Same hue, darker until each clears the 4.5:1 of WCAG 1.4.3. Unlayered on
+ * purpose: `@plugin "daisyui/theme"` loses against daisyUI's own `[data-theme]` rule. The second
+ * selector is "System" in a light environment, where there is no data-theme.
+ */
+[data-theme='corporate'] {
+	--color-primary: oklch(52% 0.145 241.966);
+	--color-accent: oklch(52% 0.1 184.704);
+	--color-info: oklch(52% 0.1 221.723);
+	--color-success: oklch(51% 0.145 149.214);
+}
+
+@media not (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		--color-primary: oklch(52% 0.145 241.966);
+		--color-accent: oklch(52% 0.1 184.704);
+		--color-info: oklch(52% 0.1 221.723);
+		--color-success: oklch(51% 0.145 149.214);
+	}
+}
+
+@layer base {
+	/* No single word left alone on a last line, no heading broken off-centre. */
+	p {
+		text-wrap: pretty;
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+}
+
+/* A long choice ends in "…" instead of running underneath the arrow. */
+.select {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* daisyUI sets 10px here; nothing anybody has to read is smaller than 11px. */
+.badge-xs {
+	font-size: 0.6875rem;
+}
+
+/*
+ * daisyUI leaves placeholders at 3.3:1. At 80 % they are readable on every theme, and the italics
+ * keep them from being taken for a value somebody entered.
+ */
+.input::placeholder,
+.input input::placeholder,
+.textarea::placeholder {
+	color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+	font-style: italic;
+	opacity: 1;
+}
+
+/*
  * Menu contrast.
  *
  * By default daisyUI damps entries and headings in `.menu` very heavily: on `nord` entries

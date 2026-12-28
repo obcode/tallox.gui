@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageIntro from '#lib/components/PageIntro.svelte';
 	import { stackedTable } from '#lib/stackedTable.ts';
 	import { resolve } from '$app/paths';
 	import { untrack } from 'svelte';
@@ -409,41 +410,48 @@
 {/snippet}
 
 <div class="flex flex-col gap-4">
-	<div>
-		<h1 class="text-2xl font-semibold">Wünsche</h1>
-		<p class="text-base-content/80 max-w-3xl text-sm">
-			Eine Zeile je Modul, eine Spalte je Zug — dieselbe Aufteilung wie bisher in Confluence. Trag
-			ein, was Du halten würdest, und wie gern.
-		</p>
-		<p class="text-base-content/80 mt-2 max-w-3xl text-sm">
-			<strong>
-				Was Du hier einträgst, sehen bis zur Veröffentlichung nur die zuständigen Leitungen und das
-				Dekanat
-			</strong> — die übrigen Kolleginnen und Kollegen auch nicht als Anzahl. Das ist der Zweck der Wunschphase:
-			niemand soll sich fragen müssen, ob ein Fach schon „besetzt“ ist, bevor man sich einträgt. Ab der
-			Veröffentlichung sieht das Kollegium, wer sich wo eingetragen hat, über die Schnittstelle auch mit
-			Stufe. Deine Notiz und wann Du Dich eingetragen hast, bleiben bei den Zuständigen.
-		</p>
-		<p class="text-base-content/80 mt-2 max-w-3xl text-sm">
-			Wer welchen <em>Teil</em> übernimmt — Vorlesung, ein einzelnes Praktikum — wird erst bei der Zuteilung
-			festgelegt, weil das eine Absprache zwischen mehreren ist. Wenn Du dazu schon etwas sagen willst,
-			schreib es in die Notiz: „nur die Vorlesung“, „lieber Zug B“.
-		</p>
-		<p class="text-base-content/80 mt-2 max-w-3xl text-sm">
-			Gibt es ein Modul in mehreren Zügen und Du würdest einen davon übernehmen, egal welchen: trag
-			Dich für alle in Frage kommenden Züge ein und wähle unter dem Modulnamen „Davon übernehme ich:
-			nur einen“. Das sehen die Zuteilenden neben Deinem Namen, und nach der Veröffentlichung auch
-			das Kollegium.
-		</p>
-		<p class="text-base-content/80 mt-2 max-w-3xl text-sm">
-			Eintragen lässt sich ein Modul erst, wenn die <strong>Studiengangsleitung</strong> den Bedarf
-			ihres Studiengangs für Wünsche freigegeben hat; bis dahin steht es hier nicht. Jede Fachgruppe
-			führt ihre eigene Wunschrunde: die <strong>Fachgruppenleitung</strong> öffnet und schließt
-			sie, und veröffentlicht werden die Wünsche eines Semesters vom Dekanat, erst wenn alle
-			Fachgruppen ihre Runde geschlossen haben. Welche Module zuerst stehen, bestimmst Du unter
-			<a class="link" href={resolve('/konto/fachgruppen')}>Meine Fachgruppen</a>.
-		</p>
-	</div>
+	<PageIntro title="Wünsche">
+		{#snippet lead()}
+			<p>
+				Eine Zeile je Modul, eine Spalte je Zug — dieselbe Aufteilung wie bisher in Confluence. Trag
+				ein, was Du halten würdest, und wie gern.
+			</p>
+			<p>
+				<strong>
+					Was Du hier einträgst, sehen bis zur Veröffentlichung nur die zuständigen Leitungen und
+					das Dekanat
+				</strong> — die übrigen Kolleginnen und Kollegen auch nicht als Anzahl.
+			</p>
+		{/snippet}
+		{#snippet more()}
+			<p>
+				Das ist der Zweck der Wunschphase: niemand soll sich fragen müssen, ob ein Fach schon
+				„besetzt“ ist, bevor man sich einträgt. Ab der Veröffentlichung sieht das Kollegium, wer
+				sich wo eingetragen hat, über die Schnittstelle auch mit Stufe. Deine Notiz und wann Du Dich
+				eingetragen hast, bleiben bei den Zuständigen.
+			</p>
+			<p>
+				Wer welchen <em>Teil</em> übernimmt — Vorlesung, ein einzelnes Praktikum — wird erst bei der Zuteilung
+				festgelegt, weil das eine Absprache zwischen mehreren ist. Wenn Du dazu schon etwas sagen willst,
+				schreib es in die Notiz: „nur die Vorlesung“, „lieber Zug B“.
+			</p>
+			<p>
+				Gibt es ein Modul in mehreren Zügen und Du würdest einen davon übernehmen, egal welchen:
+				trag Dich für alle in Frage kommenden Züge ein und wähle unter dem Modulnamen „Davon
+				übernehme ich: nur einen“. Das sehen die Zuteilenden neben Deinem Namen, und nach der
+				Veröffentlichung auch das Kollegium.
+			</p>
+			<p>
+				Eintragen lässt sich ein Modul erst, wenn die <strong>Studiengangsleitung</strong> den
+				Bedarf ihres Studiengangs für Wünsche freigegeben hat; bis dahin steht es hier nicht. Jede
+				Fachgruppe führt ihre eigene Wunschrunde: die <strong>Fachgruppenleitung</strong> öffnet und
+				schließt sie, und veröffentlicht werden die Wünsche eines Semesters vom Dekanat, erst wenn
+				alle Fachgruppen ihre Runde geschlossen haben. Welche Module zuerst stehen, bestimmst Du
+				unter
+				<a class="link" href={resolve('/konto/fachgruppen')}>Meine Fachgruppen</a>.
+			</p>
+		{/snippet}
+	</PageIntro>
 
 	<!--
 		Every tab is a submit button, as on the demand page: switching takes one click and not
@@ -455,7 +463,7 @@
 	-->
 	<form method="GET" class="flex flex-col gap-1">
 		<span class="label-text text-sm">Semester</span>
-		<div role="tablist" class="tabs tabs-box w-fit max-w-full flex-wrap">
+		<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
 			{#each semesterTabs as semester (semester.code)}
 				{@const active = semester.code === data.semester?.code}
 				<button
@@ -519,7 +527,7 @@
 			class="border-base-300 bg-base-100 rounded-lg border p-4"
 			aria-labelledby="desired-hours"
 		>
-			<h2 id="desired-hours" class="font-medium">Wie viel möchtest Du halten?</h2>
+			<h2 id="desired-hours" class="text-lg font-semibold">Wie viel möchtest Du halten?</h2>
 			<p class="text-base-content/80 mt-1 max-w-3xl text-sm">
 				Wie viele SWS modulbehaftete Lehre Du in {semesterName(data.semester.code)} übernehmen möchtest
 				— ohne Abschlussarbeiten, als Bereich von–bis oder als eine Zahl. Bis zur Veröffentlichung lesen
