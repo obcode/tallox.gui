@@ -167,6 +167,18 @@ export async function gotoRendered(page: Page, path: string): Promise<void> {
 }
 
 /**
+ * Like {@link gotoRendered}, and waits until the page is interactive.
+ *
+ * For a select that submits its form on change: before hydration nothing listens, the choice is
+ * made and nothing happens. A submit button works without the script, which is why the tabs these
+ * selects replaced never needed this.
+ */
+export async function gotoInteractive(page: Page, path: string): Promise<void> {
+	await gotoRendered(page, path);
+	await page.waitForLoadState('networkidle');
+}
+
+/**
  * Opens a daisyUI dropdown and waits until it is actually visible.
  *
  * Not `.click()` alone. The dropdown fades in via `opacity` and is present in the markup the

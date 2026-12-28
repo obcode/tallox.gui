@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { PERSONAS, gotoRendered, test } from './fixtures';
+import { PERSONAS, gotoRendered, gotoInteractive, test } from './fixtures';
 import { runSql } from './psql';
 import { ASSIGNMENTS, CATALOGUE, DEMAND, SEMESTERS, demandResetSql } from './seed';
 import { semesterShortName } from '../src/lib/semester';
@@ -828,8 +828,8 @@ test.describe('the demand table', () => {
 		// on this page and is exactly what somebody has to know next.
 		await expect(page.getByText(/Ohne Fachgruppe steht sie dort/)).toBeVisible();
 
-		await gotoRendered(page, `/zuteilung?semester=${DEMAND.semester}`);
-		await page.getByRole('tab', { name: 'ohne Fachgruppe' }).click();
+		await gotoInteractive(page, `/zuteilung?semester=${DEMAND.semester}`);
+		await page.getByLabel('Fachgruppe', { exact: true }).selectOption({ label: 'ohne Fachgruppe' });
 
 		await expect(
 			page.getByRole('cell', { name: 'E2E Kurzfristiges FWP', exact: true })
@@ -894,8 +894,10 @@ test.describe('the demand table', () => {
 
 		try {
 			const lead = await asPersona(PERSONAS.drei);
-			await gotoRendered(lead, `/zuteilung?semester=${DEMAND.semester}`);
-			await lead.getByRole('tab', { name: 'ohne Fachgruppe' }).click();
+			await gotoInteractive(lead, `/zuteilung?semester=${DEMAND.semester}`);
+			await lead
+				.getByLabel('Fachgruppe', { exact: true })
+				.selectOption({ label: 'ohne Fachgruppe' });
 
 			await expect(lead.getByRole('heading', { name: 'Module ohne Fachgruppe' })).toBeVisible();
 			// No assignment table: every row of it would refuse a subject group lead.

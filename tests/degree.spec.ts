@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { PERSONAS, gotoRendered, test } from './fixtures';
+import { PERSONAS, gotoRendered, gotoInteractive, test } from './fixtures';
 import { ASSIGNMENTS, DEGREES } from './seed';
 
 /**
@@ -75,17 +75,34 @@ test.describe('the degree filter on the assignment screen', () => {
 
 	test('the view survives choosing another subject group', async ({ asPersona }) => {
 		const page = await asPersona(PERSONAS.fuenf);
-		await gotoRendered(
+		await gotoInteractive(
 			page,
 			`/zuteilung?semester=${DEGREES.semester}&fachgruppe=${ASSIGNMENTS.subjectGroup}` +
 				'&abschluss=master&nach=studiengang'
 		);
 
-		await page.getByRole('tab', { name: 'Abschluss-Testfachgruppe' }).click();
+		await page.getByLabel('Fachgruppe', { exact: true }).selectOption(DEGREES.subjectGroup);
 		await expect(page).toHaveURL(new RegExp(`fachgruppe=${DEGREES.subjectGroup}`));
 		await expect(page).toHaveURL(/abschluss=master/);
 		await expect(page).toHaveURL(/nach=studiengang/);
 		await expect(cohort(page, DEGREES.master)).toBeVisible();
+	});
+
+	test('the view survives choosing another semester', async ({ asPersona }) => {
+		const page = await asPersona(PERSONAS.fuenf);
+		await gotoInteractive(page, `${BASE}&abschluss=master`);
+
+		const semester = page.getByLabel('Semester', { exact: true });
+		await expect(semester).toHaveValue(DEGREES.semester);
+		const other = await semester
+			.locator('option:not(:checked)')
+			.first()
+			.evaluate((option: HTMLOptionElement) => option.value);
+		await semester.selectOption(other);
+
+		await expect(page).toHaveURL(new RegExp(`semester=${other}`));
+		await expect(page).toHaveURL(/abschluss=master/);
+		await expect(page.getByLabel('Semester', { exact: true })).toHaveValue(other);
 	});
 
 	// Without JavaScript the browser navigates to the action, whose query string replaces the
