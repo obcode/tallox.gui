@@ -39,7 +39,7 @@ export const STATUS_LABEL: Record<TokenStatus, string> = {
  * Badges rather than text colours: in daisyUI `text-error` and `text-warning` are *background*
  * colours and reach only 1.35:1 to 3.5:1 as text on `base-100`, depending on the theme. As a
  * badge they are paired with their `*-content` colour, and that pair is built for contrast —
- * measured across all twelve themes in `tests/contrast.spec.ts`.
+ * measured on every theme in `tests/contrast.spec.ts`.
  */
 export const STATUS_BADGE: Record<TokenStatus, string> = {
 	active: 'badge-success',

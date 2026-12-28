@@ -7,7 +7,7 @@
 @source not '../.claude';
 
 /*
- * The curated theme list. MUST match THEMES in src/lib/themes.ts. Not `all`: daisyUI would
+ * One light and one dark theme. MUST match THEMES in src/lib/themes.ts. Not `all`: daisyUI would
  * otherwise put more than 30 themes into the bundle, none of which is ever selected.
  *
  * `--default` and `--prefersdark` are what makes the "System" choice possible at all: they
@@ -21,17 +21,7 @@
 @plugin "daisyui" {
 	themes:
 		corporate --default,
-		dim --prefersdark,
-		nord,
-		emerald,
-		winter,
-		lofi,
-		retro,
-		cyberpunk,
-		business,
-		night,
-		dracula,
-		sunset;
+		dim --prefersdark;
 }
 
 @plugin "@tailwindcss/typography";
@@ -104,8 +94,8 @@
  * This affects both menus of the navigation bar (areas and theme choice), so exactly the places
  * the entire navigation runs through below 1024px.
  *
- * `tests/contrast.spec.ts` checks it across all twelve themes; the 80 % is the value at which
- * `winter` and `retro` pass too. See the derivation there.
+ * `tests/contrast.spec.ts` checks it on both themes; the 80 % was found when there were
+ * twelve, as the value at which `winter` and `retro` passed too. See the derivation there.
  *
  * **The marked entry is excluded.** Under `.menu-active` (and under `:active`, while the mouse
  * button is down) daisyUI puts `--menu-active-bg` in as the background — a very dark `neutral`

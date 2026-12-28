@@ -72,14 +72,14 @@ export const WISH_NONE_LABEL = '—';
  * which is what the scale actually is.
  *
  * daisyUI's semantic colour rather than a fixed one, so it follows the theme: a hard-coded green
- * is unreadable on half of the twelve. And a *background* rather than a text colour, which is the
+ * is unreadable on one of the two. And a *background* rather than a text colour, which is the
  * rule this repository keeps having to relearn — `text-success` and friends measure between 1.35:1
  * and 3.5:1 on the light themes.
  *
  * # Why 22 and not 35
  *
  * These numbers are a measured ceiling and not a taste. The band runs behind the module name, the
- * cohort label and the hours, so `base-content` has to stay readable on it in all twelve themes —
+ * cohort label and the hours, so `base-content` has to stay readable on it in every theme —
  * and `primary` is an accent whose own luminance sits mid-way on some of them. On `dim` its green
  * over the dark surface lands at #4d6754, where the theme's light `base-content` measures 3.69:1
  * at 30 %. Above roughly 24 % there is a theme on which *neither* a light nor a dark foreground is

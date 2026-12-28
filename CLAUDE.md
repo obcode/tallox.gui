@@ -145,17 +145,16 @@ schema reference gets its door badges from (`#lib/schemaDoc.ts`).
   **Such an override must exclude the marked state.** daisyUI pairs `.menu-active` /
   `.tab-active` / `:active` with a matching foreground (`--menu-active-fg` on
   `--menu-active-bg`), and that pair is built for contrast. Undoing only the foreground half
-  of it made the current page in the nav bar dark-on-dark on all seven light themes. Reuse
+  of it made the current page in the nav bar dark-on-dark on every light theme. Reuse
   the exact `:not(…)` list daisyUI itself damps with. Note that axe cannot see this: daisyUI
   paints a `background-image` on the active entry, so its `color-contrast` rule reports
   `incomplete`, never `violation` — `tests/contrast.spec.ts` therefore measures that one
   ratio itself.
 
-  Two contrast rules, both measured across all twelve themes by `tests/contrast.spec.ts`:
+  Two contrast rules, both measured on both themes by `tests/contrast.spec.ts`:
 
   - **Muted text is `/80` or `/90`, never lower.** Below 80% opacity `base-content` drops
-    under the 4.5:1 of WCAG 1.4.3 on `winter` (3.87:1 at /70) and `retro` (3.72:1). The scale
-    is therefore 100 / 90 / 80 and nothing else.
+    under the 4.5:1 of WCAG 1.4.3 on some surfaces and themes. The scale is therefore 100 / 90 / 80 and nothing else.
   - **Semantic colours are background colours.** `text-error` / `text-warning` /
     `text-success` on `base-100` reach 1.35:1 to 3.5:1 on the light themes — as text they are
     unreadable, whatever they signal. Use `badge badge-error`, which daisyUI pairs with its
@@ -281,14 +280,13 @@ Same for the viewport widths in `tests/responsive.spec.ts`. Deleting such a test
 it to a comfortable value, is how a suite quietly stops meaning anything — mark it `fixme`
 with a reason instead.
 
-Currently open: colour pairs daisyUI ships below 4.5:1 on `winter`, `emerald`, `retro` and
-`business` (`WEAK_PAIRS` in `tests/contrast.spec.ts`). `corporate` is corrected in `app.css`.
-`KNOWN_A11Y_DEBT` is empty.
+Currently nothing is open here: `KNOWN_A11Y_DEBT` is empty, and the colour pairs of `corporate`
+that daisyUI ships below 4.5:1 are corrected in `app.css`.
 
-`tests/contrast.spec.ts` runs axe's contrast rule against **all twelve themes**, because the
-regular a11y check only ever sees the default one. Contrast here is a property of the pair
-(component, theme), not of the component: a value that is comfortable on `nord` fails on
-`winter`.
+`tests/contrast.spec.ts` runs axe's contrast rule against **both themes** (`corporate` as „Hell“,
+`dim` as „Dunkel“), because the regular a11y check only ever sees the default one. Contrast here is
+a property of the pair (component, theme), not of the component. That is also why there are only
+two: a third theme is a decision, not a one-line addition.
 
 **Opening a dropdown in a test needs `openDropdown()`**, not `.click()`. daisyUI fades menus
 in via `opacity`, and Playwright's `toBeVisible()` does not look at opacity — so axe measures

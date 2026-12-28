@@ -74,4 +74,5 @@ automatisch lesbar: Weiß auf `primary` stand im Standard-Theme `corporate` bei 
 von impeccable.style (`npx impeccable detect <url>`), der Pixel misst. Der Override für `corporate`
 steht ungelayert in `app.css`; über `@plugin "daisyui/theme"` verliert er gegen daisyUIs eigene
 `[data-theme]`-Regel. „System“ hat kein `data-theme` und braucht deshalb einen zweiten Selektor.
-Offen: `WEAK_PAIRS` in `tests/contrast.spec.ts`.
+Vier der damals zwölf Themes hatten
+denselben Mangel; sie sind am selben Tag entfallen, siehe [[theme-cookie]].

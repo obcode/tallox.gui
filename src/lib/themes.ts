@@ -25,25 +25,17 @@ export const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 export const SYSTEM_THEME = 'system';
 
 /**
- * A curated selection. daisyUI ships more than 30 themes; offering all of them is a list to
- * scroll rather than a decision.
+ * One light and one dark theme, and no more on purpose: contrast is a property of the pair
+ * (component, theme), so every further theme multiplies what each colour has to be checked
+ * against. There were twelve until 2026-12-28, four of them with buttons below 4.5:1. A cookie
+ * naming one of the removed ones resolves to "System".
  *
  * MUST match the `themes:` list in app.css — that is where the CSS is generated, here it is
  * only selected. An entry app.css does not know about visibly switches to nothing.
  */
 export const THEMES = [
-	{ value: 'corporate', label: 'Corporate', dark: false },
-	{ value: 'nord', label: 'Nord', dark: false },
-	{ value: 'emerald', label: 'Emerald', dark: false },
-	{ value: 'winter', label: 'Winter', dark: false },
-	{ value: 'lofi', label: 'Lo-Fi', dark: false },
-	{ value: 'retro', label: 'Retro', dark: false },
-	{ value: 'cyberpunk', label: 'Cyberpunk', dark: false },
-	{ value: 'dim', label: 'Dim', dark: true },
-	{ value: 'business', label: 'Business', dark: true },
-	{ value: 'night', label: 'Night', dark: true },
-	{ value: 'dracula', label: 'Dracula', dark: true },
-	{ value: 'sunset', label: 'Sunset', dark: true }
+	{ value: 'corporate', label: 'Hell', icon: '☀️' },
+	{ value: 'dim', label: 'Dunkel', icon: '🌙' }
 ] as const;
 
 export type ThemeName = (typeof THEMES)[number]['value'];

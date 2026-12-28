@@ -62,9 +62,9 @@ async function contrastRatio(page: Page, selector: string): Promise<number> {
  * Contrast across **all** the themes on offer.
  *
  * The check in a11y.spec.ts only sees the default theme. That is not enough here: in this app
- * contrast is not a property of a component but of the pair (component, theme). Twelve themes
- * are on offer, each brings its own colour values, and a value that fits comfortably on `nord`
- * can fail on `winter` — measured: `base-content` at 70 % opacity gives 4.59:1 on `nord` and
+ * contrast is not a property of a component but of the pair (component, theme). Each theme brings
+ * its own colour values, and with the twelve on offer until 2026-12-28 a value that fit comfortably on `nord`
+ * could fail on `winter` — measured: `base-content` at 70 % opacity gave 4.59:1 on `nord` and
  * 3.87:1 on `winter`.
  *
  * That is exactly what the first version of this interface violated, twice over:
@@ -89,7 +89,7 @@ test.describe('contrast across all themes', () => {
 
 			await gotoRendered(page, '/');
 
-			// The theme has to be genuinely applied, or twelve tests check the same thing twelve times.
+			// The theme has to be genuinely applied, or both tests check the same thing.
 			await expect(page.locator('html')).toHaveAttribute('data-theme', theme.value);
 
 			await expectNoContrastViolations(page, theme.value);
@@ -121,8 +121,8 @@ test.describe('contrast of the process chart, across all themes', () => {
 /**
  * The same check with the menus **open** — and that is not busywork.
  *
- * a11y.spec.ts opens both menus, but only in the default theme; contrast.spec.ts walks all
- * twelve themes but only ever saw them closed. In the gap between the two lay a real finding:
+ * a11y.spec.ts opens both menus, but only in the default theme; contrast.spec.ts walked all
+ * themes but only ever saw them closed. In the gap between the two lay a real finding:
  * the marked entry (the current page in the area navigation, the chosen theme in the design
  * picker) gets `neutral` as a background from daisyUI. The menu contrast block in app.css turned
  * the foreground colour flatly back to `base-content` — unremarkable on `nord`, because both are
@@ -398,14 +398,6 @@ const PAIRS = [
 	'error'
 ] as const;
 
-/** Pairs below 4.5:1 as daisyUI ships them, and not corrected yet. */
-const WEAK_PAIRS: Partial<Record<string, readonly string[]>> = {
-	emerald: ['secondary'],
-	winter: ['primary'],
-	retro: ['accent', 'info', 'warning', 'error'],
-	business: ['error']
-};
-
 async function pairRatios(page: Page): Promise<Record<string, number>> {
 	return page.evaluate((names) => {
 		const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -431,8 +423,6 @@ async function pairRatios(page: Page): Promise<Record<string, number>> {
 
 test.describe('colour pairs of buttons and badges', () => {
 	for (const theme of THEMES) {
-		const weak = WEAK_PAIRS[theme.value] ?? [];
-
 		test(`${theme.label} (${theme.value})`, async ({ page, context }) => {
 			await context.addCookies([
 				{ name: THEME_COOKIE, value: theme.value, url: 'http://localhost:4173' }
@@ -441,15 +431,10 @@ test.describe('colour pairs of buttons and badges', () => {
 			await expect(page.locator('html')).toHaveAttribute('data-theme', theme.value);
 
 			const ratios = await pairRatios(page);
-			for (const name of PAIRS.filter((n) => !weak.includes(n))) {
+			for (const name of PAIRS) {
 				expect(ratios[name], `${theme.value}: ${name}`).toBeGreaterThanOrEqual(4.5);
 			}
 		});
-
-		for (const name of weak) {
-			// Known and open: the theme's own pair is too weak, as `corporate`'s was.
-			test.fixme(`${theme.label}: ${name} reaches 4.5:1`, () => {});
-		}
 	}
 
 	// "System" has no data-theme, so the correction of `corporate` needs a selector of its own.

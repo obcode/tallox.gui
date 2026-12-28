@@ -33,4 +33,18 @@ Zwei Listen, die zusammenpassen müssen: `THEMES` in `src/lib/themes.ts` (Auswah
 `themes:`-Block in `src/app.css` (erzeugtes CSS). Ein Eintrag, den nur die eine Seite kennt,
 schaltet sichtbar auf nichts um.
 
+`themes.test.ts` vergleicht beide.
+
+## Nur noch Hell und Dunkel (2026-12-28)
+
+Von zwölf Themes sind „Hell“ (`corporate`) und „Dunkel“ (`dim`) geblieben, dazu „System“.
+
+**Why:** Kontrast gehört zum Paar aus Bauteil und Theme; jedes weitere Theme vervielfacht, was bei
+jeder Farbe zu prüfen ist, und vier hatten zu schwache Schaltflächen. Olli hat gefragt, ob wir so
+viele brauchen, und die Kürzung bestätigt.
+
+**How to apply:** Kein Theme ohne Rücksprache ergänzen. Ein Cookie mit einem entfernten Namen fällt
+über die Allowlist auf „System“. Ältere Notizen und Kommentare nennen Messwerte auf `winter`, `nord`
+oder `retro`; das ist Geschichte, die Schwellen gelten weiter.
+
 Siehe auch [[toolchain-gotchas]].

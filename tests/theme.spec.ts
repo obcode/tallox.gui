@@ -1,4 +1,4 @@
-import { test, expect, gotoRendered } from './fixtures';
+import { test, expect, gotoRendered, openDropdown } from './fixtures';
 import { THEME_COOKIE } from '../src/lib/themes';
 
 /**
@@ -23,18 +23,35 @@ test.describe('theme', () => {
 		await gotoRendered(page, '/');
 
 		await page.getByRole('button', { name: /Design/ }).click();
-		await page.getByRole('button', { name: 'Dracula', exact: true }).click();
+		await page.getByRole('button', { name: 'Dunkel', exact: true }).click();
 
-		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dracula');
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dim');
 
 		const cookies = await page.context().cookies();
-		expect(cookies.find((c) => c.name === THEME_COOKIE)?.value).toBe('dracula');
+		expect(cookies.find((c) => c.name === THEME_COOKIE)?.value).toBe('dim');
 
 		// The actual test: the server's response has to contain the attribute already. Checking
 		// via the DOM after loading would also succeed if a script set it afterwards — and that
 		// setting-afterwards is precisely the flash this is meant to avoid.
 		const response = await page.goto('/');
-		expect(await response!.text()).toContain('data-theme="dracula"');
+		expect(await response!.text()).toContain('data-theme="dim"');
+	});
+
+	test('the picker offers the system, a light and a dark theme', async ({ page }) => {
+		await gotoRendered(page, '/');
+		await openDropdown(page, /Design/);
+		await expect(page.locator('.dropdown-content button[class*="menu-active"]')).toHaveText(
+			/System/
+		);
+		for (const name of ['System', 'Hell', 'Dunkel']) {
+			await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+		}
+	});
+
+	test('a cookie naming a removed theme lands on the system setting', async ({ page, context }) => {
+		await context.addCookies([{ name: THEME_COOKIE, value: 'nord', url: 'http://localhost:4173' }]);
+		await gotoRendered(page, '/');
+		await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 	});
 
 	test('a tampered cookie does not reach the markup', async ({ page, context }) => {
@@ -44,7 +61,7 @@ test.describe('theme', () => {
 		await context.addCookies([
 			{
 				name: THEME_COOKIE,
-				value: 'dracula" onload="alert(1)',
+				value: 'dim" onload="alert(1)',
 				url: 'http://localhost:4173'
 			}
 		]);
