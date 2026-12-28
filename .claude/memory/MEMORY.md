@@ -30,6 +30,7 @@ Kolleginnen und Kollegen.
 - [Bestätigung der Zuteilung](assignment-confirmation-ui.md) — „Passt so“, Hinweis bis zum Prüftermin, Badges neben den Namen, nie gezählt
 - [Semester-Export](semester-export.md) — Excel aus einer GraphQL-Operation in der GUI, keine Wünsche, Hinweissatz für alle
 - [Seitenkopf mit eingeklappter Erklärung](page-intro.md) — `PageIntro`, was nie eingeklappt wird, Breitenfalle der Zuteilungstabelle, Impeccable nur von Hand
+- [Auswahlfelder der Zuteilung](assignment-pickers.md) — warum keine Reiter, `aria-label` am Select, Tests erst nach der Hydration
 - [Navigation: Bereiche mit Reitern](navigation-areas.md) — „Meine Lehre“, Verwaltung als Bereich, persönliches Menü nur Konto; URLs bleiben
 
 <!-- Weitere Notizen entstehen mit dem Code. Eine Datei = ein Sachverhalt, Frontmatter mit

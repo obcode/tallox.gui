@@ -71,7 +71,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wie zeige ich die Wünsche meiner Fachgruppe allen in der Fachgruppe?',
 		answer:
-			'Auf der Zuteilungsseite im Reiter der Fachgruppe, sobald ihre Wunschrunde geschlossen ist: „Wünsche in der Fachgruppe zeigen …“ und dann „Ja, allen in der Fachgruppe zeigen“. Ab dann sehen alle Mitglieder der Fachgruppe auf der Wunschseite, wer sich auf welche Module der Fachgruppe eingetragen hat, mit Stufe; die Notiz und der Zeitpunkt der Eintragung bleiben bei den Zuständigen. Wünsche auf Modulen anderer Fachgruppen bleiben vertraulich, und wer nicht zur Fachgruppe gehört, sieht nichts, auch keine Anzahl. Das lässt sich nicht zurücknehmen. Wer die Runde danach wieder öffnet, macht jede neue Eintragung sofort für die Fachgruppe sichtbar. Das Dekanat kann es für jede Fachgruppe ebenso; die Veröffentlichung für das ganze Semester bleibt beim Dekanat.',
+			'Auf der Zuteilungsseite, wenn oben die Fachgruppe ausgewählt ist, sobald ihre Wunschrunde geschlossen ist: „Wünsche in der Fachgruppe zeigen …“ und dann „Ja, allen in der Fachgruppe zeigen“. Ab dann sehen alle Mitglieder der Fachgruppe auf der Wunschseite, wer sich auf welche Module der Fachgruppe eingetragen hat, mit Stufe; die Notiz und der Zeitpunkt der Eintragung bleiben bei den Zuständigen. Wünsche auf Modulen anderer Fachgruppen bleiben vertraulich, und wer nicht zur Fachgruppe gehört, sieht nichts, auch keine Anzahl. Das lässt sich nicht zurücknehmen. Wer die Runde danach wieder öffnet, macht jede neue Eintragung sofort für die Fachgruppe sichtbar. Das Dekanat kann es für jede Fachgruppe ebenso; die Veröffentlichung für das ganze Semester bleibt beim Dekanat.',
 		who: ['SUBJECT_GROUP_LEAD', 'DEANS_OFFICE'],
 		where: [{ href: '/zuteilung', label: 'Zuteilung' }]
 	},
@@ -352,21 +352,21 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wie weit ist meine Fachgruppe mit dem Besetzen?',
 		answer:
-			'Über der Tabelle der Zuteilungsseite steht der „Stand der Besetzung“: wie viele Teile und SWS besetzt sind, von allen, die gerade angezeigt werden. Er folgt der Auswahl darüber, also Fachgruppe oder Studiengang, Abschluss, „nur CiE“ und Korb. Teile, die eine andere Fakultät hält, zählen nicht mit. Gezählt wird nur, wessen Besetzung Du vor der Veröffentlichung schon siehst: als Studiengangsleitung im Reiter einer fremden Fachgruppe also nur die Züge Deiner Studiengänge; darauf weist ein Satz unter dem Balken hin.',
+			'Über der Tabelle der Zuteilungsseite steht der „Stand der Besetzung“: wie viele Teile und SWS besetzt sind, von allen, die gerade angezeigt werden. Er folgt der Auswahl darüber, also Fachgruppe oder Studiengang, Abschluss, „nur CiE“ und Korb. Teile, die eine andere Fakultät hält, zählen nicht mit. Gezählt wird nur, wessen Besetzung Du vor der Veröffentlichung schon siehst: als Studiengangsleitung bei einer fremden Fachgruppe also nur die Züge Deiner Studiengänge; darauf weist ein Satz unter dem Balken hin.',
 		who: ['SUBJECT_GROUP_LEAD', 'PROGRAMME_LEAD', 'DEANS_OFFICE'],
 		where: [{ href: '/zuteilung', label: 'Zuteilung' }]
 	},
 	{
 		question: 'Wie weit ist mein Studiengang mit dem Besetzen?',
 		answer:
-			'Auf der Zuteilungsseite unter den Fachgruppen-Reitern bei „oder ganzer Studiengang“ einen Deiner Studiengänge wählen. Dann stehen alle Züge des Studiengangs in einer Tabelle, über alle Fachgruppen hinweg und auch die ohne Fachgruppe, mit Besetzung, Wünschen und dem „Stand der Besetzung“ für genau diesen Studiengang. „Noch ganz offen“ und „Zu klären“ stehen dort ebenfalls. Mit „Korb“ und der Sortierung „nach Korb“ prüfst Du Wahlpflicht-Körbe. Besetzen kannst Du dort wie gewohnt. Angeboten werden die Studiengänge, die Du leitest; das Dekanat kann jeden wählen. Die Ansicht fasst nur zusammen, was Du ohnehin lesen darfst; für das übrige Kollegium bleibt der Zwischenstand bis zur Veröffentlichung vertraulich.',
+			'Auf der Zuteilungsseite oben neben der Fachgruppe bei „oder ganzer Studiengang“ einen Deiner Studiengänge wählen. Dann stehen alle Züge des Studiengangs in einer Tabelle, über alle Fachgruppen hinweg und auch die ohne Fachgruppe, mit Besetzung, Wünschen und dem „Stand der Besetzung“ für genau diesen Studiengang. „Noch ganz offen“ und „Zu klären“ stehen dort ebenfalls. Mit „Korb“ und der Sortierung „nach Korb“ prüfst Du Wahlpflicht-Körbe. Besetzen kannst Du dort wie gewohnt. Angeboten werden die Studiengänge, die Du leitest; das Dekanat kann jeden wählen. Die Ansicht fasst nur zusammen, was Du ohnehin lesen darfst; für das übrige Kollegium bleibt der Zwischenstand bis zur Veröffentlichung vertraulich.',
 		who: ['PROGRAMME_LEAD', 'DEANS_OFFICE'],
 		where: [{ href: '/zuteilung', label: 'Zuteilung' }]
 	},
 	{
 		question: 'Was mache ich als Fachgruppenleitung unter „ohne Fachgruppe“?',
 		answer:
-			'Dort stehen die Module, die im Semester Instanzen haben, aber noch keiner Fachgruppe angehören, mit ihren Zügen. Besetzen können sie so nur die Studiengangsleitung und das Dekanat, und die Wünsche darauf siehst Du noch nicht. Gehört ein Modul in Deine Fachgruppe, kreuze es an und übernimm es: Dann steht es unter dem Reiter Deiner Fachgruppe, Du siehst die Wünsche und besetzt es wie gewohnt. Dasselbe geht im Modulkatalog mit dem Filter „ohne Fachgruppe“.',
+			'Dort stehen die Module, die im Semester Instanzen haben, aber noch keiner Fachgruppe angehören, mit ihren Zügen. Besetzen können sie so nur die Studiengangsleitung und das Dekanat, und die Wünsche darauf siehst Du noch nicht. Gehört ein Modul in Deine Fachgruppe, kreuze es an und übernimm es: Dann steht es bei Deiner Fachgruppe, Du siehst die Wünsche und besetzt es wie gewohnt. Dasselbe geht im Modulkatalog mit dem Filter „ohne Fachgruppe“.',
 		who: ['SUBJECT_GROUP_LEAD'],
 		where: [
 			{ href: '/zuteilung', label: 'Zuteilung' },
@@ -390,7 +390,7 @@ export const HELP: readonly HelpEntry[] = [
 	{
 		question: 'Wie gehe ich bei der Zuteilung die großen Pflichtmodule zuerst durch?',
 		answer:
-			'Über der Tabelle unter „Sortierung“ „Pflicht zuerst, nach SWS“ wählen. Dann stehen oben die Pflichtmodule, dann Module, die nur in manchen Fassungen der Prüfungsordnung Pflicht sind, dann Wahlpflicht und FWP; innerhalb davon jeweils die Module mit den meisten SWS zuerst, bei Gleichstand nach Name. Gezählt wird, was die Züge eines Moduls auf dem Reiter zusammen kosten, mit allen Praktikumsgruppen, nicht die SWS aus dem Modulkatalog. Ist ein Modul in einem Studiengang Pflicht und in einem anderen Wahlpflicht, zählt es als Pflicht. PBLVs bleiben am Ende. So lässt sich im gemeinsamen Termin die Reihenfolge einhalten, die der Fakultätsrat beschlossen hat. Die Sortierung geht mit und ohne „Gruppiert nach: Studiengang“, und es gibt sie auch in der Übersicht der Zuteilung. Sie hängt nur vom Modul und vom Bedarf ab, nie davon, wer sich eingetragen hat oder wer etwas hält. Die Auswahl steht in der Adresse, ein Link darauf lässt sich weitergeben.',
+			'Über der Tabelle unter „Sortierung“ „Pflicht zuerst, nach SWS“ wählen. Dann stehen oben die Pflichtmodule, dann Module, die nur in manchen Fassungen der Prüfungsordnung Pflicht sind, dann Wahlpflicht und FWP; innerhalb davon jeweils die Module mit den meisten SWS zuerst, bei Gleichstand nach Name. Gezählt wird, was die Züge eines Moduls in der Auswahl zusammen kosten, mit allen Praktikumsgruppen, nicht die SWS aus dem Modulkatalog. Ist ein Modul in einem Studiengang Pflicht und in einem anderen Wahlpflicht, zählt es als Pflicht. PBLVs bleiben am Ende. So lässt sich im gemeinsamen Termin die Reihenfolge einhalten, die der Fakultätsrat beschlossen hat. Die Sortierung geht mit und ohne „Gruppiert nach: Studiengang“, und es gibt sie auch in der Übersicht der Zuteilung. Sie hängt nur vom Modul und vom Bedarf ab, nie davon, wer sich eingetragen hat oder wer etwas hält. Die Auswahl steht in der Adresse, ein Link darauf lässt sich weitergeben.',
 		who: ['SUBJECT_GROUP_LEAD', 'PROGRAMME_LEAD', 'DEANS_OFFICE'],
 		where: [
 			{ href: '/zuteilung', label: 'Zuteilung' },

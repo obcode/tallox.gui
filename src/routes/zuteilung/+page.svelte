@@ -521,30 +521,96 @@
 	{/snippet}
 </PageIntro>
 
-<!-- One form per bar. A GET form submits only the button that was clicked, so a bar that shared
-     its form with another would send its own field and nothing else. -->
-<form method="GET" class="mt-4 flex flex-col gap-1">
-	<span class="label-text text-sm">Semester</span>
-	{@render carriedOver(['semester'])}
-	<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
-		{#each semesterTabs as semester (semester.code)}
-			{@const active = semester.code === data.semester?.code}
-			<button
-				type="submit"
+<!--
+	What the page is about, in one row: semester, then subject group or study programme. Selects and
+	not tabs, because the faculty has more subject groups than fit a line, and every wrapped line
+	pushed the table further down.
+
+	One form per select: a form submits all of its fields, and a subject group and a study programme
+	in the same address would contradict each other.
+-->
+<div class="mt-4 flex flex-wrap items-end gap-x-4 gap-y-2">
+	<form method="GET" class="flex max-w-full flex-wrap items-end gap-2">
+		{@render carriedOver(['semester'])}
+		<label class="form-control max-w-full">
+			<span class="label-text text-sm">Semester</span>
+			<select
 				name="semester"
-				value={semester.code}
-				role="tab"
-				aria-selected={active}
-				class="tab whitespace-nowrap {active ? 'tab-active' : ''}"
+				aria-label="Semester"
+				class="select select-bordered select-sm max-w-full"
+				onchange={(e) => e.currentTarget.form?.requestSubmit()}
 			>
-				{semesterShortName(semester.code)}
-				{#if semester.isPlanningSemester}
-					<span class="badge badge-primary badge-xs ml-1">Planung</span>
-				{/if}
-			</button>
-		{/each}
-	</div>
-</form>
+				{#if data.semester === null}<option value="">—</option>{/if}
+				{#each semesterTabs as semester (semester.code)}
+					<option value={semester.code} selected={semester.code === data.semester?.code}>
+						{semesterShortName(semester.code)}{semester.isPlanningSemester ? ' (Planung)' : ''}
+					</option>
+				{/each}
+			</select>
+		</label>
+		<noscript><button type="submit" class="btn btn-sm">Anzeigen</button></noscript>
+	</form>
+
+	{#if !data.unusable && data.semester !== null}
+		<form method="GET" class="flex max-w-full flex-wrap items-end gap-2">
+			{@render carriedOver(['fachgruppe', 'studiengang'])}
+			<label class="form-control max-w-full">
+				<span class="label-text text-sm">Fachgruppe</span>
+				<select
+					name="fachgruppe"
+					aria-label="Fachgruppe"
+					class="select select-bordered select-sm max-w-full"
+					onchange={(e) => e.currentTarget.form?.requestSubmit()}
+				>
+					{#if !unfiled && !data.group}<option value="" selected>—</option>{/if}
+					{#each groupTabs as group (group.id)}
+						<option value={group.id} selected={group.id === data.group?.id}>
+							{group.name}{data.myGroups.includes(group.id) ? ' (meine)' : ''}
+						</option>
+					{/each}
+					{#if offerUnfiled}
+						<!--
+							Instances whose module is in no subject group. Not a special case one could argue
+							away: a locally created module — that is how a short-notice FWP is registered —
+							comes into the world without a subject group, and without this entry it fell out
+							of every selection. Only for the two roles that may staff it via the programme.
+						-->
+						<option value={UNFILED} selected={unfiled}>ohne Fachgruppe</option>
+					{/if}
+				</select>
+			</label>
+			<noscript><button type="submit" class="btn btn-sm">Anzeigen</button></noscript>
+		</form>
+
+		{#if programmeChoices.length > 0}
+			<!--
+				Or one study programme across every subject group: for the programme lead, who otherwise
+				clicks through every group to find the gaps of their programme. Offered for the programmes
+				whose rows all reach this person, so it gathers what they read anyway.
+			-->
+			<form method="GET" class="flex max-w-full flex-wrap items-end gap-2">
+				{@render carriedOver(['fachgruppe', 'studiengang'])}
+				<label class="form-control max-w-full">
+					<span class="label-text text-sm">oder ganzer Studiengang</span>
+					<select
+						name="studiengang"
+						aria-label="Studiengang"
+						class="select select-bordered select-sm max-w-full"
+						onchange={(e) => e.currentTarget.form?.requestSubmit()}
+					>
+						<option value="">—</option>
+						{#each programmeChoices as programme (programme.code)}
+							<option value={programme.code} selected={programme.code === shownProgramme?.code}>
+								{programme.code} – {programme.title}
+							</option>
+						{/each}
+					</select>
+				</label>
+				<noscript><button type="submit" class="btn btn-sm">Anzeigen</button></noscript>
+			</form>
+		{/if}
+	{/if}
+</div>
 
 {#if data.unusable}
 	<div class="card bg-base-200 mt-4 max-w-prose">
@@ -576,77 +642,6 @@
 		<div class="alert alert-success mt-3 max-w-prose">
 			<span>Die Zuteilungen dieses Semesters sind veröffentlicht und für alle sichtbar.</span>
 		</div>
-	{/if}
-
-	<form method="GET" class="mt-3 flex flex-col gap-1">
-		<span class="label-text text-sm">Fachgruppe</span>
-		{@render carriedOver(['fachgruppe', 'studiengang'])}
-		<div role="tablist" class="tabs tabs-box tabs-sm w-fit max-w-full flex-wrap">
-			{#each groupTabs as group (group.id)}
-				{@const active = group.id === data.group?.id}
-				<button
-					type="submit"
-					name="fachgruppe"
-					value={group.id}
-					role="tab"
-					aria-selected={active}
-					class="tab whitespace-nowrap {active ? 'tab-active' : ''}"
-				>
-					{group.name}
-					{#if data.myGroups.includes(group.id)}
-						<span class="badge badge-ghost badge-xs ml-1">meine</span>
-					{/if}
-				</button>
-			{/each}
-			{#if offerUnfiled}
-				<!--
-					Instances whose module is in no subject group. Not a special case one could argue
-					away: a locally created module — that is how a short-notice FWP is registered —
-					comes into the world without a subject group, and without this tab it fell out of
-					every selection. Only for the two roles that may staff it via the
-					programme.
-				-->
-				<button
-					type="submit"
-					name="fachgruppe"
-					value={UNFILED}
-					role="tab"
-					aria-selected={unfiled}
-					class="tab whitespace-nowrap {unfiled ? 'tab-active' : ''}"
-					title="Instanzen, deren Modul noch keiner Fachgruppe zugeordnet ist"
-				>
-					ohne Fachgruppe
-				</button>
-			{/if}
-		</div>
-	</form>
-
-	{#if programmeChoices.length > 0}
-		<!--
-			Or one study programme across every subject group: for the programme lead, who otherwise
-			clicks through every group to find the gaps of their programme. Offered for the programmes
-			whose rows all reach this person, so it gathers what they read anyway.
-		-->
-		<form method="GET" class="mt-3 flex flex-wrap items-end gap-2">
-			{@render carriedOver(['fachgruppe', 'studiengang'])}
-			<label class="form-control">
-				<span class="label-text text-sm">oder ganzer Studiengang</span>
-				<select
-					name="studiengang"
-					aria-label="Studiengang"
-					class="select select-bordered select-sm max-w-full"
-					onchange={(e) => e.currentTarget.form?.requestSubmit()}
-				>
-					<option value="">—</option>
-					{#each programmeChoices as programme (programme.code)}
-						<option value={programme.code} selected={programme.code === shownProgramme?.code}>
-							{programme.code} – {programme.title}
-						</option>
-					{/each}
-				</select>
-			</label>
-			<noscript><button type="submit" class="btn btn-sm">Anzeigen</button></noscript>
-		</form>
 	{/if}
 
 	{#if programmeCode !== '' && !programmeView}
@@ -687,8 +682,8 @@
 			<p class="text-base-content/80 max-w-prose text-sm">
 				Diese Module haben in diesem Semester Instanzen, gehören aber noch keiner Fachgruppe an.
 				Besetzen können sie so nur die Studiengangsleitung und das Dekanat. Gehört ein Modul in
-				Deine Fachgruppe, übernimm es hier: Dann steht es unter deren Reiter, Du siehst die Wünsche
-				darauf und besetzt es wie gewohnt.
+				Deine Fachgruppe, übernimm es hier: Dann steht es bei ihr, Du siehst die Wünsche darauf und
+				besetzt es wie gewohnt.
 			</p>
 			{#if form && 'filed' in form && form.filed}
 				<p class="text-sm" role="status">
@@ -863,7 +858,7 @@
 			<noscript><button type="submit" class="btn btn-sm">Anzeigen</button></noscript>
 		</form>
 		<!-- What CiE means, once above the table rather than only as a tooltip on every box. -->
-		<p class="text-base-content/80 text-sm" data-testid="cie-hint">{CIE_HINT}</p>
+		<p class="text-base-content/80 mt-2 text-sm" data-testid="cie-hint">{CIE_HINT}</p>
 
 		{#if data.selected.order === 'size'}
 			<p class="text-base-content/80 mt-2 max-w-prose text-sm">
@@ -962,7 +957,7 @@
 				<span>
 					Alle Züge von <strong>{shownProgramme.code} – {shownProgramme.title}</strong>, über alle
 					Fachgruppen hinweg. Die Wunschphase schließt jede Fachgruppenleitung für ihre Fachgruppe;
-					den Stand siehst Du im Reiter der Fachgruppe.
+					den Stand siehst Du, wenn Du die Fachgruppe auswählst.
 				</span>
 			</div>
 		{:else}
@@ -1009,13 +1004,19 @@
 				<div class="border-base-300 bg-base-100 rounded-lg border p-4">
 					<h2 class="text-lg font-semibold">Noch ganz offen</h2>
 					<p class="text-base-content/80 mt-1 text-sm">
-						Diese Züge sind noch nicht besetzt, und gewünscht hat sie sich bisher niemand —
-						dieselben, die unten als „ganz offen“ markiert sind, nur zusammengefasst. Was Du
-						besetzt, fällt aus der Liste heraus, auch ohne Wunsch. Sichtbar ist er Dir, weil Du die
-						Eintragungen
-						{programmeView ? 'dieses Studiengangs' : 'dieser Fachgruppe'} ohnehin liest; für alle anderen
-						bleiben sie bis zur Veröffentlichung unsichtbar.
+						Sichtbar, weil Du die Eintragungen {programmeView
+							? 'dieses Studiengangs'
+							: 'dieser Fachgruppe'}
+						ohnehin liest; für alle anderen bleiben sie bis zur Veröffentlichung unsichtbar.
 					</p>
+					<details class="mt-1 text-sm">
+						<summary class="text-base-content/80 cursor-pointer">Was heißt das?</summary>
+						<p class="text-base-content/80 mt-1">
+							Diese Züge sind noch nicht besetzt, und gewünscht hat sie sich bisher niemand —
+							dieselben, die unten als „ganz offen“ markiert sind, nur zusammengefasst. Was Du
+							besetzt, fällt aus der Liste heraus, auch ohne Wunsch.
+						</p>
+					</details>
 					<ul class="mt-2 flex flex-col gap-1">
 						{#each gaps as instance (instance.id)}
 							<li class="text-sm">
@@ -1037,12 +1038,18 @@
 				<div class="border-base-300 bg-base-100 rounded-lg border p-4">
 					<h2 class="text-lg font-semibold">Zu klären</h2>
 					<p class="text-base-content/80 mt-1 text-sm">
-						„mehrfach unbedingt“: mehrere haben sich mit „unbedingt“ eingetragen. „nur notfalls“:
-						alle Eintragungen sagen „notfalls“, und noch ist niemand eingeteilt — vielleicht lohnt
-						es sich, eine lehrbeauftragte Person anzusprechen. Sichtbar ist das nur der Leitung
-						{programmeView ? 'dieses Studiengangs' : 'dieser Fachgruppe'} und dem Dekanat, die diese Eintragungen
-						ohnehin lesen.
+						Sichtbar nur für die Leitung {programmeView
+							? 'dieses Studiengangs'
+							: 'dieser Fachgruppe'} und das Dekanat, die diese Eintragungen ohnehin lesen.
 					</p>
+					<details class="mt-1 text-sm">
+						<summary class="text-base-content/80 cursor-pointer">Was heißt das?</summary>
+						<p class="text-base-content/80 mt-1">
+							„mehrfach unbedingt“: mehrere haben sich mit „unbedingt“ eingetragen. „nur notfalls“:
+							alle Eintragungen sagen „notfalls“, und noch ist niemand eingeteilt — vielleicht lohnt
+							es sich, eine lehrbeauftragte Person anzusprechen.
+						</p>
+					</details>
 					<ul class="mt-2 flex flex-col gap-1">
 						{#each toSettle as item (item.group.instance.id)}
 							<li class="text-sm">
